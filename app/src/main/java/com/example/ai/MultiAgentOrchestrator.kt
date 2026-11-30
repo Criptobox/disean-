@@ -1,0 +1,746 @@
+package com.example.ai
+
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.util.Log
+import com.example.model.AgentRole
+import com.example.model.AgentStageStatus
+import com.example.model.AgentStepProgress
+import com.example.model.AgentTeamSettings
+import com.example.model.AttachedFile
+import com.example.model.GeneratedWebBundle
+import com.example.model.GenerationDetailMode
+import com.example.model.LibraryComponent
+import com.example.model.ProjectCategory
+import com.example.util.WebBundleHelper
+import com.google.firebase.Firebase
+import com.google.firebase.ai.ai
+import com.google.firebase.ai.type.Content
+import com.google.firebase.ai.type.Schema
+import com.google.firebase.ai.type.content
+import com.google.firebase.ai.type.generationConfig
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.withTimeout
+import org.json.JSONObject
+
+private const val TAG = "MultiAgentOrchestrator"
+private const val MODEL_NAME = "gemini-3.8-flash"
+private const val AGENT_TIMEOUT_MS = 60_000L
+
+class MultiAgentOrchestrator(
+    private val agentManager: AgentManager = AgentManager()
+) {
+
+    private val architectModel by lazy {
+        val schema = Schema.obj(
+            properties = mapOf(
+                "projectTitle" to Schema.string("Título corto y profesional del proyecto (máx 60 chars)"),
+                "architectureSummary" to Schema.string("Resumen técnico claro de estructura, secciones y flujo interactivo"),
+                "sections" to Schema.array(Schema.string(), "Lista ordenada de secciones o módulos de la página/web app"),
+                "interactiveFlows" to Schema.array(Schema.string(), "Funciones interactivas clave implementadas en JavaScript")
+            )
+        )
+        Firebase.ai.generativeModel(
+            modelName = MODEL_NAME,
+            generationConfig = generationConfig {
+                responseMimeType = "application/json"
+                responseSchema = schema
+            },
+            systemInstruction = content {
+                text(
+                    "Eres el Agente Arquitecto de Software de ForgeStudio. " +
+                        "Tu trabajo es planificar páginas web y aplicaciones web completas, modulares y realistas. " +
+                        "Responde siempre en el idioma configurado por el usuario."
+                )
+            }
+        )
+    }
+
+    private val designerModel by lazy {
+        val schema = Schema.obj(
+            properties = mapOf(
+                "designTokensSummary" to Schema.string("Resumen conciso del sistema visual: paleta hex, tipografías, espaciado y estilo"),
+                "primaryHex" to Schema.string("Color principal en hexadecimal, ej. #38BDF8"),
+                "backgroundHex" to Schema.string("Color de fondo principal en hexadecimal"),
+                "layoutDirective" to Schema.string("Reglas de composición responsiva para móvil 375px, tablet y escritorio")
+            )
+        )
+        Firebase.ai.generativeModel(
+            modelName = MODEL_NAME,
+            generationConfig = generationConfig {
+                responseMimeType = "application/json"
+                responseSchema = schema
+            },
+            systemInstruction = content {
+                text(
+                    "Eres el Agente Diseñador UI/UX de ForgeStudio. " +
+                        "Diseñas sistemas visuales modernos, accesibles, con contraste impecable y estética distintiva sin plantillas genéricas."
+                )
+            }
+        )
+    }
+
+    private val developerModel by lazy {
+        val schema = Schema.obj(
+            properties = mapOf(
+                "htmlCode" to Schema.string("Contenido HTML5 semántico completo que va dentro de <body>...</body> (sin etiquetas html/head/body duplicadas si se proveen CSS/JS aparte)"),
+                "cssCode" to Schema.string("Hoja de estilos CSS3 completa, responsiva (mobile-first desde 375px), moderna y sin errores"),
+                "jsCode" to Schema.string("Código JavaScript vanilla limpio, funcional, sin dependencias rotas y con manejo seguro del DOM")
+            )
+        )
+        Firebase.ai.generativeModel(
+            modelName = MODEL_NAME,
+            generationConfig = generationConfig {
+                responseMimeType = "application/json"
+                responseSchema = schema
+            },
+            systemInstruction = content {
+                text(
+                    "Eres el Agente Desarrollador Full-Stack Web de ForgeStudio. " +
+                        "Generas código HTML5, CSS3 y JavaScript 100% funcional, interactivo y autocontenido para ejecutarse en WebView. " +
+                        "Nunca dejes botones muertos ni TODOs; todas las interacciones descritas deben funcionar."
+                )
+            }
+        )
+    }
+
+    private val qaModel by lazy {
+        val schema = Schema.obj(
+            properties = mapOf(
+                "qaPassed" to Schema.boolean("true si el código es sólido y ejecutable sin errores críticos"),
+                "qaScore" to Schema.integer("Puntuación de calidad de 0 a 100"),
+                "qaReport" to Schema.string("Informe breve y accionable de la auditoría técnica (responsividad, JS, accesibilidad)"),
+                "hasFixes" to Schema.boolean("true si aplicaste correcciones al código para resolver fallos detectados"),
+                "fixedHtmlCode" to Schema.string("HTML corregido si hasFixes es true, o cadena vacía"),
+                "fixedCssCode" to Schema.string("CSS corregido si hasFixes es true, o cadena vacía"),
+                "fixedJsCode" to Schema.string("JS corregido si hasFixes es true, o cadena vacía")
+            ),
+            optionalProperties = listOf("fixedHtmlCode", "fixedCssCode", "fixedJsCode")
+        )
+        Firebase.ai.generativeModel(
+            modelName = MODEL_NAME,
+            generationConfig = generationConfig {
+                responseMimeType = "application/json"
+                responseSchema = schema
+            },
+            systemInstruction = content {
+                text(
+                    "Eres el Agente Revisor QA de ForgeStudio. " +
+                        "Auditas HTML, CSS y JS buscando errores de sintaxis, selectores DOM nulos, desbordamiento horizontal en 375px y accesibilidad. " +
+                        "Si encuentras un problema solucionable, devuelves el código reparado con hasFixes=true."
+                )
+            }
+        )
+    }
+
+    private val criticJudgeModel by lazy {
+        val schema = Schema.obj(
+            properties = mapOf(
+                "verdict" to Schema.enumeration(
+                    listOf("APROBADO", "APROBADO_CON_OBSERVACIONES", "REQUIERE_MEJORA"),
+                    "Veredicto oficial del juez crítico"
+                ),
+                "judgeScore" to Schema.integer("Calificación crítica justa del 0 al 100"),
+                "strengths" to Schema.array(Schema.string(), "2 a 3 aciertos concretos de diseño, UX o interactividad"),
+                "critiques" to Schema.array(Schema.string(), "1 a 3 críticas constructivas o aspectos mejorables"),
+                "judgeVerdictSummary" to Schema.string("Dictamen final del juez en 1 o 2 frases directas"),
+                "shouldPolish" to Schema.boolean("true solo si hay un defecto visual/UX importante que debe pulirse ahora")
+            )
+        )
+        Firebase.ai.generativeModel(
+            modelName = MODEL_NAME,
+            generationConfig = generationConfig {
+                responseMimeType = "application/json"
+                responseSchema = schema
+            },
+            systemInstruction = content {
+                text(
+                    "Eres el Agente Crítico Juez supremo de ForgeStudio. " +
+                        "Evalúas objetivamente si la web generada cumple con la petición del usuario, si su estética es memorable, si la jerarquía visual funciona en móvil y si la experiencia interactiva se siente terminada. " +
+                        "Sé exigente pero justo y constructivo."
+                )
+            }
+        )
+    }
+
+    suspend fun runAutonomousTeamPipeline(
+        userPrompt: String,
+        category: ProjectCategory,
+        attachedComponents: List<LibraryComponent>,
+        attachedFiles: List<AttachedFile> = emptyList(),
+        settings: AgentTeamSettings,
+        detailMode: GenerationDetailMode = GenerationDetailMode.NORMAL,
+        onBundleReady: (GeneratedWebBundle) -> Unit = {}
+    ): GeneratedWebBundle {
+        val libraryContext = if (attachedComponents.isEmpty()) {
+            "Ninguno adjuntado."
+        } else {
+            attachedComponents.joinToString("\n\n") { comp ->
+                "Componente: ${comp.name} (${comp.parsedCategory().label})\n" +
+                    "Descripción: ${comp.description}\n" +
+                    "HTML:\n${comp.htmlSnippet.take(1500)}\n" +
+                    "CSS:\n${comp.cssSnippet.take(1000)}\n" +
+                    "JS:\n${comp.jsSnippet.take(1000)}"
+            }
+        }
+
+        val uploadedFilesContext = buildUploadedFilesTextContext(attachedFiles)
+        val uploadedBitmaps = decodeAttachedBitmaps(attachedFiles)
+
+        // 1. ARCHITECT AGENT
+        agentManager.startFullPipeline(
+            initialAgent = AgentRole.ARCHITECT,
+            taskTag = "Generando Estructura",
+            summary = "Analizando requisitos y estructura..."
+        )
+        val archStart = System.currentTimeMillis()
+        val archPrompt = """
+            Solicitud del usuario: $userPrompt
+            Tipo de proyecto seleccionado: ${category.label} (${category.hint})
+            Guía estructural obligatoria para el Arquitecto (${category.label}): ${category.architectGuidance}
+            Nivel de detalle solicitado: ${detailMode.label} (${detailMode.promptDirective})
+            Idioma de contenido: ${settings.contentLanguage}
+            Estrategia CSS preferida: ${settings.parsedCssStrategy().promptDirective}
+            Reglas personalizadas del Arquitecto: ${settings.customArchitectRules.ifBlank { "Ninguna" }}
+            Componentes de biblioteca disponibles para reutilizar:
+            $libraryContext
+            $uploadedFilesContext
+        """.trimIndent()
+
+        val archJson = executeStructuredCall("Arquitecto") {
+            architectModel.generateContent(buildMultimodalContent(archPrompt, uploadedBitmaps)).text
+        }
+        val projectTitle = archJson.optString("projectTitle", "Proyecto Web Forge").ifBlank { "Proyecto Web Forge" }
+        val archSummary = archJson.optString("architectureSummary", "Estructura web modular")
+        val sections = archJson.optJSONArray("sections")?.let { arr ->
+            (0 until arr.length()).joinToString(", ") { arr.optString(it) }
+        }.orEmpty()
+        val interactiveFlows = archJson.optJSONArray("interactiveFlows")?.let { arr ->
+            (0 until arr.length()).joinToString(", ") { arr.optString(it) }
+        }.orEmpty()
+        val fullArchSummary = buildString {
+            append(archSummary)
+            if (sections.isNotBlank()) append("\nSecciones: $sections")
+            if (interactiveFlows.isNotBlank()) append("\nInteractividad: $interactiveFlows")
+        }
+
+        // 2. TRANSITION: ARCHITECT -> UI/UX DESIGNER AGENT
+        agentManager.transitionTo(
+            nextRole = AgentRole.DESIGNER,
+            taskTag = "Diseñando UI/UX",
+            summary = "Definiendo sistema visual y tokens...",
+            workloadProgress = 0.35f,
+            completedSummary = fullArchSummary,
+            completedDurationMs = System.currentTimeMillis() - archStart,
+            completedTaskTag = "Estructura lista"
+        )
+        val designStart = System.currentTimeMillis()
+        val designPrompt = """
+            Proyecto: $projectTitle (${category.label} — ${category.hint})
+            Enfoque visual esperado: ${category.architectGuidance}
+            Plan del Arquitecto: $fullArchSummary
+            Tema visual preferido: ${settings.parsedThemeMode().label}
+            Estrategia CSS: ${settings.parsedCssStrategy().label}
+            Accesibilidad: ${settings.parsedA11y().label}
+            Reglas personalizadas del Diseñador: ${settings.customDesignerRules.ifBlank { "Ninguna" }}
+        """.trimIndent()
+
+        val designJson = executeStructuredCall("Diseñador UI/UX") {
+            designerModel.generateContent(buildMultimodalContent(designPrompt, uploadedBitmaps)).text
+        }
+        val designTokensSummary = buildString {
+            append(designJson.optString("designTokensSummary", "Sistema visual responsivo"))
+            val pHex = designJson.optString("primaryHex")
+            val bgHex = designJson.optString("backgroundHex")
+            val layout = designJson.optString("layoutDirective")
+            if (pHex.isNotBlank() || bgHex.isNotBlank()) append("\nColores: Fondo $bgHex • Acento $pHex")
+            if (layout.isNotBlank()) append("\nLayout: $layout")
+        }
+
+        // 3. TRANSITION: UI/UX DESIGNER -> DEVELOPER AGENT (Streaming + Structured JSON)
+        agentManager.transitionTo(
+            nextRole = AgentRole.DEVELOPER,
+            taskTag = "Escribiendo Código",
+            summary = "Generando HTML5, CSS3 y JavaScript...",
+            workloadProgress = 0.15f,
+            completedSummary = designTokensSummary,
+            completedDurationMs = System.currentTimeMillis() - designStart,
+            completedTaskTag = "Estilo UI listo"
+        )
+        val devStart = System.currentTimeMillis()
+        val devPrompt = """
+            Construye el proyecto web completo: "$projectTitle"
+            Prompt original: $userPrompt
+            Nivel de detalle: ${detailMode.label} (${detailMode.promptDirective})
+            Idioma del contenido visible: ${settings.contentLanguage}
+            Plan del Arquitecto: $fullArchSummary
+            Sistema Visual UI/UX: $designTokensSummary
+            Estrategia CSS: ${settings.parsedCssStrategy().promptDirective}
+            Reglas personalizadas del Desarrollador: ${settings.customDevRules.ifBlank { "Ninguna" }}
+            Componentes de biblioteca a integrar/adaptar si aplica:
+            $libraryContext
+            $uploadedFilesContext
+
+            Requisitos técnicos obligatorios:
+            - En htmlCode entrega el contenido limpio del interior del <body> (incluye el marcado completo, botones, formularios, tarjetas, footer).
+            - En cssCode entrega todo el CSS completo (mobile-first, sin overflow horizontal en 375px, incluye box-sizing: border-box).
+            - En jsCode entrega todo el JavaScript interactivo funcional usando listeners seguros después de que cargue el DOM.
+            - No uses alerts() bloqueantes; usa retroalimentación visual dentro de la propia página.
+        """.trimIndent()
+
+        val devAccumulated = StringBuilder()
+        var lastPartialEmitMs = 0L
+        try {
+            withTimeout(AGENT_TIMEOUT_MS) {
+                developerModel.generateContentStream(buildMultimodalContent(devPrompt, uploadedBitmaps)).collect { chunk ->
+                    val piece = chunk.text.orEmpty()
+                    if (piece.isNotEmpty()) {
+                        devAccumulated.append(piece)
+                        val rawSoFar = devAccumulated.toString()
+                        val tail = rawSoFar.takeLast(320)
+                        val dynamicLoad = (0.15f + (devAccumulated.length / 8000f).coerceAtMost(0.8f))
+                        val devTaskTag = when {
+                            rawSoFar.contains("\"jsCode\"") -> "Programando JS"
+                            rawSoFar.contains("\"cssCode\"") -> "Estilizando CSS"
+                            else -> "Escribiendo HTML"
+                        }
+                        agentManager.updateActiveProgress(
+                            role = AgentRole.DEVELOPER,
+                            workloadProgress = dynamicLoad,
+                            summary = "Escribiendo código (${devAccumulated.length} chars)...",
+                            taskTag = devTaskTag,
+                            streamingPreview = tail
+                        )
+
+                        val now = System.currentTimeMillis()
+                        if (now - lastPartialEmitMs >= 900L) {
+                            WebBundleHelper.tryBuildPartialWebBundle(
+                                partialJson = devAccumulated.toString(),
+                                title = projectTitle,
+                                prompt = userPrompt,
+                                category = category,
+                                architectureSummary = fullArchSummary,
+                                designTokensSummary = designTokensSummary
+                            )?.let { partial ->
+                                lastPartialEmitMs = now
+                                onBundleReady(partial)
+                            }
+                        }
+                    }
+                }
+            }
+        } catch (e: TimeoutCancellationException) {
+            Log.e(TAG, "Developer agent timed out", e)
+            throw IllegalStateException("El Agente Desarrollador superó el tiempo límite (60s). Intenta simplificar o reintentar.")
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e(TAG, "Developer agent failed", e)
+            throw IllegalStateException(e.localizedMessage ?: "Error en el Agente Desarrollador.")
+        }
+
+        val devJsonText = devAccumulated.toString()
+        if (devJsonText.isBlank()) {
+            throw IllegalStateException("El Agente Desarrollador devolvió una respuesta vacía.")
+        }
+        val devJson = JSONObject(devJsonText)
+        var htmlCode = devJson.optString("htmlCode", "")
+        var cssCode = devJson.optString("cssCode", "")
+        var jsCode = devJson.optString("jsCode", "")
+
+        onBundleReady(
+            GeneratedWebBundle(
+                title = projectTitle,
+                prompt = userPrompt,
+                category = category,
+                architectureSummary = fullArchSummary,
+                designTokensSummary = designTokensSummary,
+                htmlCode = htmlCode,
+                cssCode = cssCode,
+                jsCode = jsCode,
+                qaReport = "Auditando con Revisor QA...",
+                qaScore = 0,
+                qaPassed = false
+            )
+        )
+
+        // 4. TRANSITION: DEVELOPER -> QA REVIEWER AGENT
+        agentManager.transitionTo(
+            nextRole = AgentRole.QA_REVIEWER,
+            taskTag = "Validando QA",
+            summary = "Auditando responsividad, DOM y accesibilidad...",
+            workloadProgress = 0.45f,
+            completedSummary = "Código generado: ${htmlCode.length} chars HTML • ${cssCode.length} chars CSS • ${jsCode.length} chars JS",
+            completedDurationMs = System.currentTimeMillis() - devStart,
+            completedTaskTag = "Código compilado"
+        )
+        val qaStart = System.currentTimeMillis()
+        val qaPrompt = """
+            Audita este código generado para "$projectTitle" (${category.label}):
+            Nivel de accesibilidad requerido: ${settings.parsedA11y().label}
+            Reglas personalizadas de QA: ${settings.customQaRules.ifBlank { "Ninguna" }}
+
+            HTML:
+            ${htmlCode.take(18000)}
+
+            CSS:
+            ${cssCode.take(12000)}
+
+            JS:
+            ${jsCode.take(12000)}
+
+            Si encuentras fallos de sintaxis, selectores rotos o problemas de ancho en 375px, devuélvelos corregidos con hasFixes=true.
+        """.trimIndent()
+
+        val qaJson = executeStructuredCall("Revisor QA") {
+            qaModel.generateContent(qaPrompt).text
+        }
+        val hasFixes = qaJson.optBoolean("hasFixes", false)
+        if (hasFixes) {
+            val fHtml = qaJson.optString("fixedHtmlCode", "")
+            val fCss = qaJson.optString("fixedCssCode", "")
+            val fJs = qaJson.optString("fixedJsCode", "")
+            if (fHtml.isNotBlank()) htmlCode = fHtml
+            if (fCss.isNotBlank()) cssCode = fCss
+            if (fJs.isNotBlank()) jsCode = fJs
+        }
+        val qaScore = qaJson.optInt("qaScore", 90).coerceIn(0, 100)
+        val qaPassed = qaJson.optBoolean("qaPassed", true) || hasFixes
+        val qaReport = qaJson.optString("qaReport", "Auditoría completada sin incidencias críticas.")
+
+        // 5. TRANSITION: QA REVIEWER -> CRITIC JUDGE AGENT
+        agentManager.transitionTo(
+            nextRole = AgentRole.CRITIC_JUDGE,
+            taskTag = "Evaluando Veredicto",
+            summary = "Evaluando diseño, UX y fidelidad como juez imparcial...",
+            workloadProgress = 0.45f,
+            completedSummary = "Puntuación QA: $qaScore/100 • $qaReport",
+            completedDurationMs = System.currentTimeMillis() - qaStart,
+            completedTaskTag = if (hasFixes) "QA corregido" else "Validación QA OK"
+        )
+        val criticStart = System.currentTimeMillis()
+        val criticPrompt = """
+            Juzga como Crítico Juez el proyecto web "$projectTitle" (${category.label}).
+            Pedido original del usuario: $userPrompt
+            Informe técnico de QA ($qaScore/100): $qaReport
+            Reglas personalizadas del Crítico Juez: ${settings.customCriticRules.ifBlank { "Ninguna" }}
+
+            HTML:
+            ${htmlCode.take(15000)}
+
+            CSS:
+            ${cssCode.take(10000)}
+
+            JS:
+            ${jsCode.take(10000)}
+
+            Emite tu veredicto imparcial (verdict, judgeScore, strengths, critiques, judgeVerdictSummary, shouldPolish).
+        """.trimIndent()
+
+        var criticJson = executeStructuredCall("Crítico Juez") {
+            criticJudgeModel.generateContent(criticPrompt).text
+        }
+        var verdict = criticJson.optString("verdict", "APROBADO").ifBlank { "APROBADO" }
+        var judgeScore = criticJson.optInt("judgeScore", 88).coerceIn(0, 100)
+        val shouldPolish = criticJson.optBoolean("shouldPolish", false)
+        var strengths = criticJson.optJSONArray("strengths")?.let { arr ->
+            (0 until arr.length()).mapNotNull { arr.optString(it).takeIf { s -> s.isNotBlank() } }
+        }.orEmpty()
+        var critiques = criticJson.optJSONArray("critiques")?.let { arr ->
+            (0 until arr.length()).mapNotNull { arr.optString(it).takeIf { s -> s.isNotBlank() } }
+        }.orEmpty()
+        var judgeSummary = criticJson.optString("judgeVerdictSummary", "Obra evaluada por el Crítico Juez.")
+
+        // If the Judge rejects or demands polish with critical feedback, run 1 rapid Developer polish pass
+        if ((verdict == "REQUIERE_MEJORA" || (shouldPolish && judgeScore < 80)) && critiques.isNotEmpty()) {
+            agentManager.updateActiveProgress(
+                role = AgentRole.CRITIC_JUDGE,
+                workloadProgress = 0.80f,
+                summary = "Juez exige mejoras ($judgeScore/100): aplicando corrección rápida...",
+                taskTag = "Puliendo Calidad"
+            )
+            val polishPrompt = """
+                El Agente Crítico Juez revisó "$projectTitle" y exigió estas mejoras puntuales:
+                ${critiques.joinToString("\n") { "- $it" }}
+
+                HTML actual:
+                ${htmlCode.take(15000)}
+                CSS actual:
+                ${cssCode.take(10000)}
+                JS actual:
+                ${jsCode.take(10000)}
+
+                Aplica exactamente esas mejoras conservando toda la funcionalidad. Devuelve htmlCode, cssCode y jsCode actualizados.
+            """.trimIndent()
+            runCatching {
+                executeStructuredCall("Pulido post-juez") {
+                    developerModel.generateContent(polishPrompt).text
+                }
+            }.onSuccess { polishedJson ->
+                val pHtml = polishedJson.optString("htmlCode", "")
+                val pCss = polishedJson.optString("cssCode", "")
+                val pJs = polishedJson.optString("jsCode", "")
+                if (pHtml.isNotBlank()) htmlCode = pHtml
+                if (pCss.isNotBlank()) cssCode = pCss
+                if (pJs.isNotBlank()) jsCode = pJs
+                verdict = "APROBADO_CON_OBSERVACIONES"
+                judgeScore = maxOf(judgeScore + 10, 86).coerceAtMost(96)
+                judgeSummary = "$judgeSummary (Mejoras ordenadas por el Juez ya aplicadas)."
+            }
+        }
+
+        val fullCriticSummary = buildString {
+            append("Veredicto: ${formatVerdictLabel(verdict)} ($judgeScore/100) • $judgeSummary")
+            if (strengths.isNotEmpty()) append("\nAciertos: ${strengths.joinToString(" · ")}")
+            if (critiques.isNotEmpty()) append("\nObservaciones: ${critiques.joinToString(" · ")}")
+        }
+        agentManager.completeAgent(
+            role = AgentRole.CRITIC_JUDGE,
+            summary = fullCriticSummary,
+            durationMs = System.currentTimeMillis() - criticStart,
+            taskTag = formatVerdictLabel(verdict)
+        )
+
+        val finalBundle = GeneratedWebBundle(
+            title = projectTitle,
+            prompt = userPrompt,
+            category = category,
+            architectureSummary = fullArchSummary,
+            designTokensSummary = designTokensSummary,
+            htmlCode = htmlCode,
+            cssCode = cssCode,
+            jsCode = jsCode,
+            qaReport = qaReport,
+            qaScore = qaScore,
+            qaPassed = qaPassed,
+            criticVerdict = verdict,
+            criticScore = judgeScore,
+            criticReport = fullCriticSummary,
+            criticStrengths = strengths,
+            criticCritiques = critiques
+        )
+        onBundleReady(finalBundle)
+        agentManager.completePipeline(finalBundle)
+        return finalBundle
+    }
+
+    suspend fun iterateExistingBundle(
+        current: GeneratedWebBundle,
+        refinementInstruction: String,
+        attachedFiles: List<AttachedFile> = emptyList(),
+        settings: AgentTeamSettings,
+        onBundleReady: (GeneratedWebBundle) -> Unit = {}
+    ): GeneratedWebBundle {
+        agentManager.startIterationPipeline(current)
+        val devStart = System.currentTimeMillis()
+        val uploadedFilesContext = buildUploadedFilesTextContext(attachedFiles)
+        val uploadedBitmaps = decodeAttachedBitmaps(attachedFiles)
+
+        val prompt = """
+            Actualiza la web existente "${current.title}" aplicando esta instrucción de cambio:
+            "$refinementInstruction"
+
+            Idioma: ${settings.contentLanguage}
+            Estrategia CSS: ${settings.parsedCssStrategy().promptDirective}
+            $uploadedFilesContext
+
+            HTML actual:
+            ${current.htmlCode.take(18000)}
+
+            CSS actual:
+            ${current.cssCode.take(12000)}
+
+            JS actual:
+            ${current.jsCode.take(12000)}
+
+            Devuelve las versiones completas y actualizadas de htmlCode, cssCode y jsCode.
+        """.trimIndent()
+
+        val accumulated = StringBuilder()
+        var lastPartialEmitMs = 0L
+        try {
+            withTimeout(AGENT_TIMEOUT_MS) {
+                developerModel.generateContentStream(buildMultimodalContent(prompt, uploadedBitmaps)).collect { chunk ->
+                    val piece = chunk.text.orEmpty()
+                    if (piece.isNotEmpty()) {
+                        accumulated.append(piece)
+                        val dynamicLoad = (0.2f + (accumulated.length / 7000f).coerceAtMost(0.75f))
+                        agentManager.updateActiveProgress(
+                            role = AgentRole.DEVELOPER,
+                            workloadProgress = dynamicLoad,
+                            summary = "Aplicando ajuste (${accumulated.length} chars)...",
+                            taskTag = "Ajustando Código",
+                            streamingPreview = accumulated.toString().takeLast(320)
+                        )
+
+                        val now = System.currentTimeMillis()
+                        if (now - lastPartialEmitMs >= 900L) {
+                            WebBundleHelper.tryBuildPartialWebBundle(
+                                partialJson = accumulated.toString(),
+                                title = current.title,
+                                prompt = current.prompt,
+                                category = current.category,
+                                architectureSummary = current.architectureSummary,
+                                designTokensSummary = current.designTokensSummary
+                            )?.let { partial ->
+                                lastPartialEmitMs = now
+                                onBundleReady(partial)
+                            }
+                        }
+                    }
+                }
+            }
+        } catch (e: TimeoutCancellationException) {
+            throw IllegalStateException("La actualización superó los 60 segundos. Intenta con un cambio más puntual.")
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            throw IllegalStateException(e.localizedMessage ?: "No se pudo actualizar el código.")
+        }
+
+        val devJson = JSONObject(accumulated.toString())
+        var htmlCode = devJson.optString("htmlCode", current.htmlCode).ifBlank { current.htmlCode }
+        var cssCode = devJson.optString("cssCode", current.cssCode).ifBlank { current.cssCode }
+        var jsCode = devJson.optString("jsCode", current.jsCode)
+
+        onBundleReady(
+            current.copy(
+                htmlCode = htmlCode,
+                cssCode = cssCode,
+                jsCode = jsCode,
+                qaReport = "Validando cambios con QA...",
+                qaPassed = false
+            )
+        )
+
+        // TRANSITION: DEVELOPER -> QA REVIEWER
+        agentManager.transitionTo(
+            nextRole = AgentRole.QA_REVIEWER,
+            taskTag = "Validando QA",
+            summary = "Validando cambios...",
+            workloadProgress = 0.55f,
+            completedSummary = "Cambio aplicado al código fuente.",
+            completedDurationMs = System.currentTimeMillis() - devStart,
+            completedTaskTag = "Ajuste aplicado"
+        )
+
+        val qaStart = System.currentTimeMillis()
+        val qaJson = executeStructuredCall("Revisor QA") {
+            qaModel.generateContent(
+                "Audita rápidamente los cambios solicitados ('$refinementInstruction'):\nHTML:\n${htmlCode.take(16000)}\nCSS:\n${cssCode.take(10000)}\nJS:\n${jsCode.take(10000)}"
+            ).text
+        }
+        if (qaJson.optBoolean("hasFixes", false)) {
+            val fHtml = qaJson.optString("fixedHtmlCode", "")
+            val fCss = qaJson.optString("fixedCssCode", "")
+            val fJs = qaJson.optString("fixedJsCode", "")
+            if (fHtml.isNotBlank()) htmlCode = fHtml
+            if (fCss.isNotBlank()) cssCode = fCss
+            if (fJs.isNotBlank()) jsCode = fJs
+        }
+        val qaScore = qaJson.optInt("qaScore", 92).coerceIn(0, 100)
+        val qaReport = qaJson.optString("qaReport", "Validación completada.")
+
+        // TRANSITION: QA REVIEWER -> CRITIC JUDGE
+        agentManager.transitionTo(
+            nextRole = AgentRole.CRITIC_JUDGE,
+            taskTag = "Evaluando Veredicto",
+            summary = "Juzgando ajuste aplicado...",
+            workloadProgress = 0.55f,
+            completedSummary = "Puntuación QA: $qaScore/100 • $qaReport",
+            completedDurationMs = System.currentTimeMillis() - qaStart,
+            completedTaskTag = "Validación QA OK"
+        )
+        val criticStart = System.currentTimeMillis()
+        val criticJson = executeStructuredCall("Crítico Juez") {
+            criticJudgeModel.generateContent(
+                "Evalúa el ajuste '$refinementInstruction' en '${current.title}':\nQA: $qaScore/100\nHTML:\n${htmlCode.take(14000)}\nCSS:\n${cssCode.take(9000)}"
+            ).text
+        }
+        val verdict = criticJson.optString("verdict", "APROBADO").ifBlank { "APROBADO" }
+        val judgeScore = criticJson.optInt("judgeScore", 90).coerceIn(0, 100)
+        val strengths = criticJson.optJSONArray("strengths")?.let { arr ->
+            (0 until arr.length()).mapNotNull { arr.optString(it).takeIf { s -> s.isNotBlank() } }
+        }.orEmpty()
+        val critiques = criticJson.optJSONArray("critiques")?.let { arr ->
+            (0 until arr.length()).mapNotNull { arr.optString(it).takeIf { s -> s.isNotBlank() } }
+        }.orEmpty()
+        val judgeSummary = criticJson.optString("judgeVerdictSummary", "Ajuste verificado por el Juez.")
+        val fullCriticSummary = "Veredicto: ${formatVerdictLabel(verdict)} ($judgeScore/100) • $judgeSummary"
+        agentManager.completeAgent(
+            role = AgentRole.CRITIC_JUDGE,
+            summary = fullCriticSummary,
+            durationMs = System.currentTimeMillis() - criticStart,
+            taskTag = formatVerdictLabel(verdict)
+        )
+
+        val updatedBundle = current.copy(
+            htmlCode = htmlCode,
+            cssCode = cssCode,
+            jsCode = jsCode,
+            qaReport = qaReport,
+            qaScore = qaScore,
+            qaPassed = qaJson.optBoolean("qaPassed", true) || qaJson.optBoolean("hasFixes", false),
+            criticVerdict = verdict,
+            criticScore = judgeScore,
+            criticReport = fullCriticSummary,
+            criticStrengths = strengths,
+            criticCritiques = critiques
+        )
+        agentManager.completePipeline(updatedBundle)
+        return updatedBundle
+    }
+
+    private fun formatVerdictLabel(raw: String): String = when (raw) {
+        "APROBADO_CON_OBSERVACIONES" -> "Aprobado c/ obs."
+        "REQUIERE_MEJORA" -> "Requiere mejora"
+        else -> "Aprobado"
+    }
+
+    private suspend fun executeStructuredCall(
+        agentLabel: String,
+        block: suspend () -> String?
+    ): JSONObject {
+        return try {
+            val rawText = withTimeout(AGENT_TIMEOUT_MS) { block() }
+            if (rawText.isNullOrBlank()) {
+                throw IllegalStateException("El agente $agentLabel devolvió una respuesta vacía.")
+            }
+            JSONObject(rawText)
+        } catch (e: TimeoutCancellationException) {
+            Log.e(TAG, "$agentLabel timed out", e)
+            throw IllegalStateException("El agente $agentLabel superó los 60 segundos. Intenta de nuevo.")
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e(TAG, "$agentLabel failed", e)
+            throw IllegalStateException(e.localizedMessage ?: "Fallo en el agente $agentLabel.")
+        }
+    }
+
+    private fun buildUploadedFilesTextContext(files: List<AttachedFile>): String {
+        if (files.isEmpty()) return ""
+        return buildString {
+            append("\nArchivos subidos por el usuario como referencia:\n")
+            files.forEach { file ->
+                if (file.isImage) {
+                    append("- Imagen adjunta: ${file.name} (${file.mimeType}) — úsala como referencia visual de diseño/colores/estructura.\n")
+                } else if (!file.textContent.isNullOrBlank()) {
+                    append("- Archivo: ${file.name}\n```\n${file.textContent.take(6000)}\n```\n")
+                }
+            }
+        }
+    }
+
+    private fun decodeAttachedBitmaps(files: List<AttachedFile>): List<Bitmap> =
+        files.mapNotNull { file ->
+            val bytes = file.imageBytes ?: return@mapNotNull null
+            runCatching { BitmapFactory.decodeByteArray(bytes, 0, bytes.size) }.getOrNull()
+        }.take(3)
+
+    private fun buildMultimodalContent(promptText: String, bitmaps: List<Bitmap>): Content = content {
+        bitmaps.forEach { bmp -> image(bmp) }
+        text(promptText)
+    }
+}

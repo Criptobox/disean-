@@ -1,0 +1,6 @@
+{
+  "name": "ForgeStudio",
+  "description": "Estudio movil multi-agente para crear, previsualizar en vivo y guardar paginas web y web apps con su propia biblioteca de componentes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

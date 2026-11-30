@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">ForgeStudio</string>
+    <string name="tab_studio">Estudio</string>
+    <string name="tab_projects">Proyectos</string>
+    <string name="tab_library">Biblioteca</string>
+    <string name="tab_agents">Agentes</string>
+    <string name="studio_launch_team">Lanzar Equipo</string>
+    <string name="studio_save_project">Guardar Proyecto</string>
+    <string name="studio_export_html">Exportar HTML</string>
+    <string name="error_generic">Ocurrió un error inesperado. Intenta de nuevo.</string>
+</resources>
