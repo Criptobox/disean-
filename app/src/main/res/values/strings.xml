@@ -8,4 +8,12 @@
     <string name="studio_save_project">Guardar Proyecto</string>
     <string name="studio_export_html">Exportar HTML</string>
     <string name="error_generic">Ocurrió un error inesperado. Intenta de nuevo.</string>
+    <string name="drawer_open_menu">Abrir menú lateral</string>
+    <string name="drawer_close_menu">Cerrar menú lateral</string>
+    <string name="drawer_section_workspace">ESPACIO DE TRABAJO</string>
+    <string name="drawer_section_management">PROYECTOS Y EQUIPO</string>
+    <string name="drawer_section_web_elements">ELEMENTOS WEB</string>
+    <string name="drawer_view_list">Vista de lista</string>
+    <string name="drawer_view_grid">Vista de cuadrícula</string>
+    <string name="drawer_new_project">Nuevo proyecto</string>
 </resources>

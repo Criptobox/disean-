@@ -25,9 +25,12 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AddLink
+import androidx.compose.material.icons.filled.AutoAwesomeMosaic
 import androidx.compose.material.icons.filled.BookmarkAdd
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.filled.Layers
+import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -44,6 +47,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -59,10 +63,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.model.LibraryCategory
 import com.example.model.LibraryComponent
+import com.example.model.PageTemplate
+import com.example.model.PageTemplatesCatalog
+import com.example.model.ProjectCategory
 import com.example.model.StarterLibraryCatalog
 import com.example.model.StudioUiState
 import com.example.model.ViewportMode
@@ -89,12 +97,16 @@ fun LibraryScreen(
         js: String
     ) -> Unit,
     onDeleteComponent: (String) -> Unit,
+    onInsertTemplate: (PageTemplate) -> Unit = {},
+    onOpenDrawer: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val colors = StudioTheme.colors
-    var selectedTab by remember { mutableIntStateOf(0) } // 0 = Starter, 1 = Personal
+    var selectedTab by remember { mutableIntStateOf(0) } // 0 = Starter, 1 = Templates, 2 = Personal
     var selectedCategory by remember { mutableStateOf<LibraryCategory?>(null) }
+    var selectedTemplateCategory by remember { mutableStateOf<ProjectCategory?>(null) }
     var inspectingComponent by remember { mutableStateOf<LibraryComponent?>(null) }
+    var inspectingTemplate by remember { mutableStateOf<PageTemplate?>(null) }
     var showCreateDialog by remember { mutableStateOf(false) }
 
     Column(
@@ -109,11 +121,33 @@ fun LibraryScreen(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                text = "Biblioteca de Diseño",
-                style = MaterialTheme.typography.headlineSmall,
-                color = colors.textPrimary
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                modifier = Modifier.weight(1f)
+            ) {
+                if (onOpenDrawer != null) {
+                    IconButton(
+                        onClick = onOpenDrawer,
+                        modifier = Modifier
+                            .minimumInteractiveComponentSize()
+                            .testTag("drawer_menu_button")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Menu,
+                            contentDescription = "Abrir menú lateral",
+                            tint = colors.textPrimary
+                        )
+                    }
+                }
+                Text(
+                    text = "Biblioteca de Componentes",
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = colors.textPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
             Button(
                 onClick = { showCreateDialog = true },
                 shape = RoundedCornerShape(50),
@@ -131,6 +165,11 @@ fun LibraryScreen(
 
         // Sleek Pill Tab Selector
         val personalCount = (libraryState as? StudioUiState.Success)?.data?.size ?: 0
+        val tabItems = listOf(
+            "Plantillas Base" to "library_tab_starter",
+            "Templates" to "library_tab_templates",
+            "Mi Biblioteca ($personalCount)" to "library_tab_personal"
+        )
         Surface(
             color = colors.surface,
             shape = RoundedCornerShape(50),
@@ -143,7 +182,7 @@ fun LibraryScreen(
                     .padding(4.dp),
                 horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                listOf("Plantillas Base", "Mi Biblioteca ($personalCount)").forEachIndexed { idx, label ->
+                tabItems.forEachIndexed { idx, (label, tag) ->
                     val selected = selectedTab == idx
                     Surface(
                         color = if (selected) colors.accentContainer else Color.Transparent,
@@ -151,135 +190,236 @@ fun LibraryScreen(
                         border = if (selected) BorderStroke(1.dp, ForgeOrange.copy(alpha = 0.65f)) else null,
                         modifier = Modifier
                             .weight(1f)
+                            .minimumInteractiveComponentSize()
                             .clip(RoundedCornerShape(50))
                             .clickable { selectedTab = idx }
+                            .testTag(tag)
                     ) {
                         Text(
                             text = label,
-                            style = MaterialTheme.typography.labelLarge,
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                             color = if (selected) colors.accentLabel else colors.textSecondary,
                             textAlign = TextAlign.Center,
-                            modifier = Modifier.padding(vertical = 9.dp)
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.padding(vertical = 10.dp, horizontal = 6.dp)
                         )
                     }
                 }
             }
         }
 
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            FilterChip(
-                selected = selectedCategory == null,
-                onClick = { selectedCategory = null },
-                label = { Text("Todas") },
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = colors.accentContainer,
-                    selectedLabelColor = colors.accentLabel
-                )
-            )
-            LibraryCategory.entries.forEach { cat ->
+        if (selectedTab == 1) {
+            val templateCategories = remember {
+                PageTemplatesCatalog.templates.map { it.category }.distinct()
+            }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
                 FilterChip(
-                    selected = selectedCategory == cat,
-                    onClick = { selectedCategory = if (selectedCategory == cat) null else cat },
-                    label = { Text(cat.label) },
+                    selected = selectedTemplateCategory == null,
+                    onClick = { selectedTemplateCategory = null },
+                    label = { Text("Todas") },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = colors.accentContainer,
+                        selectedLabelColor = colors.accentLabel
+                    ),
+                    modifier = Modifier.testTag("template_filter_all")
+                )
+                templateCategories.forEach { cat ->
+                    FilterChip(
+                        selected = selectedTemplateCategory == cat,
+                        onClick = {
+                            selectedTemplateCategory = if (selectedTemplateCategory == cat) null else cat
+                        },
+                        label = { Text(cat.label) },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = colors.accentContainer,
+                            selectedLabelColor = colors.accentLabel
+                        ),
+                        modifier = Modifier.testTag("template_filter_${cat.name.lowercase()}")
+                    )
+                }
+            }
+        } else {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                FilterChip(
+                    selected = selectedCategory == null,
+                    onClick = { selectedCategory = null },
+                    label = { Text("Todas") },
                     colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = colors.accentContainer,
                         selectedLabelColor = colors.accentLabel
                     )
                 )
-            }
-        }
-
-        if (selectedTab == 0) {
-            val filtered = remember(selectedCategory) {
-                StarterLibraryCatalog.starterComponents.filter {
-                    selectedCategory == null || it.parsedCategory() == selectedCategory
-                }
-            }
-            LazyColumn(
-                contentPadding = PaddingValues(bottom = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                items(filtered, key = { it.id }) { item ->
-                    LibraryItemCard(
-                        item = item,
-                        onPreview = { inspectingComponent = item },
-                        onUseInStudio = { onUseInStudio(item) },
-                        onCloneToPersonal = {
-                            onSaveComponent(
-                                item.name,
-                                item.parsedCategory(),
-                                item.description,
-                                item.htmlSnippet,
-                                item.cssSnippet,
-                                item.jsSnippet
-                            )
-                        },
-                        onDelete = null
+                LibraryCategory.entries.forEach { cat ->
+                    FilterChip(
+                        selected = selectedCategory == cat,
+                        onClick = { selectedCategory = if (selectedCategory == cat) null else cat },
+                        label = { Text(cat.label) },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = colors.accentContainer,
+                            selectedLabelColor = colors.accentLabel
+                        )
                     )
                 }
             }
-        } else {
-            when (libraryState) {
-                is StudioUiState.Loading -> {
-                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator(color = ForgeOrange)
+        }
+
+        when (selectedTab) {
+            0 -> {
+                val filtered = remember(selectedCategory) {
+                    StarterLibraryCatalog.starterComponents.filter {
+                        selectedCategory == null || it.parsedCategory() == selectedCategory
                     }
                 }
-                is StudioUiState.Error -> {
-                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text(libraryState.message, color = ErrorCoral)
+                LazyColumn(
+                    contentPadding = PaddingValues(bottom = 24.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    items(filtered, key = { it.id }) { item ->
+                        LibraryItemCard(
+                            item = item,
+                            onPreview = { inspectingComponent = item },
+                            onUseInStudio = { onUseInStudio(item) },
+                            onCloneToPersonal = {
+                                onSaveComponent(
+                                    item.name,
+                                    item.parsedCategory(),
+                                    item.description,
+                                    item.htmlSnippet,
+                                    item.cssSnippet,
+                                    item.jsSnippet
+                                )
+                            },
+                            onDelete = null
+                        )
                     }
                 }
-                is StudioUiState.Success -> {
-                    val filtered = remember(libraryState.data, selectedCategory) {
-                        libraryState.data.filter {
-                            selectedCategory == null || it.parsedCategory() == selectedCategory
-                        }
+            }
+
+            1 -> {
+                val filteredTemplates = remember(selectedTemplateCategory) {
+                    PageTemplatesCatalog.templates.filter {
+                        selectedTemplateCategory == null || it.category == selectedTemplateCategory
                     }
-                    if (filtered.isEmpty()) {
-                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            Column(
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(8.dp),
-                                modifier = Modifier.padding(24.dp)
+                }
+                LazyColumn(
+                    contentPadding = PaddingValues(bottom = 24.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier.testTag("templates_section_list")
+                ) {
+                    item(key = "templates_header_banner") {
+                        Surface(
+                            color = colors.surfaceElevated,
+                            shape = RoundedCornerShape(16.dp),
+                            border = BorderStroke(1.dp, colors.border),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(12.dp),
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
-                                ForgeBotHeroStage(
-                                    mood = ForgeBotMood.DESIGNER_ACTIVE,
-                                    speechText = "Guarda aquí tus piezas UI ✨",
-                                    avatarSize = 90.dp
+                                Icon(
+                                    imageVector = Icons.Filled.AutoAwesomeMosaic,
+                                    contentDescription = null,
+                                    tint = ForgeOrange,
+                                    modifier = Modifier.size(22.dp)
                                 )
-                                Text(
-                                    text = "Tu biblioteca personal está vacía",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    color = colors.textPrimary,
-                                    textAlign = TextAlign.Center
-                                )
-                                Text(
-                                    text = "Guarda plantillas base o crea tus propios snippets reutilizables.",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = colors.textSecondary,
-                                    textAlign = TextAlign.Center
-                                )
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = "Estructuras de página completa",
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = FontWeight.Bold,
+                                        color = colors.textPrimary
+                                    )
+                                    Text(
+                                        text = "Inserta una arquitectura completa directo al Editor Visual y personaliza cada bloque.",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = colors.textSecondary
+                                    )
+                                }
                             }
                         }
-                    } else {
-                        LazyColumn(
-                            contentPadding = PaddingValues(bottom = 24.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            items(filtered, key = { it.id }) { item ->
-                                LibraryItemCard(
-                                    item = item,
-                                    onPreview = { inspectingComponent = item },
-                                    onUseInStudio = { onUseInStudio(item) },
-                                    onCloneToPersonal = null,
-                                    onDelete = { onDeleteComponent(item.id) }
-                                )
+                    }
+                    items(filteredTemplates, key = { it.id }) { template ->
+                        PageTemplateCard(
+                            template = template,
+                            onPreview = { inspectingTemplate = template },
+                            onInsertIntoEditor = { onInsertTemplate(template) }
+                        )
+                    }
+                }
+            }
+
+            else -> {
+                when (libraryState) {
+                    is StudioUiState.Loading -> {
+                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            CircularProgressIndicator(color = ForgeOrange)
+                        }
+                    }
+                    is StudioUiState.Error -> {
+                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            Text(libraryState.message, color = ErrorCoral)
+                        }
+                    }
+                    is StudioUiState.Success -> {
+                        val filtered = remember(libraryState.data, selectedCategory) {
+                            libraryState.data.filter {
+                                selectedCategory == null || it.parsedCategory() == selectedCategory
+                            }
+                        }
+                        if (filtered.isEmpty()) {
+                            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                Column(
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                                    modifier = Modifier.padding(24.dp)
+                                ) {
+                                    ForgeBotHeroStage(
+                                        mood = ForgeBotMood.DESIGNER_ACTIVE,
+                                        speechText = "Guarda aquí tus piezas UI ✨",
+                                        avatarSize = 90.dp
+                                    )
+                                    Text(
+                                        text = "Tu biblioteca personal está vacía",
+                                        style = MaterialTheme.typography.titleMedium,
+                                        color = colors.textPrimary,
+                                        textAlign = TextAlign.Center
+                                    )
+                                    Text(
+                                        text = "Guarda plantillas base o crea tus propios snippets reutilizables.",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = colors.textSecondary,
+                                        textAlign = TextAlign.Center
+                                    )
+                                }
+                            }
+                        } else {
+                            LazyColumn(
+                                contentPadding = PaddingValues(bottom = 24.dp),
+                                verticalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                items(filtered, key = { it.id }) { item ->
+                                    LibraryItemCard(
+                                        item = item,
+                                        onPreview = { inspectingComponent = item },
+                                        onUseInStudio = { onUseInStudio(item) },
+                                        onCloneToPersonal = null,
+                                        onDelete = { onDeleteComponent(item.id) }
+                                    )
+                                }
                             }
                         }
                     }
@@ -299,13 +439,24 @@ fun LibraryScreen(
         )
     }
 
+    inspectingTemplate?.let { template ->
+        PageTemplatePreviewDialog(
+            template = template,
+            onDismiss = { inspectingTemplate = null },
+            onInsertIntoEditor = {
+                onInsertTemplate(template)
+                inspectingTemplate = null
+            }
+        )
+    }
+
     if (showCreateDialog) {
         CreateLibraryComponentDialog(
             onDismiss = { showCreateDialog = false },
             onSave = { name, cat, desc, html, css, js ->
                 onSaveComponent(name, cat, desc, html, css, js)
                 showCreateDialog = false
-                selectedTab = 1
+                selectedTab = 2
             }
         )
     }
@@ -639,6 +790,298 @@ private fun CreateLibraryComponentDialog(
                         colors = ButtonDefaults.buttonColors(containerColor = ForgeOrange, contentColor = Color.White)
                     ) {
                         Text("Guardar", fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PageTemplateCard(
+    template: PageTemplate,
+    onPreview: () -> Unit,
+    onInsertIntoEditor: () -> Unit
+) {
+    val colors = StudioTheme.colors
+    Surface(
+        color = colors.surface,
+        shape = RoundedCornerShape(20.dp),
+        border = BorderStroke(1.dp, colors.border),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(20.dp))
+            .clickable(onClick = onPreview)
+            .testTag("template_card_${template.id}")
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Surface(
+                        color = DesignerViolet.copy(alpha = 0.16f),
+                        shape = RoundedCornerShape(50)
+                    ) {
+                        Text(
+                            text = template.category.label,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = DesignerViolet,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                        )
+                    }
+                    Surface(
+                        color = colors.accentContainer,
+                        shape = RoundedCornerShape(50)
+                    ) {
+                        Text(
+                            text = template.tag,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = colors.accentLabel,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                        )
+                    }
+                }
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Layers,
+                        contentDescription = null,
+                        tint = QaEmerald,
+                        modifier = Modifier.size(14.dp)
+                    )
+                    Text(
+                        text = "${template.blocks.size} bloques",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = QaEmerald,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+            }
+
+            Text(
+                text = template.name,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = colors.textPrimary
+            )
+            Text(
+                text = template.description,
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.textSecondary,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+
+            // Visual layout structure flow pills
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                template.blocks.forEachIndexed { idx, block ->
+                    Surface(
+                        color = colors.surfaceElevated,
+                        shape = RoundedCornerShape(10.dp),
+                        border = BorderStroke(1.dp, colors.border)
+                    ) {
+                        Text(
+                            text = "${idx + 1}. ${block.title}",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontSize = 11.sp,
+                            color = colors.textPrimary,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp)
+                        )
+                    }
+                }
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                OutlinedButton(
+                    onClick = onPreview,
+                    shape = RoundedCornerShape(50),
+                    border = BorderStroke(1.dp, colors.border),
+                    modifier = Modifier
+                        .weight(1f)
+                        .minimumInteractiveComponentSize()
+                        .testTag("template_preview_${template.id}")
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Visibility,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                        tint = colors.textPrimary
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text("Vista Previa", color = colors.textPrimary, maxLines = 1)
+                }
+                Button(
+                    onClick = onInsertIntoEditor,
+                    shape = RoundedCornerShape(50),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = ForgeOrange,
+                        contentColor = Color.White
+                    ),
+                    modifier = Modifier
+                        .weight(1.25f)
+                        .minimumInteractiveComponentSize()
+                        .testTag("template_insert_${template.id}")
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.AddLink,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text("Insertar en Editor", fontWeight = FontWeight.Bold, maxLines = 1)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PageTemplatePreviewDialog(
+    template: PageTemplate,
+    onDismiss: () -> Unit,
+    onInsertIntoEditor: () -> Unit
+) {
+    val colors = StudioTheme.colors
+    BackHandler(onBack = onDismiss)
+    val previewBundle = remember(template.id) { template.toPreviewBundle() }
+
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Surface(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(16.dp)
+                .testTag("template_preview_dialog"),
+            shape = RoundedCornerShape(22.dp),
+            color = colors.bg,
+            border = BorderStroke(1.dp, colors.border)
+        ) {
+            Column(modifier = Modifier.fillMaxSize()) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(colors.surface)
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = template.name,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = colors.textPrimary
+                        )
+                        Text(
+                            text = "${template.category.label} · ${template.blocks.size} bloques",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = colors.accentLabel
+                        )
+                    }
+                    IconButton(
+                        onClick = onDismiss,
+                        modifier = Modifier
+                            .minimumInteractiveComponentSize()
+                            .testTag("template_dialog_close")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Close,
+                            contentDescription = "Cerrar vista previa de plantilla",
+                            tint = colors.textPrimary
+                        )
+                    }
+                }
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(colors.surfaceElevated)
+                        .horizontalScroll(rememberScrollState())
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    template.blocks.forEachIndexed { idx, block ->
+                        Surface(
+                            color = colors.surface,
+                            shape = RoundedCornerShape(8.dp),
+                            border = BorderStroke(1.dp, colors.border)
+                        ) {
+                            Text(
+                                text = "${idx + 1}. ${block.title}",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = colors.textSecondary,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                            )
+                        }
+                    }
+                }
+
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .padding(12.dp)
+                ) {
+                    SandboxedWebPreview(
+                        title = template.name,
+                        htmlCode = previewBundle.htmlCode,
+                        cssCode = previewBundle.cssCode,
+                        jsCode = previewBundle.jsCode,
+                        viewportMode = ViewportMode.DESKTOP,
+                        reloadNonce = 0,
+                        onConsoleLog = {},
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(colors.surface)
+                        .padding(14.dp),
+                    horizontalArrangement = Arrangement.End
+                ) {
+                    Button(
+                        onClick = onInsertIntoEditor,
+                        shape = RoundedCornerShape(50),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = ForgeOrange,
+                            contentColor = Color.White
+                        ),
+                        modifier = Modifier
+                            .minimumInteractiveComponentSize()
+                            .testTag("template_dialog_insert")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.AddLink,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text("Insertar en Editor", fontWeight = FontWeight.Bold)
                     }
                 }
             }

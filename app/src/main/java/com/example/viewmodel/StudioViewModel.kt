@@ -12,12 +12,20 @@ import com.example.model.AgentStageStatus
 import com.example.model.AgentStepProgress
 import com.example.model.AgentTeamSettings
 import com.example.model.AttachedFile
+import com.example.model.CanvasGridSnapper
+import com.example.model.CanvasLayoutBlock
+import com.example.model.ComponentDefinition
 import com.example.model.CssStrategy
+import com.example.model.CustomCssProperties
 import com.example.model.GeneratedWebBundle
 import com.example.model.GenerationDetailMode
+import com.example.model.GridPlacement
 import com.example.model.LibraryCategory
 import com.example.model.LibraryComponent
+import com.example.model.PageTemplate
 import com.example.model.PipelineState
+import com.example.model.PredefinedLayoutCatalog
+import com.example.model.PredefinedLayoutElement
 import com.example.model.ProjectCategory
 import com.example.model.StudioUiState
 import com.example.model.ThemeModePreference
@@ -43,6 +51,11 @@ data class StudioWorkspaceState(
     val detailMode: GenerationDetailMode = GenerationDetailMode.NORMAL,
     val attachedComponents: List<LibraryComponent> = emptyList(),
     val attachedFiles: List<AttachedFile> = emptyList(),
+    val canvasBlocks: List<CanvasLayoutBlock> = emptyList(),
+    val selectedCanvasBlockId: String? = null,
+    val snapToGridEnabled: Boolean = true,
+    val gridStepPx: Int = CanvasGridSnapper.DEFAULT_GRID_STEP_PX,
+    val focusCanvasTrigger: Int = 0,
     val activeAgent: AgentRole? = null,
     val pipelineState: PipelineState = PipelineState.Idle,
     val currentBundle: GeneratedWebBundle? = null,
@@ -212,6 +225,244 @@ class StudioViewModel(
         _workspace.update { state ->
             state.copy(attachedFiles = state.attachedFiles.filterNot { it.id == fileId })
         }
+    }
+
+    fun toggleSnapToGrid() {
+        _workspace.update { state ->
+            val next = !state.snapToGridEnabled
+            state.copy(
+                snapToGridEnabled = next,
+                statusMessage = if (next) {
+                    "Ajuste a cuadrícula (${state.gridStepPx}px) activado."
+                } else {
+                    "Ajuste a cuadrícula desactivado."
+                }
+            )
+        }
+    }
+
+    fun cycleGridStep() {
+        _workspace.update { state ->
+            val nextStep = CanvasGridSnapper.nextStep(state.gridStepPx)
+            state.copy(
+                gridStepPx = nextStep,
+                snapToGridEnabled = true,
+                statusMessage = "Cuadrícula ajustada a ${nextStep}px."
+            )
+        }
+    }
+
+    fun addCanvasBlock(element: PredefinedLayoutElement) {
+        addCanvasBlockAt(element = element, insertIndex = null, gridPlacement = null)
+    }
+
+    fun addCanvasBlockAt(
+        element: PredefinedLayoutElement,
+        insertIndex: Int?,
+        gridPlacement: GridPlacement?
+    ) {
+        _workspace.update { state ->
+            val resolvedPlacement = gridPlacement ?: GridPlacement(
+                gridStepPx = state.gridStepPx,
+                snappedX = 0,
+                snappedY = state.canvasBlocks.size * state.gridStepPx,
+                isSnapped = state.snapToGridEnabled
+            )
+            val newBlock = CanvasLayoutBlock(
+                element = element,
+                gridPlacement = resolvedPlacement
+            )
+            val mutable = state.canvasBlocks.toMutableList()
+            val targetIdx = insertIndex?.coerceIn(0, mutable.size) ?: mutable.size
+            mutable.add(targetIdx, newBlock)
+            state.copy(
+                canvasBlocks = mutable,
+                selectedCanvasBlockId = newBlock.instanceId,
+                statusMessage = if (resolvedPlacement.isSnapped) {
+                    "\"${element.title}\" alineado a la cuadrícula (${resolvedPlacement.alignment.label})."
+                } else {
+                    "\"${element.title}\" añadido al lienzo."
+                }
+            )
+        }
+    }
+
+    fun addComponentDefinitionFromDrawer(definition: ComponentDefinition) {
+        _workspace.update { state ->
+            val resolvedPlacement = GridPlacement(
+                gridStepPx = state.gridStepPx,
+                snappedX = 0,
+                snappedY = state.canvasBlocks.size * state.gridStepPx,
+                isSnapped = state.snapToGridEnabled
+            )
+            val newBlock = CanvasLayoutBlock(
+                element = definition.toLayoutElement(),
+                gridPlacement = resolvedPlacement
+            )
+            state.copy(
+                canvasBlocks = state.canvasBlocks + newBlock,
+                selectedCanvasBlockId = newBlock.instanceId,
+                focusCanvasTrigger = state.focusCanvasTrigger + 1,
+                statusMessage = "\"${definition.name}\" añadido al lienzo."
+            )
+        }
+    }
+
+    fun selectCanvasBlock(instanceId: String) {
+        _workspace.update { state ->
+            if (state.canvasBlocks.any { it.instanceId == instanceId }) {
+                state.copy(selectedCanvasBlockId = instanceId)
+            } else {
+                state
+            }
+        }
+    }
+
+    fun updateCanvasBlockCss(instanceId: String, customCss: CustomCssProperties) {
+        _workspace.update { state ->
+            val updatedBlocks = state.canvasBlocks.map { block ->
+                if (block.instanceId == instanceId) block.copy(customCss = customCss) else block
+            }
+            state.copy(
+                canvasBlocks = updatedBlocks,
+                selectedCanvasBlockId = instanceId
+            )
+        }
+    }
+
+    fun updateCanvasBlockPlacement(instanceId: String, gridPlacement: GridPlacement) {
+        _workspace.update { state ->
+            val updatedBlocks = state.canvasBlocks.map { block ->
+                if (block.instanceId == instanceId) block.copy(gridPlacement = gridPlacement) else block
+            }
+            state.copy(
+                canvasBlocks = updatedBlocks,
+                selectedCanvasBlockId = instanceId
+            )
+        }
+    }
+
+    fun removeCanvasBlock(instanceId: String) {
+        _workspace.update { state ->
+            val remaining = state.canvasBlocks.filterNot { it.instanceId == instanceId }
+            val nextSelected = if (state.selectedCanvasBlockId == instanceId) {
+                remaining.firstOrNull()?.instanceId
+            } else {
+                state.selectedCanvasBlockId
+            }
+            state.copy(
+                canvasBlocks = remaining,
+                selectedCanvasBlockId = nextSelected
+            )
+        }
+    }
+
+    fun moveCanvasBlock(index: Int, delta: Int) {
+        _workspace.update { state ->
+            val targetIndex = index + delta
+            if (index !in state.canvasBlocks.indices || targetIndex !in state.canvasBlocks.indices) {
+                state
+            } else {
+                val mutable = state.canvasBlocks.toMutableList()
+                val moved = mutable.removeAt(index)
+                mutable.add(targetIndex, moved)
+                state.copy(canvasBlocks = mutable)
+            }
+        }
+    }
+
+    fun moveAndAlignCanvasBlock(fromIndex: Int, toIndex: Int, gridPlacement: GridPlacement) {
+        _workspace.update { state ->
+            if (fromIndex !in state.canvasBlocks.indices) {
+                state
+            } else {
+                val mutable = state.canvasBlocks.toMutableList()
+                val moved = mutable.removeAt(fromIndex).copy(gridPlacement = gridPlacement)
+                val clampedTarget = toIndex.coerceIn(0, mutable.size)
+                mutable.add(clampedTarget, moved)
+                state.copy(
+                    canvasBlocks = mutable,
+                    selectedCanvasBlockId = moved.instanceId,
+                    statusMessage = "Bloque alineado a cuadrícula (${gridPlacement.alignment.label})."
+                )
+            }
+        }
+    }
+
+    fun clearCanvasBlocks() {
+        _workspace.update {
+            it.copy(
+                canvasBlocks = emptyList(),
+                selectedCanvasBlockId = null
+            )
+        }
+    }
+
+    fun applyCanvasToPreview() {
+        val blocks = _workspace.value.canvasBlocks
+        if (blocks.isEmpty()) return
+        val bundle = PredefinedLayoutCatalog.compileCanvasToBundle(
+            blocks = blocks,
+            category = _workspace.value.selectedCategory
+        )
+        val steps = listOf(
+            AgentStepProgress(AgentRole.ARCHITECT, AgentStageStatus.COMPLETED, bundle.architectureSummary, workloadProgress = 1f),
+            AgentStepProgress(AgentRole.DESIGNER, AgentStageStatus.COMPLETED, bundle.designTokensSummary, workloadProgress = 1f),
+            AgentStepProgress(AgentRole.DEVELOPER, AgentStageStatus.COMPLETED, "Código ensamblado desde el Lienzo Visual.", workloadProgress = 1f),
+            AgentStepProgress(AgentRole.QA_REVIEWER, AgentStageStatus.COMPLETED, bundle.qaReport, workloadProgress = 1f),
+            AgentStepProgress(AgentRole.CRITIC_JUDGE, AgentStageStatus.COMPLETED, "Layout visual listo para previsualizar.", workloadProgress = 1f)
+        )
+        _workspace.update {
+            it.copy(
+                currentBundle = bundle,
+                consoleLogs = emptyList(),
+                statusMessage = "Layout aplicado a Vista Previa."
+            )
+        }
+        agentManager.loadCompletedProject(steps, bundle)
+    }
+
+    fun insertPageTemplate(template: PageTemplate) {
+        val newBlocks = template.toCanvasBlocks()
+        val compiledBundle = template.toPreviewBundle()
+        val steps = listOf(
+            AgentStepProgress(AgentRole.ARCHITECT, AgentStageStatus.COMPLETED, compiledBundle.architectureSummary, workloadProgress = 1f),
+            AgentStepProgress(AgentRole.DESIGNER, AgentStageStatus.COMPLETED, compiledBundle.designTokensSummary, workloadProgress = 1f),
+            AgentStepProgress(AgentRole.DEVELOPER, AgentStageStatus.COMPLETED, "Plantilla \"${template.name}\" ensamblada en el Lienzo.", workloadProgress = 1f),
+            AgentStepProgress(AgentRole.QA_REVIEWER, AgentStageStatus.COMPLETED, compiledBundle.qaReport, workloadProgress = 1f),
+            AgentStepProgress(AgentRole.CRITIC_JUDGE, AgentStageStatus.COMPLETED, "Estructura de página completa lista.", workloadProgress = 1f)
+        )
+        _workspace.update { state ->
+            state.copy(
+                selectedCategory = template.category,
+                canvasBlocks = newBlocks,
+                selectedCanvasBlockId = newBlocks.firstOrNull()?.instanceId,
+                currentBundle = compiledBundle,
+                focusCanvasTrigger = state.focusCanvasTrigger + 1,
+                consoleLogs = emptyList(),
+                statusMessage = "Plantilla \"${template.name}\" insertada en el editor (${newBlocks.size} bloques)."
+            )
+        }
+        agentManager.loadCompletedProject(steps, compiledBundle)
+    }
+
+    fun generateFromCanvasLayout() {
+        val blocks = _workspace.value.canvasBlocks
+        if (blocks.isEmpty()) {
+            _workspace.update { it.copy(statusMessage = "Arrastra al menos un bloque al lienzo primero.") }
+            return
+        }
+        val structureSummary = blocks.mapIndexed { idx, block ->
+            val cssHint = block.customCss.toInlineCssString()
+            if (cssHint.isNotBlank()) {
+                "${idx + 1}. ${block.element.title} (${block.element.subtitle}, CSS: $cssHint)"
+            } else {
+                "${idx + 1}. ${block.element.title} (${block.element.subtitle})"
+            }
+        }.joinToString(", ")
+        val generatedPrompt = "Crea una ${_workspace.value.selectedCategory.label.lowercase()} moderna respetando este layout visual en orden: $structureSummary."
+        _workspace.update { it.copy(promptInput = generatedPrompt) }
+        launchAgentTeam()
     }
 
     fun newBlankStudio(category: ProjectCategory = ProjectCategory.LANDING) {

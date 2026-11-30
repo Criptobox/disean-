@@ -81,6 +81,7 @@ import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.LocalCafe
+import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.ShoppingCart
@@ -118,6 +119,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -142,10 +144,14 @@ import com.example.model.AgentStageStatus
 import com.example.model.AgentStepProgress
 import com.example.model.AgentTeamSettings
 import com.example.model.AttachedFile
+import com.example.model.CanvasGridSnapper
+import com.example.model.CustomCssProperties
 import com.example.model.GenerationDetailMode
+import com.example.model.GridPlacement
 import com.example.model.LibraryCategory
 import com.example.model.LibraryComponent
 import com.example.model.PipelineState
+import com.example.model.PredefinedLayoutElement
 import com.example.model.ProjectCategory
 import com.example.model.StudioUiState
 import com.example.model.ThemeModePreference
@@ -156,6 +162,7 @@ import com.example.ui.components.ForgeBotAvatar
 import com.example.ui.components.ForgeBotHeroStage
 import com.example.ui.components.ForgeBotMood
 import com.example.ui.components.LiveIdePreviewContainer
+import com.example.ui.components.VisualLayoutBuilderPane
 import com.example.ui.components.moodAccentColor
 import com.example.ui.components.resolveBotMood
 import com.example.ui.components.roleAccentColor
@@ -421,17 +428,43 @@ fun StudioScreen(
     onSaveProjectCloud: () -> Unit,
     onSaveSnippetToLibrary: (String, LibraryCategory, String) -> Unit,
     onShowMessage: (String) -> Unit,
+    onDropCanvasElement: (PredefinedLayoutElement) -> Unit = {},
+    onRemoveCanvasBlock: (String) -> Unit = {},
+    onMoveCanvasBlock: (Int, Int) -> Unit = { _, _ -> },
+    onSelectCanvasBlock: (String) -> Unit = {},
+    onUpdateCanvasBlockCss: (String, CustomCssProperties) -> Unit = { _, _ -> },
+    onToggleSnapToGrid: () -> Unit = {},
+    onCycleGridStep: () -> Unit = {},
+    onDropCanvasElementAt: (PredefinedLayoutElement, Int?, GridPlacement) -> Unit = { el, _, _ -> onDropCanvasElement(el) },
+    onMoveAndAlignCanvasBlock: (Int, Int, GridPlacement) -> Unit = { from, to, _ ->
+        if (from != to) onMoveCanvasBlock(from, to - from)
+    },
+    onUpdateCanvasBlockPlacement: (String, GridPlacement) -> Unit = { _, _ -> },
+    onClearCanvas: () -> Unit = {},
+    onApplyCanvasToPreview: () -> Unit = {},
+    onGenerateFromCanvas: () -> Unit = {},
+    externalDraggingComponent: Boolean = false,
+    externalHoveringCanvas: Boolean = false,
+    onCanvasBoundsChanged: (Rect) -> Unit = {},
+    onOpenDrawer: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val colors = StudioTheme.colors
     val context = LocalContext.current
-    var compactTab by remember { mutableIntStateOf(0) } // 0 = Agentes, 1 = Vista Previa, 2 = Código
-    var expandedTab by remember { mutableIntStateOf(0) } // 0 = Vista Previa, 1 = Código
+    var compactTab by remember { mutableIntStateOf(0) } // 0 = Estudio, 1 = Lienzo, 2 = Preview, 3 = Código
+    var expandedTab by remember { mutableIntStateOf(0) } // 0 = Lienzo Visual, 1 = Vista Previa, 2 = Código
     var lastAutoSwitchedBundleHash by remember { mutableStateOf<Int?>(null) }
     var inspectingAgent by remember { mutableStateOf<AgentStepProgress?>(null) }
     var showConversationsSheet by remember { mutableStateOf(false) }
     var conversationsSheetMode by remember { mutableStateOf(ConversationsSheetMode.HISTORY) }
     var iterateMode by remember(workspace.currentBundle) { mutableStateOf(workspace.currentBundle != null) }
+
+    LaunchedEffect(workspace.focusCanvasTrigger) {
+        if (workspace.focusCanvasTrigger > 0) {
+            compactTab = 1
+            expandedTab = 0
+        }
+    }
 
     LaunchedEffect(workspace.pipelineState) {
         val state = workspace.pipelineState
@@ -442,6 +475,7 @@ fun StudioScreen(
             if (lastAutoSwitchedBundleHash != hash && state.bundle.htmlCode.isNotBlank()) {
                 lastAutoSwitchedBundleHash = hash
                 iterateMode = true
+                expandedTab = 1
             }
         }
     }
@@ -496,6 +530,7 @@ fun StudioScreen(
             StudioFloatingTopBar(
                 workspace = workspace,
                 agentSettings = agentSettings,
+                onOpenDrawer = onOpenDrawer,
                 onOpenConversations = {
                     conversationsSheetMode = ConversationsSheetMode.HISTORY
                     showConversationsSheet = true
@@ -537,7 +572,7 @@ fun StudioScreen(
                                 ActiveAgentStageAndPipeline(
                                     workspace = workspace,
                                     steps = currentSteps,
-                                    onOpenPreview = { expandedTab = 0 },
+                                    onOpenPreview = { expandedTab = 1 },
                                     onInspectAgent = { inspectingAgent = it },
                                     modifier = Modifier.fillMaxSize()
                                 )
@@ -590,15 +625,44 @@ fun StudioScreen(
                             .fillMaxHeight(),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        if (currentBundle != null) {
-                            StudioPillTabSwitcher(
-                                tabs = listOf("Vista Previa", "Código y Exportar"),
-                                selectedIndex = expandedTab,
-                                onSelectTab = { expandedTab = it }
+                        StudioPillTabSwitcher(
+                            tabs = listOf("Lienzo Visual", "Vista Previa", "Código"),
+                            selectedIndex = expandedTab,
+                            onSelectTab = { expandedTab = it },
+                            testTags = listOf("studio_wide_tab_canvas", "studio_wide_tab_preview", "studio_wide_tab_code")
+                        )
+                        when (expandedTab) {
+                            0 -> VisualLayoutBuilderPane(
+                                blocks = workspace.canvasBlocks,
+                                onDropElement = onDropCanvasElement,
+                                onRemoveBlock = onRemoveCanvasBlock,
+                                onMoveBlock = onMoveCanvasBlock,
+                                onClearCanvas = onClearCanvas,
+                                onApplyToPreview = {
+                                    onApplyCanvasToPreview()
+                                    expandedTab = 1
+                                },
+                                onGenerateWithAi = onGenerateFromCanvas,
+                                selectedBlockId = workspace.selectedCanvasBlockId,
+                                onSelectBlock = onSelectCanvasBlock,
+                                onUpdateBlockCss = onUpdateCanvasBlockCss,
+                                snapToGridEnabled = workspace.snapToGridEnabled,
+                                gridStepPx = workspace.gridStepPx,
+                                onToggleSnapToGrid = onToggleSnapToGrid,
+                                onCycleGridStep = onCycleGridStep,
+                                onDropElementAt = onDropCanvasElementAt,
+                                onMoveAndAlignBlock = onMoveAndAlignCanvasBlock,
+                                onUpdateBlockPlacement = onUpdateCanvasBlockPlacement,
+                                selectedCategory = workspace.selectedCategory,
+                                viewportMode = workspace.viewportMode,
+                                onViewportChange = onViewportChange,
+                                externalDragging = externalDraggingComponent,
+                                externalHoveringCanvas = externalHoveringCanvas,
+                                onCanvasBoundsChanged = onCanvasBoundsChanged,
+                                modifier = Modifier.weight(1f)
                             )
-                        }
-                        if (currentBundle == null || expandedTab == 0) {
-                            LiveIdePreviewContainer(
+
+                            1 -> LiveIdePreviewContainer(
                                 bundle = currentBundle,
                                 pipelineState = workspace.pipelineState,
                                 viewportMode = workspace.viewportMode,
@@ -609,16 +673,20 @@ fun StudioScreen(
                                 compactHeader = false,
                                 modifier = Modifier.weight(1f)
                             )
-                        } else {
-                            CodeWorkbenchPane(
-                                bundle = currentBundle,
-                                isSavingCloud = workspace.isSaving,
-                                onSaveProject = onSaveProjectCloud,
-                                onExportHtml = exportAction,
-                                onSaveToLibrary = onSaveSnippetToLibrary,
-                                onCopiedNotice = onShowMessage,
-                                modifier = Modifier.weight(1f)
-                            )
+
+                            else -> if (currentBundle == null) {
+                                EmptyPreviewPlaceholder(modifier = Modifier.weight(1f))
+                            } else {
+                                CodeWorkbenchPane(
+                                    bundle = currentBundle,
+                                    isSavingCloud = workspace.isSaving,
+                                    onSaveProject = onSaveProjectCloud,
+                                    onExportHtml = exportAction,
+                                    onSaveToLibrary = onSaveSnippetToLibrary,
+                                    onCopiedNotice = onShowMessage,
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
                         }
                     }
                 }
@@ -627,17 +695,15 @@ fun StudioScreen(
                     BackHandler { compactTab = 0 }
                 }
 
-                if (!isHeroWelcome) {
-                    StudioPillTabSwitcher(
-                        tabs = listOf("Agentes", "Vista Previa", "Código"),
-                        selectedIndex = compactTab,
-                        onSelectTab = { compactTab = it },
-                        testTags = listOf("studio_tab_team", "studio_tab_preview", "studio_tab_code")
-                    )
-                }
+                StudioPillTabSwitcher(
+                    tabs = listOf("Estudio", "Lienzo", "Preview", "Código"),
+                    selectedIndex = compactTab,
+                    onSelectTab = { compactTab = it },
+                    testTags = listOf("studio_tab_team", "studio_tab_canvas", "studio_tab_preview", "studio_tab_code")
+                )
 
-                when {
-                    isHeroWelcome || compactTab == 0 -> {
+                when (compactTab) {
+                    0 -> {
                         Column(
                             modifier = Modifier
                                 .weight(1f)
@@ -663,7 +729,7 @@ fun StudioScreen(
                                     ActiveAgentStageAndPipeline(
                                         workspace = workspace,
                                         steps = currentSteps,
-                                        onOpenPreview = { compactTab = 1 },
+                                        onOpenPreview = { compactTab = 2 },
                                         onInspectAgent = { inspectingAgent = it },
                                         modifier = Modifier.fillMaxSize()
                                     )
@@ -711,7 +777,44 @@ fun StudioScreen(
                         }
                     }
 
-                    compactTab == 1 -> {
+                    1 -> {
+                        VisualLayoutBuilderPane(
+                            blocks = workspace.canvasBlocks,
+                            onDropElement = onDropCanvasElement,
+                            onRemoveBlock = onRemoveCanvasBlock,
+                            onMoveBlock = onMoveCanvasBlock,
+                            onClearCanvas = onClearCanvas,
+                            onApplyToPreview = {
+                                onApplyCanvasToPreview()
+                                compactTab = 2
+                            },
+                            onGenerateWithAi = {
+                                onGenerateFromCanvas()
+                                compactTab = 0
+                            },
+                            selectedBlockId = workspace.selectedCanvasBlockId,
+                            onSelectBlock = onSelectCanvasBlock,
+                            onUpdateBlockCss = onUpdateCanvasBlockCss,
+                            snapToGridEnabled = workspace.snapToGridEnabled,
+                            gridStepPx = workspace.gridStepPx,
+                            onToggleSnapToGrid = onToggleSnapToGrid,
+                            onCycleGridStep = onCycleGridStep,
+                            onDropElementAt = onDropCanvasElementAt,
+                            onMoveAndAlignBlock = onMoveAndAlignCanvasBlock,
+                            onUpdateBlockPlacement = onUpdateCanvasBlockPlacement,
+                            selectedCategory = workspace.selectedCategory,
+                            viewportMode = workspace.viewportMode,
+                            onViewportChange = onViewportChange,
+                            externalDragging = externalDraggingComponent,
+                            externalHoveringCanvas = externalHoveringCanvas,
+                            onCanvasBoundsChanged = onCanvasBoundsChanged,
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxWidth()
+                        )
+                    }
+
+                    2 -> {
                         LiveIdePreviewContainer(
                             bundle = currentBundle,
                             pipelineState = workspace.pipelineState,
@@ -1610,6 +1713,7 @@ private fun NewConversationProjectTypeSelector(
 private fun StudioFloatingTopBar(
     workspace: StudioWorkspaceState,
     agentSettings: AgentTeamSettings,
+    onOpenDrawer: (() -> Unit)?,
     onOpenConversations: () -> Unit,
     onSelectCategory: (ProjectCategory) -> Unit,
     onCycleThemeMode: () -> Unit,
@@ -1634,9 +1738,24 @@ private fun StudioFloatingTopBar(
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
                 modifier = Modifier.weight(1f)
             ) {
+                if (onOpenDrawer != null) {
+                    IconButton(
+                        onClick = onOpenDrawer,
+                        modifier = Modifier
+                            .minimumInteractiveComponentSize()
+                            .testTag("drawer_menu_button")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Menu,
+                            contentDescription = "Abrir menú lateral",
+                            tint = colors.textPrimary
+                        )
+                    }
+                }
+
                 IconButton(
                     onClick = onOpenConversations,
                     modifier = Modifier
