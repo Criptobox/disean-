@@ -36,20 +36,25 @@ jobs:
             yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
           fi
 
-      - name: Restaurar debug.keystore para firmar el APK
+      # La firma debe ser SIEMPRE la misma, o Android obliga a desinstalar para
+      # actualizar. El keystore vive en el repo (forgestudio.keystore) y esto solo
+      # avisa si falta.
+      - name: Comprobar el keystore de firma
         run: |
-          if [ ! -f debug.keystore ] && [ -f debug.keystore.base64 ]; then
-            base64 -d debug.keystore.base64 > debug.keystore
-          elif [ ! -f debug.keystore ]; then
+          if [ -f forgestudio.keystore ]; then
+            echo "Usando forgestudio.keystore (firma estable)"
+          elif [ -f debug.keystore ]; then
+            echo "::warning::No está forgestudio.keystore; se usará debug.keystore."
+          else
+            echo "::error::Falta forgestudio.keystore: sin él, cada build firmaría distinto y habría que desinstalar para actualizar."
             keytool -genkey -v \
-              -keystore debug.keystore \
-              -storepass android \
-              -alias androiddebugkey \
-              -keypass android \
-              -keyalg RSA \
-              -keysize 2048 \
-              -validity 10000 \
-              -dname "CN=Android Debug,O=Android,C=US"
+              -keystore forgestudio.keystore \
+              -storetype PKCS12 \
+              -storepass forgestudio \
+              -alias forgestudio \
+              -keypass forgestudio \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=ForgeStudio, O=ForgeStudio, C=US"
           fi
 
       # La versión se lee ANTES de compilar para poder nombrar el APK con ella
@@ -80,27 +85,45 @@ jobs:
           echo "--- últimas 30 líneas del log ---"
           tail -30 build.log
 
-      - name: Renombrar APK de salida (con la versión en el nombre)
+      - name: Preparar el APK (uno solo, con la versión en el nombre)
         run: |
           mkdir -p dist-apk
-          SRC=app/build/outputs/apk/debug/app-debug.apk
-          # 1) Nombre con la versión: es el que verás al descargarlo.
-          cp "$SRC" "dist-apk/ForgeStudio-v${{ steps.version.outputs.name }}-debug.apk"
-          # 2) Nombre fijo: update.json apunta a
-          #    releases/latest/download/ForgeStudio-debug.apk y esa URL no debe cambiar.
-          cp "$SRC" dist-apk/ForgeStudio-debug.apk
+          APK="TallerUI-v${{ steps.version.outputs.name }}.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "dist-apk/$APK"
+          echo "APK=$APK" >> "$GITHUB_ENV"
           ls -la dist-apk
+
+          # update.json se genera aquí, en cada build, y se publica junto al APK:
+          # así su versionCode siempre coincide con el binario y nadie tiene que
+          # acordarse de editarlo a mano.
+          cat > dist-apk/update.json <<JSON
           {
-            echo "### APK generado"
+            "versionCode": ${{ steps.version.outputs.code }},
+            "versionName": "${{ steps.version.outputs.name }}",
+            "apkUrl": "https://github.com/${{ github.repository }}/releases/latest/download/$APK",
+            "mandatory": false,
+            "changelog": [
+              "Versión ${{ steps.version.outputs.name }} publicada automáticamente",
+              "Ver el historial completo de cambios en el repositorio"
+            ]
+          }
+          JSON
+          echo "--- update.json ---"
+          cat dist-apk/update.json
+
+          {
+            echo "### APK + update.json generados"
             echo "- Versión: **v${{ steps.version.outputs.name }}** (versionCode ${{ steps.version.outputs.code }})"
-            echo "- Archivos: \`ForgeStudio-v${{ steps.version.outputs.name }}-debug.apk\` y \`ForgeStudio-debug.apk\`"
+            echo "- APK: \`$APK\`"
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Subir APK como artefacto descargable
         uses: actions/upload-artifact@v7
         with:
-          name: ForgeStudio-v${{ steps.version.outputs.name }}-APK
-          path: dist-apk/*.apk
+          name: TallerUI-v${{ steps.version.outputs.name }}
+          path: |
+            dist-apk/*.apk
+            dist-apk/update.json
           retention-days: 30
 
       # ── Release que consume el actualizador in-app ──
@@ -111,14 +134,16 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.version.outputs.name }}
-          name: ForgeStudio v${{ steps.version.outputs.name }}
+          name: TallerUI v${{ steps.version.outputs.name }}
           body: |
             APK de depuración firmado con el debug.keystore del repo.
             versionCode ${{ steps.version.outputs.code }} · versionName ${{ steps.version.outputs.name }}
 
             La app lo detecta automáticamente: compara su `versionCode` con el de
             `update.json` y ofrece descargarlo e instalarlo desde dentro.
-          files: dist-apk/*.apk
+          files: |
+            dist-apk/*.apk
+            dist-apk/update.json
           fail_on_unmatched_files: true
           make_latest: true
         env:

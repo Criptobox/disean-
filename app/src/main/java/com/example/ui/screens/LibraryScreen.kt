@@ -85,9 +85,9 @@ import com.example.model.ProjectCategory
 import com.example.model.StarterLibraryCatalog
 import com.example.model.StudioUiState
 import com.example.model.ViewportMode
-import com.example.ui.components.ForgeBotHeroStage
+import com.example.ui.components.TallerBotHeroStage
 import com.example.ui.components.LibraryThumbnail
-import com.example.ui.components.ForgeBotMood
+import com.example.ui.components.TallerBotMood
 import com.example.ui.components.SandboxedWebPreview
 import com.example.ui.theme.ArchitectAmber
 import com.example.ui.theme.DesignerViolet
@@ -551,8 +551,8 @@ fun LibraryScreen(
                                     verticalArrangement = Arrangement.spacedBy(8.dp),
                                     modifier = Modifier.padding(24.dp)
                                 ) {
-                                    ForgeBotHeroStage(
-                                        mood = ForgeBotMood.DESIGNER_ACTIVE,
+                                    TallerBotHeroStage(
+                                        mood = TallerBotMood.DESIGNER_ACTIVE,
                                         speechText = "Guarda aquí tus piezas UI ✨",
                                         avatarSize = 90.dp
                                     )
@@ -1336,7 +1336,7 @@ private fun ComponentInspectorDialog(
                             clipboard.setText(
                                 androidx.compose.ui.text.AnnotatedString(
                                     buildString {
-                                        appendLine("/* ${component.name} — ForgeStudio */")
+                                        appendLine("/* ${component.name} — TallerUI */")
                                         appendLine(component.htmlSnippet)
                                         appendLine("<style>")
                                         appendLine(component.cssSnippet)

@@ -189,7 +189,7 @@ fun CodeWorkbenchPane(
                     }
                     IconButton(onClick = {
                         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                        clipboard.setPrimaryClip(ClipData.newPlainText("ForgeStudio Code", activeCode))
+                        clipboard.setPrimaryClip(ClipData.newPlainText("TallerUI Code", activeCode))
                         onCopiedNotice("Código copiado al portapapeles.")
                     }) {
                         Icon(Icons.Filled.ContentCopy, contentDescription = "Copiar código", tint = ForgeOrange)
@@ -238,7 +238,7 @@ private fun SaveBundleToLibraryDialog(
     BackHandler(onBack = onDismiss)
     var name by remember { mutableStateOf(defaultName.take(100)) }
     var category by remember { mutableStateOf(LibraryCategory.LAYOUT) }
-    var description by remember { mutableStateOf("Extraído desde Estudio ForgeStudio") }
+    var description by remember { mutableStateOf("Extraído desde Estudio TallerUI") }
 
     Dialog(onDismissRequest = onDismiss) {
         Surface(

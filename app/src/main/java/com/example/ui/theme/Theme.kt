@@ -143,7 +143,7 @@ private val ForgeShapes = Shapes(
 )
 
 @Composable
-fun ForgeStudioTheme(
+fun TallerUITheme(
     themeMode: ThemeModePreference = ThemeModePreference.DARK,
     content: @Composable () -> Unit
 ) {

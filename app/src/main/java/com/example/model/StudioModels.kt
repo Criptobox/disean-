@@ -60,7 +60,8 @@ enum class LibraryCategory(val label: String) {
     FORMS("Formularios"),
     LAYOUT("Layouts"),
     DASHBOARD("Dashboards"),
-    WIDGET_JS("Widgets & Modales");
+    WIDGET_JS("Widgets & Modales"),
+    APP_SCREENS("Pantallas de App");
 
     fun toLayoutBlockType(): LayoutBlockType = when (this) {
         TYPOGRAPHY -> LayoutBlockType.TYPOGRAPHY
@@ -75,6 +76,9 @@ enum class LibraryCategory(val label: String) {
         LAYOUT -> LayoutBlockType.FEATURE_GRID
         DASHBOARD -> LayoutBlockType.KPI_ROW
         WIDGET_JS -> LayoutBlockType.CTA_BANNER
+        // Una pantalla completa se coloca en el lienzo como banner de llamada: es el
+        // bloque de mayor altura disponible, que es lo que una pantalla necesita.
+        APP_SCREENS -> LayoutBlockType.CTA_BANNER
     }
 }
 

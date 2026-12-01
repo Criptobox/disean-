@@ -160,9 +160,9 @@ import com.example.model.ThemeModePreference
 import com.example.model.ViewportMode
 import com.example.model.WebProject
 import com.example.ui.components.AgentWorkshopDiorama
-import com.example.ui.components.ForgeBotAvatar
-import com.example.ui.components.ForgeBotHeroStage
-import com.example.ui.components.ForgeBotMood
+import com.example.ui.components.TallerBotAvatar
+import com.example.ui.components.TallerBotHeroStage
+import com.example.ui.components.TallerBotMood
 import com.example.ui.components.LiveIdePreviewContainer
 import com.example.ui.components.VisualLayoutBuilderPane
 import com.example.ui.components.moodAccentColor
@@ -891,7 +891,7 @@ fun StudioScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                ForgeBotHeroStage(
+                TallerBotHeroStage(
                     mood = if (step.status == AgentStageStatus.WAITING) roleMood(step.role) else resolveBotMood(step.role, step.status),
                     speechText = step.role.subtitle,
                     roleHint = step.role,
@@ -1303,7 +1303,7 @@ private fun GlobalPipelineProgressPanel(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(2.dp)
                         ) {
-                            ForgeBotAvatar(
+                            TallerBotAvatar(
                                 mood = resolveBotMood(step.role, step.status),
                                 roleHint = step.role,
                                 size = 28.dp,
@@ -1541,7 +1541,7 @@ private fun NewConversationProjectTypeSelector(
                     tint = colors.textPrimary
                 )
             }
-            ForgeBotAvatar(
+            TallerBotAvatar(
                 mood = roleMood(AgentRole.ARCHITECT),
                 roleHint = AgentRole.ARCHITECT,
                 size = 38.dp,
@@ -1941,8 +1941,8 @@ private fun StudioHeroWelcomeContent(
 
         Spacer(Modifier.height(6.dp))
 
-        ForgeBotHeroStage(
-            mood = ForgeBotMood.IDLE,
+        TallerBotHeroStage(
+            mood = TallerBotMood.IDLE,
             speechText = "¿Creamos algo? ✨",
             avatarSize = 112.dp
         )
@@ -2207,8 +2207,8 @@ private fun AgentLaborAnimatedStage(
 
     val stageMood = when {
         isRunning -> roleMood(step.role)
-        isCompleted -> ForgeBotMood.COMPLETED
-        step.status == AgentStageStatus.FAILED -> ForgeBotMood.FAILED
+        isCompleted -> TallerBotMood.COMPLETED
+        step.status == AgentStageStatus.FAILED -> TallerBotMood.FAILED
         else -> roleMood(step.role)
     }
 
@@ -2731,7 +2731,7 @@ private fun RunningPipelineControlBar(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.weight(1f)
             ) {
-                ForgeBotAvatar(
+                TallerBotAvatar(
                     mood = roleMood(activeRole),
                     roleHint = activeRole,
                     size = 30.dp,
@@ -3226,8 +3226,8 @@ private fun EmptyPreviewPlaceholder(modifier: Modifier = Modifier) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            ForgeBotHeroStage(
-                mood = ForgeBotMood.IDLE,
+            TallerBotHeroStage(
+                mood = TallerBotMood.IDLE,
                 speechText = "Vista previa lista aquí ✨",
                 avatarSize = 92.dp
             )

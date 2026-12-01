@@ -1,7 +1,7 @@
 # ForgeStudio — Arreglos aplicados + 120 diseños nuevos
 
 Repo base: `github.com/Criptobox/disean-` · Todo está aplicado en `disean-/` y exportado como
-**`parche-arreglos.patch`** (verificado: aplica limpio sobre el repo original).
+**`tallerui-arreglos.patch`** (verificado: aplica limpio sobre el repo original).
 
 ```
 14 archivos · +4.290 / −148 líneas
@@ -106,10 +106,10 @@ plataforma y su variante para siempre.
 
 ```bash
 cd disean-
-git apply /ruta/parche-arreglos.patch
+git apply /ruta/tallerui-arreglos.patch
 ```
 
-Y si prefieres revisar: `git apply --stat parche-arreglos.patch`.
+Y si prefieres revisar: `git apply --stat tallerui-arreglos.patch`.
 
 ---
 
@@ -145,8 +145,8 @@ Y si prefieres revisar: `git apply --stat parche-arreglos.patch`.
 
 | Archivo | Qué es |
 |---|---|
-| **`forgestudio-v1.1-github.zip`** | **Repo completo listo para subir a GitHub** (sin `.git`, sin `.env`, sin builds) |
-| `parche-arreglos.patch` | Solo el diff, si prefieres aplicarlo sobre tu clon |
+| **`tallerui-v1.5-github.zip`** | **Repo completo listo para subir a GitHub** (sin `.git`, sin `.env`, sin builds) |
+| `tallerui-arreglos.patch` | Solo el diff, si prefieres aplicarlo sobre tu clon |
 | `disean-/` | El repo ya modificado |
 | `prototipo/biblioteca-miniaturas.html` | Prototipo interactivo actualizado a **240 diseños** |
 | `prototipo/catalogo-240-componentes.json` | Los 240 diseños en JSON (para el índice o una web) |
@@ -251,3 +251,398 @@ El log del build ahora se guarda en `build.log` y un paso con `if: failure()` ex
 de error reales (`e:`, `AAPT: error`, `Caused by:`, `* What went wrong:`) y las publica como
 anotaciones de GitHub. La próxima vez, el mensaje de error aparecerá en el panel de Annotations
 en lugar de perderse entre 300 líneas de volcado.
+
+---
+
+## Fase 6 — Un solo APK y actualizaciones sin desinstalar
+
+### Por qué había que desinstalar antes de instalar
+
+Cada ejecución del workflow generaba **una clave de firma nueva**. Android solo permite
+instalar un APK encima de otro si comparten `applicationId` **y firma**; al cambiar la firma,
+obliga a desinstalar primero. Es el motivo de que hubiera que borrar la app en cada versión.
+
+Solución: clave única y estable en el repo.
+
+- `forgestudio.keystore` (PKCS12, alias `forgestudio`, valid 10.000 días) en la raíz del repo.
+- `app/build.gradle.kts` → `signingConfigs.debugConfig` la usa si existe.
+- SHA-256 de la clave: `27:8B:6A:45:68:18:75:AD:73:19:FC:DB:D6:8D:CC:44:F8:D9:C0:C4:1E:67:76:8F:8A:F8:BE:6C:D7:E4:2E:EC`
+- Se quitó `debug.keystore` del `.gitignore`.
+
+> Esta clave es de desarrollo: sirve para publicar el APK por GitHub y actualizar sin
+> desinstalar. **No** vale para Play Store, que exige su propio keystore de subida guardado
+> en los secrets del repo.
+
+### Por qué salían dos APK
+
+El workflow copiaba el binario a dos nombres porque `update.json` apuntaba a
+`releases/latest/download/ForgeStudio-debug.apk`, un nombre fijo que no podía cambiar.
+Ahora **el `update.json` se genera en cada build** y se publica junto al APK en la release,
+así que:
+
+- La release tiene **un único APK**: `ForgeStudio-v1.2.apk`.
+- El chequeo de actualizaciones lee `releases/latest/download/update.json`, que siempre
+  coincide con el binario publicado. **Ya no hay que editar `update.json` a mano**, ni en el
+  repo ni en la app. Ese archivo de la raíz queda solo como referencia.
+
+### Tiempo de compilación
+
+Se compila únicamente `assembleDebug` (el release no se toca, requiere keystore de subida).
+Para bajar más el tiempo, lo eficaz es activar la caché de Gradle en el workflow
+(`gradle/actions/setup-gradle` con `cache-read-only: false`), que reutiliza las dependencias
+entre ejecuciones. Si el primer build tarda ~2 min, los siguientes suelen bajar bastante.
+
+---
+
+## Fase 7 — Tercera generación: 60 diseños y 8 estilos visuales
+
+### Lo que se añadió
+
+`model/catalog/DesignStyleCatalog.kt` — 60 diseños nuevos (5 por categoría) que aportan ocho
+lenguajes visuales que las generaciones anteriores no cubrían:
+
+| Estilo | Rasgos |
+|---|---|
+| Glass | Superficies translúcidas, `backdrop-filter`, bordes de luz |
+| Neón | Alto contraste, halo cian/magenta sobre negro |
+| Brutalista | Bordes gruesos, sombra sólida, tipografía bold |
+| Pastel | Tonos suaves, radios amplios, sombra difusa |
+| Editorial | Serif, filetes finos, capitular, ritmo de revista |
+| Orgánico | Radios asimétricos, salvia, formas curvas |
+| Retro | Paleta limitada, doble borde, sombreado de consola |
+| Terminal | Monoespaciado, prompt, densidad de log |
+
+Catálogo total: **300 diseños, 25 por categoría**. Prefijo `g3-` en las clases para no colisionar.
+Verificado: 0 ids duplicados, 0 piezas sin variante, HTML balanceado y CSS con llaves correctas
+en las 60 (comprobado con script, no a ojo).
+
+Los estilos son **buscables**: `variantTag` ya entraba en `matchesQuery` de la biblioteca, así
+que escribir "glass" filtra los cinco diseños de ese estilo.
+
+### Dos fallos de la biblioteca corregidos por el camino
+
+1. **El sembrado solo insertaba la primera generación.** `seedCatalogIfNeeded` usaba
+   `starterComponents` (120) en lugar de `starterComponentsAll`, así que las 120 piezas Premium
+   de la segunda generación nunca llegaban a la base de datos.
+2. **Nunca se añadían piezas nuevas a quien ya tenía la biblioteca.** La condición era
+   "si ya hay alguna fila del catálogo, no insertes nada". Ahora compara ids
+   (`catalogIds()`) e inserta solo lo que falta, sin duplicar ni resucitar lo que el usuario
+   borró (los ids borrados también cuentan como existentes).
+
+### Vista previa de los 60
+
+`prototipo/estilos-g3.html` — hoja autocontenida con las 60 piezas renderizadas, generada
+desde el código Kotlin. Sirve para revisar los estilos sin compilar la app.
+
+### Propuesta de mejoras
+
+`IDEAS-MEJORAS.md` — 11 propuestas priorizadas por coste/impacto, con lo que ya existe y lo
+que falta exactamente en cada una.
+
+---
+
+## Fase 8 — Cuarta generación: 600 diseños, 50 por categoría
+
+### Cómo se generaron
+
+Escribir 300 piezas a mano garantiza relleno repetido. En su lugar se combinaron **dos ejes
+independientes**:
+
+- **Estructura** — 5 patrones de maquetación distintos por categoría: qué elementos hay y cómo
+  se ordenan (p. ej. en Tarjetas: precio, métrica, artículo, perfil y testimonio).
+- **Piel** — 12 paletas visuales completas: Monocromo, Duotono, Alto contraste, Gradiente,
+  Suizo, Clay, Cyber, Papel, Nórdico, Pixel, Botánico y Lujo. Cada piel define color, tipografía,
+  radios, bordes, sombras y densidad.
+
+Cada pieza cruza un patrón con una piel, así que dos diseños de la misma categoría nunca repiten
+estructura **y** aspecto a la vez.
+
+`model/catalog/ExpandedDesignCatalog.kt` — 300 piezas nuevas, prefijo `g4-`.
+Generador reproducible: `gen/gen_g4.py` (fuera del ZIP, es herramienta de desarrollo).
+
+### Verificación (no a ojo)
+
+| Comprobación | Resultado |
+|---|---|
+| Total del catálogo | **600** |
+| Por categoría | **50** en las 12 |
+| Ids duplicados | Ninguno |
+| Nombres únicos | 300 / 300 |
+| HTML idéntico entre dos piezas | Ninguno |
+| CSS únicos | 300 / 300 |
+| Tokens sin sustituir | Ninguno |
+| HTML desbalanceado | Ninguno (300) |
+| CSS con llaves descuadradas | Ninguno (300) |
+| Typecheck del proyecto con Compose | 0 errores |
+
+### Al sembrar
+
+`seedCatalogIfNeeded` ya inserta solo lo que falta por id, así que una instalación con 300
+piezas recibe las 300 nuevas sin duplicar ni perder favoritos ni contadores de uso. El primer
+arranque tras actualizar inserta las nuevas de una vez; es un proceso de un solo uso.
+
+### Vista previa
+
+`prototipo/catalogo-600.html` — las 300 piezas nuevas renderizadas, agrupadas por categoría.
+
+---
+
+## Fase 9 — Cristal real, esquinas redondeadas, avatares robot y pantallas de app (v1.3)
+
+Añadido **sin tocar** ninguna de las 600 piezas anteriores. El catálogo pasa de **600 a 695**.
+
+| Generación | Piezas | Qué es | Prefijo |
+|---|---|---|---|
+| g5 · cristal | 25 | Tarjetas, botones, paneles, barras y modales con `backdrop-filter` **real** (2-3 capas de desenfoque + saturación, borde especular `inset 0 1px 0`, reflejo en `::before`, halo radial) | `g5_` |
+| g5 · redondeadas | 25 | Radios 22–46 px, sombra en dos capas (`0 2px 4px` + `0 22px 40px`), variantes neumórficas | `g5_` |
+| g6 · avatares robot | 25 | Robots animados en CSS puro, **cada uno con personalidad**: Bit entusiasta, Byte tímido, Volt gruñón, Nova soñadora, Momo dormilón, Glitch impredecible, Atlas firme, Tank protector, Kappa misterioso… | `g6_` |
+| g7 · pantallas de app | 20 | **Pantallas completas** con marco de teléfono (320 px, radio 38, barra de estado, cabecera, contenido y barra inferior) | `g7_` |
+
+### Por qué el cristal es cristal de verdad
+
+La primera tentación es `background: rgba(255,255,255,.08)`, que es solo transparencia: se ve el
+fondo pero no se difumina. Aquí cada pieza lleva como mínimo `backdrop-filter: blur(14px)
+saturate(160%)`, una segunda capa interna con otro desenfoque para el degradado especular, un
+`box-shadow: inset 0 1px 0 rgba(255,255,255,.5)` que dibuja el filo del vidrio, un `::before`
+con el reflejo diagonal y un halo radial difuminado detrás para que el desenfoque tenga algo que
+difuminar. Las miniaturas de la app ponen un fondo degradado detrás precisamente por eso.
+
+### Los robots: caras hechas con CSS, no círculos con iniciales
+
+Cada robot se dibuja con formas CSS (visor, dos ojos, boca, antena, cuerpo, accesorios) y su
+personalidad sale de tres palancas: **cejas** (inclinación), **boca** (curva) y **accesorio**
+(casco, auriculares, gafas, antena doble). Cada uno tiene su animación con nombre propio —
+`mvbit`, `mvshy`, `mvtilt`, `mvscan`, `mvdrip`, `mvtalk`, `mvspin`, `mvtap`… — así que dos
+robots nunca se mueven igual. Se escalan de 40 px a 200 px sin romperse porque todo va en
+`em`/porcentajes, no en píxeles fijos.
+
+Como las miniaturas usan `javaScriptEnabled = false`, **todo se mueve con CSS puro**: sin JS no
+habría animación.
+
+### Pantallas de app: categoría propia
+
+Se añadió `LibraryCategory.APP_SCREENS` («Pantallas de App»), la primera categoría nueva desde
+el inicio. Eso obligó a actualizar cuatro puntos exhaustivos del código:
+
+- `LibraryCategory` (enum) y su `toLayoutBlockType()`
+- `layoutElementIcon()` y `layoutElementAccent()` en `VisualLayoutCanvas.kt`
+- el `when (type)` de render del mismo archivo
+
+Sin esos cuatro cambios el typecheck falla, porque Kotlin exige cubrir todas las ramas.
+
+Las 20 pantallas son: feed social, perfil, panel de control, chats, ajustes, bienvenida, detalle
+de producto, búsqueda, cartera, reproductor, calendario, carrito, notificaciones, mapa,
+actividad con anillos, lector de artículo, vídeo vertical, tablero de tareas, hábitos y muro de
+suscripción. Se pueden usar tal cual (sustituyendo textos) o como referencia de composición.
+`targetPlatform = APK` en las 20.
+
+### Verificación
+
+| Comprobación | Resultado |
+|---|---|
+| Total del catálogo | **695** (600 + 95) |
+| Categorías clásicas | 50 cada una, intactas |
+| Pantallas de App | 20 |
+| Ids duplicados | Ninguno |
+| Piezas sin `variantTag` | 0 |
+| Variantes distintas | 234 |
+| Pares (HTML, CSS) repetidos entre las nuevas | 0 |
+| Tokens sin sustituir / piezas vacías | 0 / 0 |
+| HTML desbalanceado (95) | 0 |
+| CSS con llaves descuadradas (95) | 0 |
+| Typecheck del proyecto con Compose (44 archivos) | **0 errores** |
+
+### Un bug real que salió al compilar
+
+`GlassAndRoundCatalog` definía `glassDesigns`/`roundedDesigns` **antes** de `all`, que es lo que
+filtran: `variable 'all' must be initialized`. Se corrigió el generador y se regeneró. Es
+exactamente el motivo por el que los catálogos se compilan con `kotlinc` antes de darlos por
+buenos: escribir 95 piezas a mano y mirarlas no detecta esto.
+
+### Vista previa
+
+`prototipo/fase9-nuevos.html` — las 95 piezas nuevas renderizadas, agrupadas por tipo, con el
+fondo degradado que necesita el cristal. 214 KB, autocontenida.
+
+### Versión
+
+`versionCode 4` · `versionName 1.3`. Al publicar, `update.json` se genera solo en el workflow y
+la app lo detecta y se actualiza desde dentro, sin desinstalar (la firma no cambia).
+
+---
+
+## Fase 10 — El nombre: TallerUI (v1.4)
+
+Confirmado el nombre y aplicado **completo**, no solo en lo visible.
+
+### Qué se renombró
+
+| Antes | Ahora |
+|---|---|
+| `ForgeStudio` (launcher, ajustes, README, `metadata.json`, `rootProject.name`) | `TallerUI` |
+| `ForgeStudioTheme` | `TallerUITheme` |
+| `ForgeBot` · `ForgeBotAvatar` · `ForgeBotMood` · `ForgeBotHeroStage` · `ForgeBotSpeechBubble` | `TallerBot` · `TallerBotAvatar` · `TallerBotMood` · `TallerBotHeroStage` · `TallerBotSpeechBubble` |
+| `ForgeDatabase.kt` (`forgestudio_db`) | `TallerDatabase.kt` (`tallerui_db`) |
+| `ForgeBotAvatar.kt` | `TallerBotAvatar.kt` |
+| `forge_updates` (prefs) | `tallerui_updates` |
+| `https://forgestudio.local/` (URL base del WebView) | `https://tallerui.local/` |
+| `forgestudio_web.html`, `forgestudio_layout.html` | `tallerui_web.html`, `tallerui_layout.html` |
+| «Forge», «ForgeCloud», «Forge FM», `npm i forge-ui`, `forge build`, `npx forgestudio init`, `~/forgestudio`, `acme.forgestudio.app`, «espacio Forge», «Proyecto Web Forge» | «Taller», «TallerCloud», «Taller FM», `npm i tallerui-ui`, `tallerui build`, `npx tallerui init`, `~/tallerui`, `acme.tallerui.app`, «espacio Taller», «Proyecto Web Taller» |
+
+Los generadores (`gen/gen_g4.py`, `gen/p*.py`, `gen/build_kotlin.py`) se actualizaron también:
+regenerar el catálogo ya no reintroduce el nombre viejo.
+
+### Qué NO se tocó, y por qué
+
+- **`applicationId` = `com.aistudio.forgestudio.krmqvx`.** Es la identidad de la app instalada.
+  Cambiarlo haría que Android la tratara como una app distinta: no se actualizaría encima,
+  habría que desinstalar, y se perderían proyectos y biblioteca. Además `google-services.json`
+  (Firebase) está atado a ese id. Va documentado como deuda consciente.
+- **La firma** (`forgestudio.keystore`, alias y pass `forgestudio`). Si cambia el keystore hay
+  que desinstalar para poder actualizar. El archivo conserva su nombre.
+- **La paleta** `ForgeOrange`, `ForgeAmber`, `ForgeTypography`, `ForgeShapes`. Es el color de
+  marca y jamás se ve el símbolo `Forge*` en pantalla.
+
+### Migración: que actualizar no cueste los datos
+
+Renombrar la base de datos y las preferencias **habría borrado todo** en la práctica: Android
+crea archivos nuevos y vacíos con el nombre nuevo. Dos arreglos:
+
+1. `TallerDatabase.adoptarBaseAnterior(context)` copia `forgestudio_db` → `tallerui_db` antes de
+   abrir Room, incluidos `-wal` y `-shm` (sin ellos se perderían las últimas escrituras). El
+   esquema no cambia, así que copiar el archivo basta: no hace falta una migración de Room ni
+   subir la versión de la base.
+2. `UpdateChecker.prefs(context)` hereda `forge_updates` → `tallerui_updates` la primera vez, para
+   no repetir la comprobación ya hecha ni volver a ofrecer una versión que decidiste saltarte.
+
+### Un error que salió al compilar
+
+`actuales.edit().putAll(antiguas.all)` no compila sobre `SharedPreferences.Editor` (se confunde
+con `MutableMap.putAll`). Se sustituyó por un bucle `when (valor)` que escribe cada tipo con su
+método (`putLong`/`putInt`/`putBoolean`/`putString`). Detectado por el typecheck, no por lectura.
+
+### Verificación
+
+| Comprobación | Resultado |
+|---|---|
+| Restos de `ForgeStudio` / `forgestudio` en código | Solo `applicationId`, keystore y `google-services.json` (a propósito) |
+| Restos de `ForgeBot` / `ForgeDatabase` | 0 |
+| URL base del WebView coherente (carga y validación) | `tallerui.local` en los 4 sitios |
+| Typecheck del proyecto con Compose (44 archivos) | **0 errores** |
+| Test de nombre (`ExampleRobolectricTest`) | Espera `"TallerUI"`, coincide con `strings.xml` |
+
+### Versión
+
+`versionCode 5` · `versionName 1.4`.
+
+---
+
+## Fase 11 — Logo nuevo: «La pieza encendida» (v1.5)
+
+El icono anterior (hexágono naranja con una estrella de cuatro puntas de **lados rectos**)
+fallaba en lo único que se le pide a un icono: que se lea cuando es pequeño. Se rehízo el glifo.
+
+### Qué cambió
+
+| Antes | Ahora |
+|---|---|
+| Chispa de lados **rectos** entre puntas | Chispa de lados **cóncavos** (curvas cuadráticas `Q`, waist 21,5 %): la silueta de destello real |
+| Fondo **obsidiana** plano | Fondo **naranja de marca** con degradado diagonal `#FF9A52 → #FF6B1A → #E6500A` |
+| Glifo a 66 dp | Glifo a **68 dp** centrados, el máximo de la zona segura |
+| Chispa dibujada **encima** del hexágono | Chispa **calada dentro** (`fill-rule: evenOdd`): el naranja del fondo se ve a través del hueco |
+| `brand_logo.xml` igual que el icono | Versión propia para el menú: hexágono marfil + chispa naranja, sin cuadro, para fondo oscuro |
+
+### Por qué la chispa de líneas rectas estaba mal
+
+Una estrella de cuatro puntas con lados rectos es una **brújula**: los trazos se cruzan en el
+centro y a 48 px se engordan hasta tapar el hueco; a 24 px es una mancha. El destello que
+reconoce todo el mundo tiene **lados cóncavos**, porque es así como se dibuja un brillo. Es un
+cambio de una fórmula matemática (el punto de control pasa del centro hacia fuera) y el icono
+pasa de regular a bueno.
+
+### Cómo se comprobó
+
+No a ojo: rasterizado con `cairosvg` a 512, 96, 48 y 24 px, y superpuesto a las máscaras reales
+del launcher (círculo y squircle). El resultado está en
+`prototipo/identidad-tallerui.html`, autocontenido con todo incrustado en base64. A 24 px se
+siguen distinguiendo el hexágono y el hueco de la chispa.
+
+### Archivos
+
+- `res/drawable/ic_launcher_foreground.xml` — glifo marfil, `evenOdd`, zona segura
+- `res/drawable/ic_launcher_background.xml` — naranja de marca (lo que se ve por el hueco)
+- `res/drawable/ic_launcher_monochrome.xml` — themed icon, mismo glifo en una tinta
+- `res/drawable/brand_logo.xml` — logo del menú lateral (40 dp)
+- `res/mipmap-{m,h,xh,xxh,xxxh}dpi/ic_launcher{,_round}.png` — 10 PNG regenerados
+- `brand/tallerui-icon.svg`, `-glyph.svg`, `-glyph-flat.svg`, `-lockup-dark.svg`, `-lockup-light.svg`
+- Se borraron los maestros viejos `brand/forge-logo-app-icon.svg`, `forge-logo-glyph*.svg`,
+  `forge-lockup-*.svg` para que no se mezclen dos identidades en el repo.
+
+Los `VectorDrawable` llevan color plano a propósito: Android no pinta degradados en vector. El
+degradado está en el SVG maestro y en los PNG del mipmap, que es lo que se ve en el launcher.
+
+### Versión
+
+`versionCode 6` · `versionName 1.5`. Typecheck: 0 errores.
+
+---
+
+## Fase 12 — El paquete deja de llamarse «forgestudio-v1.1» (v1.5)
+
+Tenías razón: se cambió el nombre de la app y el ZIP seguía llamándose
+`forgestudio-v1.1-github.zip` con la carpeta raíz `forge-studio-1.1/`. Un paquete de TallerUI
+v1.5 con nombre de ForgeStudio v1.1 es una trampa para quien lo descargue.
+
+### El arreglo no es renombrar el archivo, es dejar de escribirlo a mano
+
+`actualizar-zip.sh` ahora **lee la identidad del propio proyecto** y construye el nombre:
+
+| Dato | Se lee de | Valor actual |
+|---|---|---|
+| Nombre de la app | `res/values/strings.xml` → `app_name` | `TallerUI` |
+| Versión | `app/build.gradle.kts` → `versionName` | `1.5` |
+| `versionCode` | `app/build.gradle.kts` → `versionCode` | `6` |
+
+Y de ahí salen todos los nombres:
+
+```
+tallerui-v1.5-github.zip        el paquete
+tallerui-1.5/                   la carpeta raíz dentro del ZIP
+tallerui-arreglos.patch         el diff
+tallerui-github.zip             alias estable (siempre apunta al último)
+```
+
+Sube `versionName` a 1.6 y la próxima vez el paquete se llama `tallerui-v1.6-github.zip` solo,
+sin tocar el script. Eso es lo que evita que vuelva a pasar.
+
+### Tres fallos encontrados mientras se arreglaba (y cómo los cazó el propio script)
+
+1. Se leía `versionName` donde debía leerse `app_name` → el ZIP salió como `1.5-v6-github.zip`.
+   Ahora se comprueban las dos cosas por separado.
+2. Sobre una variable ya renombrada quedó un `$APP` suelto → `unbound variable` con `set -u`.
+   Corregido antes de generar nada.
+3. **Los maestros viejos de marca se colaban en el paquete**: `docs/marca/forge-logo-*.svg` y
+   `forge-lockup-*.svg` seguían en el repo y viajaban en cada ZIP, mezclando dos identidades.
+
+El punto 3 lo detectó una comprobación nueva que **falla el build del ZIP** si sobrevive algún
+archivo con el nombre viejo. No se quedó en «lo he borrado»: si vuelve a aparecer, el script
+revienta y avisa.
+
+### Verificación del paquete
+
+| Comprobación | Resultado |
+|---|---|
+| Raíz del ZIP | `tallerui-1.5/` (antes `forge-studio-1.1/`) |
+| Archivos con nombre `forge-*` dentro | **Ninguno** (el script aborta si los hay) |
+| `app_name` dentro del ZIP | `TallerUI` |
+| `versionName` / `versionCode` | `1.5` / `6`, coherentes con el nombre del archivo |
+| Primera línea del README empaquetado | `<!-- Generado por actualizar-zip.sh: TallerUI v1.5 (versionCode 6) -->` |
+| `.git` / `.env` / `build/` | Ninguno |
+| Keystore de firma | Presente |
+| `testzip` | Sin errores |
+
+También se limpiaron los ZIP huérfanos de las corridas intermedias (`1.5-github.zip`,
+`1.5-v6-github.zip`, `forgestudio-v1.1-github.zip`) y los documentos que citaban el nombre
+antiguo (`SUBIR-A-GITHUB.md` reescrito; `CAMBIOS-APLICADOS.md` y `PROPUESTA-MEJORAS.md`
+actualizados). `SUBIR-A-GITHUB.md` incluye ahora el aviso de que, al reemplazar sobre el repo
+antiguo, `git add -A` borra los `forge-*` sobrantes — que es lo deseado.

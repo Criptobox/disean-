@@ -51,7 +51,32 @@ data class AppUpdateInfo(
 object UpdateChecker {
 
     private const val TAG = "UpdateChecker"
-    private const val PREF_NAME = "forge_updates"
+    private const val PREF_NAME = "tallerui_updates"
+
+    /**
+     * Las preferencias del actualizador se llamaban `forge_updates`. Al renombrar la
+     * app se heredan para no repetir la comprobación ya hecha ni la versión que el
+     * usuario decidió saltarse.
+     */
+    private fun prefs(context: Context): android.content.SharedPreferences {
+        val actuales = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+        if (actuales.all.isNotEmpty()) return actuales
+        val antiguas = context.getSharedPreferences("forge_updates", Context.MODE_PRIVATE)
+        if (antiguas.all.isNotEmpty()) {
+            val editor = actuales.edit()
+            antiguas.all.forEach { (clave, valor) ->
+                when (valor) {
+                    is Long -> editor.putLong(clave, valor)
+                    is Int -> editor.putInt(clave, valor)
+                    is Boolean -> editor.putBoolean(clave, valor)
+                    is Float -> editor.putFloat(clave, valor)
+                    is String -> editor.putString(clave, valor)
+                }
+            }
+            editor.apply()
+        }
+        return actuales
+    }
     private const val PREF_LAST_CHECK = "last_check_millis"
     private const val PREF_SKIPPED_CODE = "skipped_version_code"
     private const val MIN_HOURS_BETWEEN_CHECKS = 6
@@ -63,8 +88,13 @@ object UpdateChecker {
      * Si el archivo no existe todavía, el chequeo falla en silencio (así se puede
      * subir el código antes de crear el JSON).
      */
+    /**
+     * El manifiesto se publica junto al APK en cada release
+     * (releases/latest/download/update.json), así que siempre coincide con el
+     * versionCode del binario publicado y no hay que editarlo a mano.
+     */
     const val DEFAULT_UPDATE_MANIFEST_URL =
-        "https://raw.githubusercontent.com/Criptobox/disean-/main/update.json"
+        "https://github.com/Criptobox/disean-/releases/latest/download/update.json"
 
     private fun manifestUrl(context: Context): String = runCatching {
         if (BuildConfig.DEBUG) {
@@ -128,12 +158,12 @@ object UpdateChecker {
 
     /** El usuario dijo "ahora no": no volvemos a molestar con esa misma versión. */
     fun isSkipped(context: Context, info: AppUpdateInfo): Boolean {
-        val prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
-        return prefs.getInt(PREF_SKIPPED_CODE, 0) >= info.versionCode
+        val store = prefs(context)
+        return store.getInt(PREF_SKIPPED_CODE, 0) >= info.versionCode
     }
 
     fun skip(context: Context, info: AppUpdateInfo) {
-        context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+        prefs(context)
             .edit()
             .putInt(PREF_SKIPPED_CODE, info.versionCode)
             .apply()
@@ -144,13 +174,13 @@ object UpdateChecker {
      * Pensado para llamarse desde `LaunchedEffect` al arrancar MainActivity.
      */
     suspend fun checkAutomatically(context: Context): AppUpdateInfo? {
-        val prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
-        val last = prefs.getLong(PREF_LAST_CHECK, 0L)
+        val store = prefs(context)
+        val last = store.getLong(PREF_LAST_CHECK, 0L)
         val elapsedHours = (System.currentTimeMillis() - last) / (1000L * 60L * 60L)
         if (last > 0L && elapsedHours < MIN_HOURS_BETWEEN_CHECKS) return null
 
         val info = fetchLatest(context)
-        prefs.edit().putLong(PREF_LAST_CHECK, System.currentTimeMillis()).apply()
+        store.edit().putLong(PREF_LAST_CHECK, System.currentTimeMillis()).apply()
         val newer = info?.takeIf { isNewer(it) } ?: return null
         return newer.takeUnless { isSkipped(context, it) }
     }
@@ -164,11 +194,11 @@ object UpdateChecker {
      */
     fun downloadApk(context: Context, info: AppUpdateInfo): Long? = runCatching {
         val destinationDir = File(context.filesDir, "updates").apply { mkdirs() }
-        val apkFile = File(destinationDir, "ForgeStudio-${info.versionName}.apk")
+        val apkFile = File(destinationDir, "TallerUI-${info.versionName}.apk")
         if (apkFile.exists()) apkFile.delete()
 
         val request = DownloadManager.Request(Uri.parse(info.apkUrl)).apply {
-            setTitle("ForgeStudio ${info.versionName}")
+            setTitle("TallerUI ${info.versionName}")
             setDescription("Descargando actualización…")
             setMimeType("application/vnd.android.package-archive")
             setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)

@@ -53,7 +53,7 @@ import com.example.ui.components.StudioDestination
 import com.example.ui.components.StudioModalDrawerSheet
 import com.example.ui.components.VisualLayoutBuilderPane
 import com.example.ui.screens.LibraryScreen
-import com.example.ui.theme.ForgeStudioTheme
+import com.example.ui.theme.TallerUITheme
 import com.example.viewmodel.StudioWorkspaceState
 import kotlinx.coroutines.launch
 import org.junit.Assert.assertEquals
@@ -76,13 +76,13 @@ class ExampleRobolectricTest {
   fun `read string from context`() {
     val context = ApplicationProvider.getApplicationContext<Context>()
     val appName = context.getString(R.string.app_name)
-    assertEquals("ForgeStudio", appName)
+    assertEquals("TallerUI", appName)
   }
 
   @Test
   fun `modal navigation drawer switches between visual editor and component library`() {
     composeTestRule.setContent {
-      ForgeStudioTheme {
+      TallerUITheme {
         var currentDest by remember { mutableStateOf<StudioDestination>(StudioDestination.VisualEditor) }
         val drawerState = rememberDrawerState(initialValue = DrawerValue.Open)
         val scope = rememberCoroutineScope()
@@ -123,7 +123,7 @@ class ExampleRobolectricTest {
   @Config(qualifiers = "w411dp-h915dp-xxhdpi")
   fun `visual layout builder adds, reorders, and removes dragged or tapped elements on central canvas`() {
     composeTestRule.setContent {
-      ForgeStudioTheme {
+      TallerUITheme {
         val blocks = remember { mutableStateListOf<CanvasLayoutBlock>() }
         Box(modifier = Modifier.fillMaxSize()) {
           VisualLayoutBuilderPane(
@@ -198,7 +198,7 @@ class ExampleRobolectricTest {
     var tappedDef: ComponentDefinition? = null
 
     composeTestRule.setContent {
-      ForgeStudioTheme {
+      TallerUITheme {
         val drawerState = rememberDrawerState(initialValue = DrawerValue.Open)
         ModalNavigationDrawer(
           drawerState = drawerState,
@@ -275,7 +275,7 @@ class ExampleRobolectricTest {
   @Config(qualifiers = "w411dp-h915dp-xxhdpi")
   fun `live preview overlay hides grid lines and block handles and exits back to editor`() {
     composeTestRule.setContent {
-      ForgeStudioTheme {
+      TallerUITheme {
         val blocks = remember { mutableStateListOf<CanvasLayoutBlock>() }
         Box(modifier = Modifier.fillMaxSize()) {
           VisualLayoutBuilderPane(
@@ -338,7 +338,7 @@ class ExampleRobolectricTest {
     assertTrue(exported.contains("fs-layout-nav"))
 
     composeTestRule.setContent {
-      ForgeStudioTheme {
+      TallerUITheme {
         val blocks = remember { mutableStateListOf<CanvasLayoutBlock>() }
         Box(modifier = Modifier.fillMaxSize()) {
           VisualLayoutBuilderPane(
@@ -386,7 +386,7 @@ class ExampleRobolectricTest {
     var insertedTemplate: PageTemplate? = null
 
     composeTestRule.setContent {
-      ForgeStudioTheme {
+      TallerUITheme {
         LibraryScreen(
           libraryState = StudioUiState.Success(emptyList()),
           onUseInStudio = {},
@@ -438,7 +438,7 @@ class ExampleRobolectricTest {
   @Config(qualifiers = "w411dp-h915dp-xxhdpi")
   fun `collapsible css properties panel edits padding margin and border-radius for selected block`() {
     composeTestRule.setContent {
-      ForgeStudioTheme {
+      TallerUITheme {
         val blocks = remember { mutableStateListOf<CanvasLayoutBlock>() }
         var selectedBlockId by remember { mutableStateOf<String?>(null) }
 
@@ -543,7 +543,7 @@ class ExampleRobolectricTest {
     assertEquals(16, CanvasGridSnapper.nextStep(8))
 
     composeTestRule.setContent {
-      ForgeStudioTheme {
+      TallerUITheme {
         val blocks = remember { mutableStateListOf<CanvasLayoutBlock>() }
         var selectedBlockId by remember { mutableStateOf<String?>(null) }
         var snapEnabled by remember { mutableStateOf(true) }
@@ -702,7 +702,7 @@ class ExampleRobolectricTest {
 
     var capturedMood = ""
     composeTestRule.setContent {
-      ForgeStudioTheme {
+      TallerUITheme {
         val blocks = remember { mutableStateListOf<CanvasLayoutBlock>() }
         var selectedBlockId by remember { mutableStateOf<String?>(null) }
         var schemeState by remember { mutableStateOf<AiColorSchemeUiState>(AiColorSchemeUiState.Idle) }
@@ -823,7 +823,7 @@ class ExampleRobolectricTest {
     var insertedToCanvas: LibraryComponent? = null
 
     composeTestRule.setContent {
-      ForgeStudioTheme {
+      TallerUITheme {
         LibraryScreen(
           libraryState = StudioUiState.Success(emptyList()),
           onUseInStudio = {},

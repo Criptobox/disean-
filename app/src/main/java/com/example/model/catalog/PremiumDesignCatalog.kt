@@ -5,7 +5,7 @@ import com.example.model.LibraryCategory
 import com.example.model.LibraryComponent
 
 /**
- * PremiumDesignCatalog — segunda generación del catálogo de ForgeStudio.
+ * PremiumDesignCatalog — segunda generación del catálogo de TallerUI.
  *
  * 120 diseños originales (10 por categoría) escritos a mano en HTML + CSS3 (+JS cuando aporta
  * interactividad real). Todas las clases usan el prefijo `g2-` para no colisionar con las
@@ -14,7 +14,7 @@ import com.example.model.LibraryComponent
  * Reglas de autoría:
  *  - Mobile-first, sin overflow horizontal por debajo de 375px.
  *  - Autocontenidos: no cargan fuentes, imágenes ni scripts externos.
- *  - Paleta Obsidian del estudio (#0C0D11 / #141724) con acentos Forge (#FF6B1A, #38BDF8).
+ *  - Paleta Obsidian del estudio (#0C0D11 / #141724) con acentos Taller (#FF6B1A, #38BDF8).
  *  - Cada pieza declara plataforma destino (WEB, APK o WEB_AND_APK) y variante.
  */
 internal object PremiumDesignCatalog {
@@ -52,7 +52,7 @@ internal object PremiumDesignCatalog {
             targetPlatform = ComponentTargetPlatform.WEB_AND_APK,
             starterTemplate = true,
             htmlSnippet = """
-                <div class="g2-term"><div class="g2-term-bar"><i></i><i></i><i></i><span>~/forgestudio</span></div><div class="g2-term-body"><p><span class="pr">${'$'}</span> forge build --target=web</p><p class="ok">✓ 120 componentes compilados</p><p><span class="pr">${'$'}</span> forge deploy<span class="cur">▌</span></p></div></div>
+                <div class="g2-term"><div class="g2-term-bar"><i></i><i></i><i></i><span>~/tallerui</span></div><div class="g2-term-body"><p><span class="pr">${'$'}</span> tallerui build --target=web</p><p class="ok">✓ 120 componentes compilados</p><p><span class="pr">${'$'}</span> tallerui deploy<span class="cur">▌</span></p></div></div>
             """.trimIndent(),
             cssSnippet = """
                 .g2-term{max-width:520px;margin:16px;border-radius:14px;border:1px solid #2a3147;background:#0a0b10;overflow:hidden;font-family:ui-monospace,Menlo,monospace}
@@ -309,7 +309,7 @@ internal object PremiumDesignCatalog {
             targetPlatform = ComponentTargetPlatform.WEB,
             starterTemplate = true,
             htmlSnippet = """
-                <section class="g2-sso"><div class="logo">AS</div><h3>Acme Studio</h3><p class="dom">acme.forgestudio.app</p><label>Correo corporativo<input type="email" placeholder="nombre@acme.com" /></label><button class="cta">Continuar con SSO</button><p class="pol">Al continuar aceptas la política de seguridad interna.</p></section>
+                <section class="g2-sso"><div class="logo">AS</div><h3>Acme Studio</h3><p class="dom">acme.tallerui.app</p><label>Correo corporativo<input type="email" placeholder="nombre@acme.com" /></label><button class="cta">Continuar con SSO</button><p class="pol">Al continuar aceptas la política de seguridad interna.</p></section>
             """.trimIndent(),
             cssSnippet = """
                 .g2-sso{max-width:360px;margin:18px auto;padding:24px 20px;border-radius:18px;background:#fff;border:1px solid #e2e8f0;font-family:system-ui,sans-serif;text-align:center;color:#0f172a}
@@ -446,7 +446,7 @@ internal object PremiumDesignCatalog {
             targetPlatform = ComponentTargetPlatform.WEB,
             starterTemplate = true,
             htmlSnippet = """
-                <section class="g2-lsplit"><aside><strong>Forge</strong><p>Diseña, valida y publica sin salir del navegador.</p><span>+2.400 equipos</span></aside><form onsubmit="event.preventDefault()"><h3>Entrar</h3><label>Correo<input type="email" placeholder="tu@empresa.com" /></label><label>Contraseña<input type="password" placeholder="••••••••" /></label><button>Iniciar sesión</button><small>¿No tienes cuenta? <a href="#" onclick="return false">Regístrate</a></small></form></section>
+                <section class="g2-lsplit"><aside><strong>Taller</strong><p>Diseña, valida y publica sin salir del navegador.</p><span>+2.400 equipos</span></aside><form onsubmit="event.preventDefault()"><h3>Entrar</h3><label>Correo<input type="email" placeholder="tu@empresa.com" /></label><label>Contraseña<input type="password" placeholder="••••••••" /></label><button>Iniciar sesión</button><small>¿No tienes cuenta? <a href="#" onclick="return false">Regístrate</a></small></form></section>
             """.trimIndent(),
             cssSnippet = """
                 .g2-lsplit{display:grid;grid-template-columns:1fr 1fr;max-width:560px;margin:18px auto;border-radius:18px;overflow:hidden;border:1px solid #262c40;font-family:system-ui,sans-serif}
@@ -559,7 +559,7 @@ internal object PremiumDesignCatalog {
             targetPlatform = ComponentTargetPlatform.WEB_AND_APK,
             starterTemplate = true,
             htmlSnippet = """
-                <div class="g2-copy"><code>npm i forgestudio-ui</code><button onclick="const self=this;const t=self.textContent;self.textContent='Copiado';self.classList.add('ok');setTimeout(()=>{self.textContent=t;self.classList.remove('ok')},1400)">Copiar</button></div>
+                <div class="g2-copy"><code>npm i tallerui-ui</code><button onclick="const self=this;const t=self.textContent;self.textContent='Copiado';self.classList.add('ok');setTimeout(()=>{self.textContent=t;self.classList.remove('ok')},1400)">Copiar</button></div>
             """.trimIndent(),
             cssSnippet = """
                 .g2-copy{display:flex;align-items:center;gap:10px;justify-content:space-between;margin:16px;padding:10px 12px;border-radius:12px;
@@ -743,7 +743,7 @@ internal object PremiumDesignCatalog {
             targetPlatform = ComponentTargetPlatform.WEB_AND_APK,
             starterTemplate = true,
             htmlSnippet = """
-                <div class="g2-media"><div class="art">&#9835;</div><div class="info"><strong>Neon Drive</strong><small>Forge FM</small><div class="prog"><i style="width:38%"></i></div></div><div class="ctr"><button>&#9198;</button><button class="pl">&#9654;</button><button>&#9197;</button></div></div>
+                <div class="g2-media"><div class="art">&#9835;</div><div class="info"><strong>Neon Drive</strong><small>Taller FM</small><div class="prog"><i style="width:38%"></i></div></div><div class="ctr"><button>&#9198;</button><button class="pl">&#9654;</button><button>&#9197;</button></div></div>
             """.trimIndent(),
             cssSnippet = """
                 .g2-media{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:14px;background:rgba(20,23,36,.96);
@@ -1004,7 +1004,7 @@ internal object PremiumDesignCatalog {
             targetPlatform = ComponentTargetPlatform.APK,
             starterTemplate = true,
             htmlSnippet = """
-                <div class="g2-avtile"><div class="tile">FG<span class="badge">3</span></div><small>Forge</small></div>
+                <div class="g2-avtile"><div class="tile">FG<span class="badge">3</span></div><small>Taller</small></div>
             """.trimIndent(),
             cssSnippet = """
                 .g2-avtile{display:inline-grid;place-items:center;gap:6px;padding:16px 20px;font-family:system-ui,sans-serif}
@@ -1424,7 +1424,7 @@ internal object PremiumDesignCatalog {
             targetPlatform = ComponentTargetPlatform.WEB,
             starterTemplate = true,
             htmlSnippet = """
-                <section class="g2-hcode"><div><h1>Configura en una línea</h1><p>Sin dependencias, sin build step.</p></div><pre><code>import { Forge } from "forge-ui"<br><br>Forge.init({<br>  theme: "obsidian",<br>  agents: 5<br>})</code></pre></section>
+                <section class="g2-hcode"><div><h1>Configura en una línea</h1><p>Sin dependencias, sin build step.</p></div><pre><code>import { Taller } from "tallerui-ui"<br><br>Taller.init({<br>  theme: "obsidian",<br>  agents: 5<br>})</code></pre></section>
             """.trimIndent(),
             cssSnippet = """
                 .g2-hcode{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:center;padding:28px 22px;max-width:880px;margin:0 auto;font-family:system-ui,sans-serif}

@@ -16,10 +16,10 @@ data class LibraryMatch(
 )
 
 /**
- * LibraryLibrarian — agente de búsqueda de diseños de ForgeStudio.
+ * LibraryLibrarian — agente de búsqueda de diseños de TallerUI.
  *
  * No llama a ningún modelo: construye un índice BM25 en memoria sobre la biblioteca
- * (240 piezas con el catálogo Premium) y devuelve el top-K con una explicación.
+ * (300 piezas: arranque + Premium + estilos) y devuelve el top-K con una explicación.
  * Con ese resultado el pipeline puede rellenar `attachedComponents` sin que el usuario
  * tenga que adjuntar nada a mano.
  *

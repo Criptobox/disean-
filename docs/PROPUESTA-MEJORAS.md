@@ -6,7 +6,7 @@ Repo: `github.com/Criptobox/disean-` · App Android (Kotlin + Jetpack Compose + 
 Prototipo navegable de la propuesta: **`prototipo/biblioteca-miniaturas.html`** (ya con 240 diseños)
 
 > ⚠️ **Estado**: los puntos P0 y el agente Bibliotecario **ya están implementados** en `disean-/`.
-> Ver **`CAMBIOS-APLICADOS.md`** y el parche `parche-arreglos.patch`. Este documento queda como
+> Ver **`CAMBIOS-APLICADOS.md`** y el parche `tallerui-arreglos.patch`. Este documento queda como
 > auditoría de origen y plan a futuro.
 
 ---

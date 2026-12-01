@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">ForgeStudio</string>
+    <string name="app_name">TallerUI</string>
     <string name="tab_studio">Estudio</string>
     <string name="tab_projects">Proyectos</string>
     <string name="tab_library">Biblioteca</string>

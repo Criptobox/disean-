@@ -18,7 +18,7 @@ val DaylightSurfaceHighest = Color(0xFFE1E5F0)
 val DaylightBorder = Color(0xFFD8DEE9)
 val DaylightBorderStrong = Color(0xFFC2CAD9)
 
-// Brand Forge Orange & Warm Glow Accents
+// Brand Taller Orange & Warm Glow Accents
 val ForgeOrange = Color(0xFFFF6B1A)
 val ForgeAmber = Color(0xFFFF9E3D)
 val ForgeAmberDeep = Color(0xFFB84400)

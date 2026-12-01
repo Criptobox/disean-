@@ -103,7 +103,7 @@ internal object TypographyAndHeroCatalog {
             starterTemplate = true,
             htmlSnippet = """
                 <div class="fs-typo-mono">
-                  <span class="mono-tag">$ npx forgestudio init</span>
+                  <span class="mono-tag">$ npx tallerui init</span>
                   <h3>SDK v4.2 · Compilación Nativa</h3>
                   <code>targetSdk = 36 · composeBom = 2024.09.00</code>
                 </div>
@@ -381,7 +381,7 @@ internal object TypographyAndHeroCatalog {
                 <section class="fs-hero-dev">
                   <h1>API ultrarrápida para tus apps móviles</h1>
                   <p>SDK nativo para Web, Kotlin y Android en una sola línea.</p>
-                  <div class="dev-cmd"><code>curl -sSL https://api.forgestudio.dev/install | sh</code><button type="button" onclick="this.textContent='Copiado'">Copiar</button></div>
+                  <div class="dev-cmd"><code>curl -sSL https://api.tallerui.dev/install | sh</code><button type="button" onclick="this.textContent='Copiado'">Copiar</button></div>
                 </section>
             """.trimIndent(),
             cssSnippet = """

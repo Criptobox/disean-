@@ -69,7 +69,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.ai.AgentManager
 import com.example.ai.MultiAgentOrchestrator
-import com.example.data.ForgeDatabase
+import com.example.data.TallerDatabase
 import com.example.data.StudioRepository
 import com.example.firebase.configureAppCheck
 import com.example.model.ComponentDefinition
@@ -84,7 +84,7 @@ import com.example.ui.screens.LibraryScreen
 import com.example.ui.screens.ProjectsScreen
 import com.example.ui.screens.StudioScreen
 import com.example.ui.theme.ForgeOrange
-import com.example.ui.theme.ForgeStudioTheme
+import com.example.ui.theme.TallerUITheme
 import com.example.ui.theme.StudioTheme
 import com.example.viewmodel.StudioViewModel
 import kotlinx.coroutines.launch
@@ -105,7 +105,7 @@ class MainActivity : ComponentActivity() {
                         val app = checkNotNull(this[APPLICATION_KEY]) {
                             "APPLICATION_KEY missing from CreationExtras"
                         }
-                        val db = ForgeDatabase.getInstance(app)
+                        val db = TallerDatabase.getInstance(app)
                         val agentManager = AgentManager()
                         StudioViewModel(
                             repository = StudioRepository(db.studioDao()),
@@ -117,7 +117,7 @@ class MainActivity : ComponentActivity() {
             )
             val settingsState by viewModel.settingsState.collectAsStateWithLifecycle()
 
-            ForgeStudioTheme(themeMode = settingsState.parsedThemeMode()) {
+            TallerUITheme(themeMode = settingsState.parsedThemeMode()) {
                 MainStudioScaffold(viewModel = viewModel)
             }
         }

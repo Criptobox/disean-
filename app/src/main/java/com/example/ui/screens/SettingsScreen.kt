@@ -43,6 +43,7 @@ import com.example.ui.theme.DeveloperCyan
 import com.example.ui.theme.ForgeOrange
 import com.example.ui.theme.QaEmerald
 import com.example.ui.theme.StudioTheme
+import com.example.model.StarterLibraryCatalog
 import com.example.update.AppUpdateInfo
 
 /** Estados de la tarjeta de actualización dentro de Ajustes. */
@@ -258,7 +259,7 @@ fun SettingsScreen(
                 InfoLine("Versión", "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
                 InfoLine("Canal", if (BuildConfig.DEBUG) "Depuración (APK de GitHub)" else "Producción")
                 InfoLine("Aplicación", BuildConfig.APPLICATION_ID)
-                InfoLine("Biblioteca", "240 diseños · 12 categorías", DesignerViolet)
+                InfoLine("Biblioteca", "${StarterLibraryCatalog.totalCount} diseños · ${com.example.model.LibraryCategory.entries.size} categorías", DesignerViolet)
                 InfoLine("Exportación", "Web + APK", DeveloperCyan)
             }
         }

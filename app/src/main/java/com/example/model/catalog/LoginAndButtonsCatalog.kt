@@ -121,7 +121,7 @@ internal object LoginAndButtonsCatalog {
             starterTemplate = true,
             htmlSnippet = """
                 <section class="fs-login-split">
-                  <div class="split-brand"><strong>ForgeCloud</strong><p>Gestiona proyectos y despliegues en equipo.</p></div>
+                  <div class="split-brand"><strong>TallerCloud</strong><p>Gestiona proyectos y despliegues en equipo.</p></div>
                   <form class="split-form" onsubmit="event.preventDefault();"><h3>Acceso al Panel</h3><input type="email" placeholder="Correo"/><input type="password" placeholder="Clave"/><button type="submit">Entrar</button></form>
                 </section>
             """.trimIndent(),

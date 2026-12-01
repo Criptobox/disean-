@@ -179,7 +179,7 @@ internal object BottomBarsAndAvatarsCatalog {
             starterTemplate = true,
             htmlSnippet = """
                 <footer class="fs-footer-cols">
-                  <div><h4>ForgeStudio</h4><p>Constructor visual y código web/APK.</p></div>
+                  <div><h4>TallerUI</h4><p>Constructor visual y código web/APK.</p></div>
                   <div><h5>Producto</h5><a href="#features">Plantillas</a><a href="#pricing">Precios</a></div>
                   <div><h5>Recursos</h5><a href="#docs">Documentación</a><a href="#api">API</a></div>
                 </footer>

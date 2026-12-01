@@ -103,6 +103,13 @@ interface StudioDao {
     @Query("SELECT COUNT(*) FROM library_items WHERE source = :source")
     suspend fun countLibraryItemsBySource(source: String): Int
 
+    /**
+     * Ids de todo lo que vino del catálogo, incluidos los marcados como borrados.
+     * Se usan para sembrar solo las piezas nuevas sin resucitar las que el usuario borró.
+     */
+    @Query("SELECT id FROM library_items WHERE source = 'CATALOG'")
+    suspend fun catalogIds(): List<String>
+
     /** Borrado real (se usa solo desde la papelera). */
     @Query("DELETE FROM library_items WHERE id = :itemId")
     suspend fun deleteLibraryItemById(itemId: String)
@@ -140,12 +147,12 @@ interface StudioDao {
     version = 3,
     exportSchema = false
 )
-abstract class ForgeDatabase : RoomDatabase() {
+abstract class TallerDatabase : RoomDatabase() {
     abstract fun studioDao(): StudioDao
 
     companion object {
         @Volatile
-        private var INSTANCE: ForgeDatabase? = null
+        private var INSTANCE: TallerDatabase? = null
 
         private val MIGRATION_1_2 = object : Migration(1, 2) {
             override fun migrate(db: SupportSQLiteDatabase) {
@@ -172,12 +179,34 @@ abstract class ForgeDatabase : RoomDatabase() {
             }
         }
 
-        fun getInstance(context: Context): ForgeDatabase {
+        /**
+         * La base cambió de nombre al renombrar la app (forgestudio_db -> tallerui_db).
+         * Android no mueve el archivo solo, así que antes de abrirla se copia tal cual.
+         * Copiar —en vez de migrar— funciona porque el esquema no cambia: solo la ruta.
+         */
+        private fun adoptarBaseAnterior(context: Context) {
+            runCatching {
+                val dir = context.getDatabasePath("tallerui_db").parentFile ?: return
+                val nueva = java.io.File(dir, "tallerui_db")
+                val vieja = java.io.File(dir, "forgestudio_db")
+                if (!nueva.exists() && vieja.exists()) {
+                    vieja.copyTo(nueva, overwrite = true)
+                    // los -wal/-shm contienen las últimas escrituras: sin ellos se perderían
+                    listOf("-wal", "-shm").forEach { sufijo ->
+                        val v = java.io.File(dir, "forgestudio_db$sufijo")
+                        if (v.exists()) v.copyTo(java.io.File(dir, "tallerui_db$sufijo"), overwrite = true)
+                    }
+                }
+            }
+        }
+
+        fun getInstance(context: Context): TallerDatabase {
+            adoptarBaseAnterior(context.applicationContext)
             return INSTANCE ?: synchronized(this) {
                 INSTANCE ?: Room.databaseBuilder(
                     context.applicationContext,
-                    ForgeDatabase::class.java,
-                    "forgestudio_db"
+                    TallerDatabase::class.java,
+                    "tallerui_db"
                 )
                     .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                     .build()

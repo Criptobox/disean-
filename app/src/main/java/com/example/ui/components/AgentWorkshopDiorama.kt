@@ -101,8 +101,8 @@ fun AgentWorkshopDiorama(
 
     val stageMood = when {
         isRunning -> roleMood(role)
-        isCompleted -> ForgeBotMood.COMPLETED
-        status == AgentStageStatus.FAILED -> ForgeBotMood.FAILED
+        isCompleted -> TallerBotMood.COMPLETED
+        status == AgentStageStatus.FAILED -> TallerBotMood.FAILED
         else -> roleMood(role)
     }
 
@@ -112,7 +112,7 @@ fun AgentWorkshopDiorama(
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         if (speechText.isNotBlank()) {
-            ForgeBotSpeechBubble(text = speechText, accent = accent)
+            TallerBotSpeechBubble(text = speechText, accent = accent)
         }
 
         BoxWithConstraints(
@@ -150,7 +150,7 @@ fun AgentWorkshopDiorama(
                 }
             }
 
-            // Layer 2: Positioned ForgeBot (NO generic spinning ring!)
+            // Layer 2: Positioned TallerBot (NO generic spinning ring!)
             val botOffsetX = when (role) {
                 AgentRole.ARCHITECT -> boxW * 0.08f
                 AgentRole.DESIGNER -> boxW * 0.09f
@@ -167,7 +167,7 @@ fun AgentWorkshopDiorama(
                 modifier = Modifier
                     .offset(x = botOffsetX, y = botOffsetY)
             ) {
-                ForgeBotAvatar(
+                TallerBotAvatar(
                     mood = stageMood,
                     roleHint = role,
                     size = botSize,

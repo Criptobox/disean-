@@ -268,7 +268,7 @@ fun VisualLayoutBuilderPane(
     val openExportShareMenu: () -> Unit = {
         exportedSharePayload = PredefinedLayoutCatalog.exportCanvasLayoutToHtmlCss(
             blocks = blocks,
-            title = "ForgeStudio · ${selectedCategory.label}"
+            title = "TallerUI · ${selectedCategory.label}"
         )
     }
 
@@ -2387,7 +2387,7 @@ private fun LivePreviewBrowserOverlay(
                                     modifier = Modifier.size(12.dp)
                                 )
                                 Text(
-                                    text = "forgestudio.local/preview",
+                                    text = "tallerui.local/preview",
                                     fontFamily = JetBrainsMonoFontFamily,
                                     fontSize = 11.sp,
                                     color = colors.textSecondary,
@@ -2668,7 +2668,7 @@ private fun MockExportShareSheet(
                     accent = QaEmerald,
                     tag = "mock_share_save",
                     onClick = {
-                        shareFeedback = "Exportado en menú simulado como forgestudio_layout.html."
+                        shareFeedback = "Exportado en menú simulado como tallerui_layout.html."
                     },
                     modifier = Modifier.weight(1f)
                 )

@@ -470,7 +470,7 @@ internal object CardsAndNavigationCatalog {
             targetPlatform = ComponentTargetPlatform.WEB,
             starterTemplate = true,
             htmlSnippet = """
-                <div class="fs-ribbon"><span>🚀 Nueva versión ForgeStudio 4.0 con exportador APK</span><button onclick="this.parentElement.remove()">✕</button></div>
+                <div class="fs-ribbon"><span>🚀 Nueva versión TallerUI 4.0 con exportador APK</span><button onclick="this.parentElement.remove()">✕</button></div>
             """.trimIndent(),
             cssSnippet = """
                 .fs-ribbon { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 16px; background: linear-gradient(90deg, #ff6b2c, #7c3aed); color: #fff; font-size: 0.84rem; font-weight: 700; }

@@ -524,7 +524,7 @@ fun SandboxedWebPreview(
                                 request: WebResourceRequest?
                             ): Boolean {
                                 val url = request?.url?.toString().orEmpty()
-                                return !url.startsWith("https://forgestudio.local")
+                                return !url.startsWith("https://tallerui.local")
                             }
                         }
                         webChromeClient = object : WebChromeClient() {
@@ -542,7 +542,7 @@ fun SandboxedWebPreview(
                     if (lastLoadedHash != currentHash) {
                         lastLoadedHash = currentHash
                         webView.loadDataWithBaseURL(
-                            "https://forgestudio.local/",
+                            "https://tallerui.local/",
                             fullDocument,
                             "text/html",
                             "UTF-8",

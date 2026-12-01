@@ -1,8 +1,26 @@
+<!-- Generado por actualizar-zip.sh: TallerUI v1.5 (versionCode 6) -->
 <div align="center">
 <img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
 </div>
 
-# ForgeStudio
+# TallerUI
+
+> **TallerUI** es un estudio móvil multi-agente: describes lo que quieres, cinco agentes lo
+> diseñan y lo construyen, y todo sale de una biblioteca de **695 diseños** propios que también
+> puedes explorar a mano. Antes se llamaba ForgeStudio.
+
+## Novedades v1.4 — el nombre
+
+- **La app se llama TallerUI.** Launcher, ajustes, textos, tema, base de datos, preferencias y
+  URL base del WebView llevan el nombre nuevo; el `applicationId` no cambia, así que se
+  **actualiza encima** sin desinstalar y sin perder proyectos.
+- **Migración automática de datos**: `forgestudio_db` → `tallerui_db` (y `forge_updates` →
+  `tallerui_updates`) al abrir la primera vez. Nada que hacer a mano.
+- **95 piezas nuevas en la biblioteca** (total **695**): 25 de cristal real, 25 de esquinas muy
+  redondeadas, 25 avatares robot animados con personalidad y 20 pantallas completas de app móvil
+  en la nueva categoría «Pantallas de App».
+- Los nombres de la paleta (`ForgeOrange`…) y la firma del APK se quedan como están: son
+  internos y cambiarlos solo añadiría riesgo.
 
 ## Novedades v1.2 — actualizaciones dentro de la app
 
@@ -27,11 +45,14 @@
 
 ## Novedades v1.1 — Biblioteca con miniaturas + agente Bibliotecario
 
-- **240 diseños** (120 originales + 120 nuevos, 10 por categoría) en `model/catalog/PremiumDesignCatalog.kt`.
+- **695 diseños** en 12 categorías clásicas (50 cada una) más «Pantallas de App» (20), distribuidos en
+  `PremiumDesignCatalog` (120), `DesignStyleCatalog` (60), `ExpandedDesignCatalog` (300),
+  `GlassAndRoundCatalog` (50: cristal real y esquinas muy redondeadas), `MascotAvatarsCatalog`
+  (25 avatares robot animados con personalidad) y `AppScreensCatalog` (20 pantallas completas de app móvil).
 - **Miniaturas vivas** en la biblioteca: cada tarjeta renderiza el HTML/CSS real del componente (`ui/components/LibraryThumbnail.kt`).
 - **Detalle** con código por pestañas, paleta extraída del CSS, nº de líneas y copiado de HTML+CSS+JS.
 - **Borrado seguro**: confirmación + soft delete + *Deshacer* en el snackbar + purga a 30 días.
-- **Agente Bibliotecario** (`ai/LibraryLibrarian.kt`): busca entre los 240 diseños con BM25 local (0 tokens) y los auto-adjunta al pipeline si no adjuntaste nada. Nueva pestaña **Agente IA** en la Biblioteca.
+- **Agente Bibliotecario** (`ai/LibraryLibrarian.kt`): busca entre los 695 diseños con BM25 local (0 tokens) y los auto-adjunta al pipeline si no adjuntaste nada. Nueva pestaña **Agente IA** en la Biblioteca.
 - **Migración Room 2 → 3** que arregla la pérdida de `targetPlatform` / `variantTag` al guardar.
 - **Pestaña "Agente IA"** en la biblioteca + detalle con paleta, tokens y copiado de código.
 - **Borrado de proyectos con confirmación** (antes era irreversible al primer toque).

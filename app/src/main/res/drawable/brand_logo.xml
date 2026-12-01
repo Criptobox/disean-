@@ -1,12 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- ForgeStudio · logo para usar dentro de la app (cabeceras, drawer, splash). -->
+<!--
+  TallerUI · logo para dentro de la app (cabecera del menú lateral, 40dp).
+  Mismo glifo que el icono pero sin el cuadro naranja: sobre el panel oscuro del
+  drawer, el hexágono marfil con la chispa calada se lee igual de bien y no compite
+  con el naranja de los botones.
+-->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="48dp"
-    android:height="48dp"
+    android:width="40dp"
+    android:height="40dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
     <path
+        android:fillColor="#FFF4EA"
+        android:fillType="nonZero"
+        android:pathData="M49.00 23.89 Q54.00 21.00 59.00 23.89 L77.58 34.61 Q82.58 37.50 82.58 43.27 L82.58 64.72 Q82.58 70.50 77.58 73.39 L59.00 84.11 Q54.00 87.00 49.00 84.11 L30.42 73.39 Q25.42 70.50 25.42 64.72 L25.42 43.27 Q25.42 37.50 30.42 34.61 Z M54.00 33.50 Q57.12 50.88 74.50 54.00 Q57.12 57.12 54.00 74.50 Q50.88 57.12 33.50 54.00 Q50.88 50.88 54.00 33.50 Z" />
+    <path
         android:fillColor="#FF6B1A"
-        android:fillType="evenOdd"
-        android:pathData="M81.77 64.74  L81.77 64.74  Q81.77 70.03 77.19 72.68  L58.58 83.42  Q54 86.06 49.42 83.42  L30.81 72.68  Q26.23 70.03 26.23 64.74  L26.23 43.26  Q26.23 37.97 30.81 35.32  L49.42 24.58  Q54 21.94 58.58 24.58  L77.19 35.32  Q81.77 37.97 81.77 43.26  Z M54 39.45  L56.98 51.02  L68.55 54  L56.98 56.98  L54 68.55  L51.02 56.98  L39.45 54  L51.02 51.02  Z" />
+        android:pathData="M54.00 33.50 Q57.12 50.88 74.50 54.00 Q57.12 57.12 54.00 74.50 Q50.88 57.12 33.50 54.00 Q50.88 50.88 54.00 33.50 Z" />
 </vector>

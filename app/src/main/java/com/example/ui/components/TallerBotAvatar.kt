@@ -52,7 +52,7 @@ import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
 
-enum class ForgeBotMood {
+enum class TallerBotMood {
     IDLE,
     ARCHITECT_ACTIVE,
     DESIGNER_ACTIVE,
@@ -64,19 +64,19 @@ enum class ForgeBotMood {
     WAITING
 }
 
-fun resolveBotMood(role: AgentRole, status: AgentStageStatus): ForgeBotMood = when (status) {
-    AgentStageStatus.WAITING -> ForgeBotMood.WAITING
-    AgentStageStatus.FAILED -> ForgeBotMood.FAILED
-    AgentStageStatus.COMPLETED -> ForgeBotMood.COMPLETED
+fun resolveBotMood(role: AgentRole, status: AgentStageStatus): TallerBotMood = when (status) {
+    AgentStageStatus.WAITING -> TallerBotMood.WAITING
+    AgentStageStatus.FAILED -> TallerBotMood.FAILED
+    AgentStageStatus.COMPLETED -> TallerBotMood.COMPLETED
     AgentStageStatus.RUNNING -> roleMood(role)
 }
 
-fun roleMood(role: AgentRole): ForgeBotMood = when (role) {
-    AgentRole.ARCHITECT -> ForgeBotMood.ARCHITECT_ACTIVE
-    AgentRole.DESIGNER -> ForgeBotMood.DESIGNER_ACTIVE
-    AgentRole.DEVELOPER -> ForgeBotMood.DEVELOPER_ACTIVE
-    AgentRole.QA_REVIEWER -> ForgeBotMood.QA_ACTIVE
-    AgentRole.CRITIC_JUDGE -> ForgeBotMood.CRITIC_ACTIVE
+fun roleMood(role: AgentRole): TallerBotMood = when (role) {
+    AgentRole.ARCHITECT -> TallerBotMood.ARCHITECT_ACTIVE
+    AgentRole.DESIGNER -> TallerBotMood.DESIGNER_ACTIVE
+    AgentRole.DEVELOPER -> TallerBotMood.DEVELOPER_ACTIVE
+    AgentRole.QA_REVIEWER -> TallerBotMood.QA_ACTIVE
+    AgentRole.CRITIC_JUDGE -> TallerBotMood.CRITIC_ACTIVE
 }
 
 fun roleAccentColor(role: AgentRole): Color = when (role) {
@@ -87,22 +87,22 @@ fun roleAccentColor(role: AgentRole): Color = when (role) {
     AgentRole.CRITIC_JUDGE -> CriticCrimson
 }
 
-fun moodAccentColor(mood: ForgeBotMood, roleHint: AgentRole? = null): Color = when {
-    mood == ForgeBotMood.FAILED -> ErrorCoral
+fun moodAccentColor(mood: TallerBotMood, roleHint: AgentRole? = null): Color = when {
+    mood == TallerBotMood.FAILED -> ErrorCoral
     roleHint != null -> roleAccentColor(roleHint)
-    mood == ForgeBotMood.ARCHITECT_ACTIVE -> ArchitectAmber
-    mood == ForgeBotMood.DESIGNER_ACTIVE -> DesignerViolet
-    mood == ForgeBotMood.DEVELOPER_ACTIVE -> DeveloperCyan
-    mood == ForgeBotMood.QA_ACTIVE -> QaEmerald
-    mood == ForgeBotMood.CRITIC_ACTIVE -> CriticCrimson
-    mood == ForgeBotMood.COMPLETED -> QaEmerald
-    mood == ForgeBotMood.IDLE -> ForgeOrange
+    mood == TallerBotMood.ARCHITECT_ACTIVE -> ArchitectAmber
+    mood == TallerBotMood.DESIGNER_ACTIVE -> DesignerViolet
+    mood == TallerBotMood.DEVELOPER_ACTIVE -> DeveloperCyan
+    mood == TallerBotMood.QA_ACTIVE -> QaEmerald
+    mood == TallerBotMood.CRITIC_ACTIVE -> CriticCrimson
+    mood == TallerBotMood.COMPLETED -> QaEmerald
+    mood == TallerBotMood.IDLE -> ForgeOrange
     else -> Color(0xFF7B8199)
 }
 
 @Composable
-fun ForgeBotHeroStage(
-    mood: ForgeBotMood,
+fun TallerBotHeroStage(
+    mood: TallerBotMood,
     speechText: String,
     roleHint: AgentRole? = null,
     avatarSize: Dp = 112.dp,
@@ -118,9 +118,9 @@ fun ForgeBotHeroStage(
         verticalArrangement = Arrangement.spacedBy(2.dp)
     ) {
         if (speechText.isNotBlank()) {
-            ForgeBotSpeechBubble(text = speechText, accent = accent)
+            TallerBotSpeechBubble(text = speechText, accent = accent)
         }
-        ForgeBotAvatar(
+        TallerBotAvatar(
             mood = mood,
             roleHint = roleHint,
             size = avatarSize,
@@ -133,7 +133,7 @@ fun ForgeBotHeroStage(
 }
 
 @Composable
-fun ForgeBotSpeechBubble(
+fun TallerBotSpeechBubble(
     text: String,
     accent: Color,
     modifier: Modifier = Modifier
@@ -182,8 +182,8 @@ fun ForgeBotSpeechBubble(
 }
 
 @Composable
-fun ForgeBotAvatar(
-    mood: ForgeBotMood,
+fun TallerBotAvatar(
+    mood: TallerBotMood,
     roleHint: AgentRole? = null,
     size: Dp = 56.dp,
     showAura: Boolean = false,
@@ -193,11 +193,11 @@ fun ForgeBotAvatar(
     modifier: Modifier = Modifier
 ) {
     val effectiveRole = roleHint ?: when (mood) {
-        ForgeBotMood.ARCHITECT_ACTIVE -> AgentRole.ARCHITECT
-        ForgeBotMood.DESIGNER_ACTIVE -> AgentRole.DESIGNER
-        ForgeBotMood.DEVELOPER_ACTIVE -> AgentRole.DEVELOPER
-        ForgeBotMood.QA_ACTIVE -> AgentRole.QA_REVIEWER
-        ForgeBotMood.CRITIC_ACTIVE -> AgentRole.CRITIC_JUDGE
+        TallerBotMood.ARCHITECT_ACTIVE -> AgentRole.ARCHITECT
+        TallerBotMood.DESIGNER_ACTIVE -> AgentRole.DESIGNER
+        TallerBotMood.DEVELOPER_ACTIVE -> AgentRole.DEVELOPER
+        TallerBotMood.QA_ACTIVE -> AgentRole.QA_REVIEWER
+        TallerBotMood.CRITIC_ACTIVE -> AgentRole.CRITIC_JUDGE
         else -> null
     }
     val accent = moodAccentColor(mood, effectiveRole)
@@ -209,10 +209,10 @@ fun ForgeBotAvatar(
         animationSpec = infiniteRepeatable(
             animation = tween(
                 durationMillis = when (mood) {
-                    ForgeBotMood.DEVELOPER_ACTIVE -> 780
-                    ForgeBotMood.CRITIC_ACTIVE -> 1250
-                    ForgeBotMood.IDLE, ForgeBotMood.COMPLETED -> 2400
-                    ForgeBotMood.WAITING -> 3200
+                    TallerBotMood.DEVELOPER_ACTIVE -> 780
+                    TallerBotMood.CRITIC_ACTIVE -> 1250
+                    TallerBotMood.IDLE, TallerBotMood.COMPLETED -> 2400
+                    TallerBotMood.WAITING -> 3200
                     else -> 1350
                 },
                 easing = LinearEasing
@@ -228,9 +228,9 @@ fun ForgeBotAvatar(
         animationSpec = infiniteRepeatable(
             animation = tween(
                 durationMillis = when (mood) {
-                    ForgeBotMood.DEVELOPER_ACTIVE -> 1100
-                    ForgeBotMood.QA_ACTIVE -> 1400
-                    ForgeBotMood.CRITIC_ACTIVE -> 1600
+                    TallerBotMood.DEVELOPER_ACTIVE -> 1100
+                    TallerBotMood.QA_ACTIVE -> 1400
+                    TallerBotMood.CRITIC_ACTIVE -> 1600
                     else -> 1800
                 },
                 easing = LinearEasing
@@ -265,14 +265,14 @@ fun ForgeBotAvatar(
         val h = this.size.height
         val cx = w / 2f
 
-        val isWaiting = mood == ForgeBotMood.WAITING
-        val isRunning = mood == ForgeBotMood.ARCHITECT_ACTIVE ||
-            mood == ForgeBotMood.DESIGNER_ACTIVE ||
-            mood == ForgeBotMood.DEVELOPER_ACTIVE ||
-            mood == ForgeBotMood.QA_ACTIVE ||
-            mood == ForgeBotMood.CRITIC_ACTIVE
-        val isCompleted = mood == ForgeBotMood.COMPLETED
-        val isFailed = mood == ForgeBotMood.FAILED
+        val isWaiting = mood == TallerBotMood.WAITING
+        val isRunning = mood == TallerBotMood.ARCHITECT_ACTIVE ||
+            mood == TallerBotMood.DESIGNER_ACTIVE ||
+            mood == TallerBotMood.DEVELOPER_ACTIVE ||
+            mood == TallerBotMood.QA_ACTIVE ||
+            mood == TallerBotMood.CRITIC_ACTIVE
+        val isCompleted = mood == TallerBotMood.COMPLETED
+        val isFailed = mood == TallerBotMood.FAILED
 
         val bobAmp = when {
             isWaiting || isFailed -> h * 0.010f
@@ -405,7 +405,7 @@ fun ForgeBotAvatar(
             effectiveRole == AgentRole.DEVELOPER && isRunning -> sin(bobPhase * 3f) * 3.5f
             effectiveRole == AgentRole.QA_REVIEWER && isRunning -> cos(bobPhase) * 7f
             effectiveRole == AgentRole.CRITIC_JUDGE && isRunning -> if (normPhase > 0.72f) 6f else -3f
-            mood == ForgeBotMood.IDLE -> sin(bobPhase) * 2.5f
+            mood == TallerBotMood.IDLE -> sin(bobPhase) * 2.5f
             else -> 0f
         }
 
@@ -444,7 +444,7 @@ fun ForgeBotAvatar(
 
         val leftArmAngle = when {
             isCompleted -> 132f + sin(bobPhase) * 10f
-            mood == ForgeBotMood.IDLE -> 18f + sin(bobPhase) * 8f
+            mood == TallerBotMood.IDLE -> 18f + sin(bobPhase) * 8f
             effectiveRole == AgentRole.DEVELOPER && isRunning -> 38f + sin(bobPhase * 4f) * 32f
             effectiveRole == AgentRole.ARCHITECT && isRunning -> 65f + sin(bobPhase * 2f) * 18f
             effectiveRole == AgentRole.DESIGNER && isRunning -> 48f + cos(bobPhase * 2f) * 24f
@@ -458,7 +458,7 @@ fun ForgeBotAvatar(
         }
         val rightArmAngle = when {
             isCompleted -> -132f - sin(bobPhase) * 10f
-            mood == ForgeBotMood.IDLE -> -48f - sin(bobPhase) * 18f
+            mood == TallerBotMood.IDLE -> -48f - sin(bobPhase) * 18f
             effectiveRole == AgentRole.DEVELOPER && isRunning -> -38f + sin(bobPhase * 4f) * 32f
             effectiveRole == AgentRole.ARCHITECT && isRunning -> -44f - cos(bobPhase * 2f) * 22f
             effectiveRole == AgentRole.DESIGNER && isRunning -> -78f - sin(bobPhase * 2f) * 34f
@@ -791,7 +791,7 @@ fun ForgeBotAvatar(
 }
 
 private fun DrawScope.drawVisorExpression(
-    mood: ForgeBotMood,
+    mood: TallerBotMood,
     role: AgentRole?,
     accent: Color,
     visorLeft: Float,
@@ -806,7 +806,7 @@ private fun DrawScope.drawVisorExpression(
     val rightEyeCx = visorLeft + visorW * 0.69f
     val strokeW = (visorW * 0.095f).coerceAtLeast(1.8f)
 
-    if (mood == ForgeBotMood.FAILED) {
+    if (mood == TallerBotMood.FAILED) {
         val xr = visorH * 0.14f
         listOf(leftEyeCx, rightEyeCx).forEach { ex ->
             drawLine(accent, Offset(ex - xr, eyeCy - xr), Offset(ex + xr, eyeCy + xr), strokeW, StrokeCap.Round)
@@ -815,7 +815,7 @@ private fun DrawScope.drawVisorExpression(
         return
     }
 
-    if (mood == ForgeBotMood.WAITING && role != null) {
+    if (mood == TallerBotMood.WAITING && role != null) {
         // Role-styled calm ready eyes (subtle so each waiting avatar still looks distinct!)
         val eyeAlpha = 0.68f
         when (role) {
@@ -917,7 +917,7 @@ private fun DrawScope.drawVisorExpression(
             )
         }
         AgentRole.QA_REVIEWER -> {
-            if (mood == ForgeBotMood.QA_ACTIVE) {
+            if (mood == TallerBotMood.QA_ACTIVE) {
                 val scanX = visorLeft + visorW * (0.14f + 0.72f * scanProgress)
                 drawLine(
                     color = accent.copy(alpha = 0.75f),
@@ -927,7 +927,7 @@ private fun DrawScope.drawVisorExpression(
                     cap = StrokeCap.Round
                 )
             }
-            if (mood == ForgeBotMood.COMPLETED) {
+            if (mood == TallerBotMood.COMPLETED) {
                 val r = visorH * 0.14f
                 listOf(leftEyeCx, rightEyeCx).forEach { ex ->
                     val check = Path().apply {
@@ -945,7 +945,7 @@ private fun DrawScope.drawVisorExpression(
         }
         AgentRole.CRITIC_JUDGE -> {
             // Sharp judge gaze + golden monocle lens on right eye
-            if (mood == ForgeBotMood.CRITIC_ACTIVE) {
+            if (mood == TallerBotMood.CRITIC_ACTIVE) {
                 val scanY = visorTop + visorH * (0.20f + 0.60f * scanProgress)
                 drawLine(
                     color = CriticGold.copy(alpha = 0.55f),
@@ -996,7 +996,7 @@ private fun DrawScope.drawVisorExpression(
 }
 
 private fun DrawScope.drawRoleOrbitProps(
-    mood: ForgeBotMood,
+    mood: TallerBotMood,
     role: AgentRole?,
     accent: Color,
     cx: Float,
@@ -1007,12 +1007,12 @@ private fun DrawScope.drawRoleOrbitProps(
     pulseAlpha: Float,
     scanProgress: Float
 ) {
-    if (mood == ForgeBotMood.WAITING) return
-    val isActive = mood == ForgeBotMood.ARCHITECT_ACTIVE ||
-        mood == ForgeBotMood.DESIGNER_ACTIVE ||
-        mood == ForgeBotMood.DEVELOPER_ACTIVE ||
-        mood == ForgeBotMood.QA_ACTIVE ||
-        mood == ForgeBotMood.CRITIC_ACTIVE
+    if (mood == TallerBotMood.WAITING) return
+    val isActive = mood == TallerBotMood.ARCHITECT_ACTIVE ||
+        mood == TallerBotMood.DESIGNER_ACTIVE ||
+        mood == TallerBotMood.DEVELOPER_ACTIVE ||
+        mood == TallerBotMood.QA_ACTIVE ||
+        mood == TallerBotMood.CRITIC_ACTIVE
 
     when {
         role == AgentRole.DESIGNER -> {
@@ -1105,11 +1105,11 @@ private fun DrawScope.drawRoleOrbitProps(
             val normPhase = (bobPhase / (2f * PI.toFloat())).coerceIn(0f, 1f)
             val gavelPivot = Offset(cx + w * 0.34f, cy - h * 0.04f)
             val swing = when {
-                mood != ForgeBotMood.CRITIC_ACTIVE -> -15f
+                mood != TallerBotMood.CRITIC_ACTIVE -> -15f
                 normPhase < 0.72f -> -58f + (normPhase / 0.72f) * 20f
                 else -> 18f
             }
-            if (mood == ForgeBotMood.CRITIC_ACTIVE && normPhase > 0.72f) {
+            if (mood == TallerBotMood.CRITIC_ACTIVE && normPhase > 0.72f) {
                 val impactFrac = ((normPhase - 0.72f) / 0.28f).coerceIn(0f, 1f)
                 drawCircle(
                     color = CriticGold.copy(alpha = (1f - impactFrac) * 0.75f),
@@ -1134,7 +1134,7 @@ private fun DrawScope.drawRoleOrbitProps(
                 )
             }
         }
-        mood == ForgeBotMood.COMPLETED -> {
+        mood == TallerBotMood.COMPLETED -> {
             val points = listOf(
                 Offset(cx - w * 0.34f, cy - h * 0.20f),
                 Offset(cx + w * 0.34f, cy - h * 0.22f),

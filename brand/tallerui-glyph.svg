@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 108 108">
+  <defs>
+    <linearGradient id="naranja" x1="0" y1="0" x2=".85" y2="1">
+      <stop offset="0" stop-color="#FF9A52"/><stop offset=".52" stop-color="#FF6B1A"/>
+      <stop offset="1" stop-color="#E6500A"/>
+    </linearGradient>
+    <linearGradient id="marfil" x1=".15" y1="0" x2=".85" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FFE7D3"/>
+    </linearGradient>
+  </defs>
+  <path d="M49.00 23.89 Q54.00 21.00 59.00 23.89 L77.58 34.61 Q82.58 37.50 82.58 43.27 L82.58 64.72 Q82.58 70.50 77.58 73.39 L59.00 84.11 Q54.00 87.00 49.00 84.11 L30.42 73.39 Q25.42 70.50 25.42 64.72 L25.42 43.27 Q25.42 37.50 30.42 34.61 Z M54.00 33.50 Q57.12 50.88 74.50 54.00 Q57.12 57.12 54.00 74.50 Q50.88 57.12 33.50 54.00 Q50.88 50.88 54.00 33.50 Z" fill="url(#marfil)" fill-rule="evenodd"/>
+</svg>

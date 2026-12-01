@@ -423,7 +423,7 @@ object PredefinedLayoutCatalog {
             subtitle = "Pie de página",
             htmlSnippet = """
                 <footer class="fs-layout-footer">
-                  <span>© 2026 Creado en ForgeStudio</span>
+                  <span>© 2026 Creado en TallerUI</span>
                   <div class="fs-footer-links">
                     <a href="#inicio">Arriba</a>
                     <a href="#funciones">Funciones</a>
@@ -538,9 +538,9 @@ object PredefinedLayoutCatalog {
 
     fun exportCanvasLayoutToHtmlCss(
         blocks: List<CanvasLayoutBlock>,
-        title: String = "ForgeStudio Layout"
+        title: String = "TallerUI Layout"
     ): String {
-        val safeTitle = title.ifBlank { "ForgeStudio Layout" }
+        val safeTitle = title.ifBlank { "TallerUI Layout" }
             .replace("<", "&lt;")
             .replace(">", "&gt;")
 
@@ -566,7 +566,7 @@ object PredefinedLayoutCatalog {
         }.trim()
 
         val htmlBody = if (blocks.isEmpty()) {
-            "  <!-- Lienzo vacío: añade elementos en ForgeStudio -->\n  <main class=\"fs-empty-layout\"></main>"
+            "  <!-- Lienzo vacío: añade elementos en TallerUI -->\n  <main class=\"fs-empty-layout\"></main>"
         } else {
             blocks.joinToString("\n\n") { block ->
                 renderBlockHtml(block)

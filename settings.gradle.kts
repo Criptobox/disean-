@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "ForgeStudio"
+rootProject.name = "TallerUI"
 
 include(":app")

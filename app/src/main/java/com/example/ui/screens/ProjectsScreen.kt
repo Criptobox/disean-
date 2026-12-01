@@ -59,8 +59,8 @@ import androidx.compose.ui.unit.dp
 import com.example.model.ProjectCategory
 import com.example.model.StudioUiState
 import com.example.model.WebProject
-import com.example.ui.components.ForgeBotHeroStage
-import com.example.ui.components.ForgeBotMood
+import com.example.ui.components.TallerBotHeroStage
+import com.example.ui.components.TallerBotMood
 import com.example.ui.theme.CriticCrimson
 import com.example.ui.theme.ErrorCoral
 import com.example.ui.theme.ForgeOrange
@@ -198,8 +198,8 @@ fun ProjectsScreen(
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                             modifier = Modifier.padding(24.dp)
                         ) {
-                            ForgeBotHeroStage(
-                                mood = ForgeBotMood.IDLE,
+                            TallerBotHeroStage(
+                                mood = TallerBotMood.IDLE,
                                 speechText = "Tu archivo está vacío ✨",
                                 avatarSize = 94.dp
                             )

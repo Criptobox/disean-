@@ -234,11 +234,16 @@ class StudioRepository(private val dao: StudioDao) {
      */
     suspend fun seedCatalogIfNeeded(): Result<Int> {
         return try {
-            if (dao.countLibraryItemsBySource(LibrarySource.CATALOG.name) > 0) {
+            val now = System.currentTimeMillis()
+            // Solo se insertan las piezas que aún no están: así una instalación que ya
+            // tenía el catálogo de 240 recibe los 60 nuevos sin duplicar nada ni perder
+            // los favoritos y contadores de uso del usuario.
+            val existing = dao.catalogIds().toHashSet()
+            val pending = StarterLibraryCatalog.starterComponentsAll.filterNot { it.id in existing }
+            if (pending.isEmpty()) {
                 Result.success(0)
             } else {
-                val now = System.currentTimeMillis()
-                val rows = StarterLibraryCatalog.starterComponents.mapIndexed { index, component ->
+                val rows = pending.mapIndexed { index, component ->
                     LibraryComponentEntity(
                         id = component.id,
                         name = component.name,

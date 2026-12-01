@@ -23,6 +23,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import com.example.model.LibraryCategory
 import com.example.model.LibraryComponent
 import com.example.util.WebBundleHelper
 
@@ -53,8 +54,13 @@ fun LibraryThumbnail(
     renderWidthDp: Float = 390f
 ) {
     val context = LocalContext.current
-    val htmlDocument = remember(component.id, component.htmlSnippet, component.cssSnippet) {
-        thumbnailDocument(component)
+    // Las pantallas completas de app miden 560 px de alto: se recortan desde arriba
+    // (como una miniatura de Figma) en vez de centrarse, para que se vea la cabecera.
+    val isAppScreen = remember(component.id) {
+        runCatching { component.parsedCategory() == LibraryCategory.APP_SCREENS }.getOrDefault(false)
+    }
+    val htmlDocument = remember(component.id, component.htmlSnippet, component.cssSnippet, isAppScreen) {
+        thumbnailDocument(component, isAppScreen)
     }
 
     BoxWithConstraints(
@@ -97,7 +103,7 @@ fun LibraryThumbnail(
                         ): Boolean = true
                     }
                     loadDataWithBaseURL(
-                        "https://forgestudio.local/",
+                        "https://tallerui.local/",
                         htmlDocument,
                         "text/html",
                         "UTF-8",
@@ -120,11 +126,21 @@ fun LibraryThumbnail(
  * Documento mínimo para la miniatura: fondo del estudio, contenido centrado y el CSS
  * del propio componente. El JS se omite a propósito.
  */
-private fun thumbnailDocument(component: LibraryComponent): String =
-    WebBundleHelper.assembleFullHtmlDocument(
-        title = component.name,
-        htmlBody = component.htmlSnippet,
-        cssCode = """
+private fun thumbnailDocument(component: LibraryComponent, appScreen: Boolean = false): String {
+    val frameCss = if (appScreen) {
+        """
+            html, body {
+              background: #0C0D11 !important;
+              color: #F4F5F8;
+              padding: 6px 0 0 0 !important;
+              min-height: 100vh;
+              display: flex;
+              align-items: flex-start;
+              justify-content: center;
+            }
+        """
+    } else {
+        """
             html, body {
               background: #0C0D11 !important;
               color: #F4F5F8;
@@ -134,9 +150,17 @@ private fun thumbnailDocument(component: LibraryComponent): String =
               align-items: center;
               justify-content: center;
             }
+        """
+    }
+    return WebBundleHelper.assembleFullHtmlDocument(
+        title = component.name,
+        htmlBody = component.htmlSnippet,
+        cssCode = """
+            ${frameCss.trimIndent()}
             img, svg { max-width: 100%; }
             ${component.cssSnippet}
         """.trimIndent(),
         jsCode = "",
         viewportWidthPx = 390
     )
+}

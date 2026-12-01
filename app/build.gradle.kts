@@ -16,8 +16,8 @@ android {
     applicationId = "com.aistudio.forgestudio.krmqvx"
     minSdk = 24
     targetSdk = 36
-    versionCode = 3
-    versionName = "1.2"
+    versionCode = 6
+    versionName = "1.5"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
@@ -32,14 +32,27 @@ android {
       keyAlias = "upload"
       keyPassword = System.getenv("KEY_PASSWORD")
     }
+    // Firma ESTABLE. Usa una sola clave para todas las compilaciones para que cada APK
+    // se pueda instalar encima del anterior sin desinstalar. Si el keystore no existe
+    // (por ejemplo al clonar sin él), se cae a debug.keystore para no romper el build.
     create("debugConfig") {
-      storeFile = file("${rootDir}/debug.keystore")
-      storePassword = "android"
-      keyAlias = "androiddebugkey"
-      keyPassword = "android"
+      val stable = file("${rootDir}/forgestudio.keystore")
+      if (stable.exists()) {
+        storeFile = stable
+        storePassword = "forgestudio"
+        keyAlias = "forgestudio"
+        keyPassword = "forgestudio"
+      } else {
+        storeFile = file("${rootDir}/debug.keystore")
+        storePassword = "android"
+        keyAlias = "androiddebugkey"
+        keyPassword = "android"
+      }
     }
   }
 
+  // Solo se compila el tipo "debug": el release no se usa (requiere keystore de subida)
+  // y así el build hace la mitad de trabajo.
   buildTypes {
     release {
       isCrunchPngs = false

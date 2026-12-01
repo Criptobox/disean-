@@ -163,7 +163,7 @@ object PageTemplatesCatalog {
                     subtitle = "Pie legal",
                     htmlSnippet = """
                         <footer class="fs-tpl-footer">
-                          <span>© 2026 NovaLaunch · ForgeStudio</span>
+                          <span>© 2026 NovaLaunch · TallerUI</span>
                           <div class="fs-tpl-footer-links">
                             <a href="#features">Producto</a>
                             <a href="#metrics">Métricas</a>
@@ -755,7 +755,7 @@ object PageTemplatesCatalog {
                     htmlSnippet = """
                         <section class="fs-auth-head">
                           <span class="fs-auth-chip">Acceso Seguro</span>
-                          <h1>Inicia sesión en tu espacio Forge</h1>
+                          <h1>Inicia sesión en tu espacio Taller</h1>
                           <p>Sincroniza tus proyectos web y móviles en cualquier dispositivo.</p>
                         </section>
                     """.trimIndent(),

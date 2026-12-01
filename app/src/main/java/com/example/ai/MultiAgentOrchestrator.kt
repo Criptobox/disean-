@@ -52,7 +52,7 @@ class MultiAgentOrchestrator(
             },
             systemInstruction = content {
                 text(
-                    "Eres el Agente Arquitecto de Software de ForgeStudio. " +
+                    "Eres el Agente Arquitecto de Software de TallerUI. " +
                         "Tu trabajo es planificar páginas web y aplicaciones web completas, modulares y realistas. " +
                         "Responde siempre en el idioma configurado por el usuario."
                 )
@@ -77,7 +77,7 @@ class MultiAgentOrchestrator(
             },
             systemInstruction = content {
                 text(
-                    "Eres el Agente Diseñador UI/UX de ForgeStudio. " +
+                    "Eres el Agente Diseñador UI/UX de TallerUI. " +
                         "Diseñas sistemas visuales modernos, accesibles, con contraste impecable y estética distintiva sin plantillas genéricas."
                 )
             }
@@ -100,7 +100,7 @@ class MultiAgentOrchestrator(
             },
             systemInstruction = content {
                 text(
-                    "Eres el Agente Desarrollador Full-Stack Web de ForgeStudio. " +
+                    "Eres el Agente Desarrollador Full-Stack Web de TallerUI. " +
                         "Generas código HTML5, CSS3 y JavaScript 100% funcional, interactivo y autocontenido para ejecutarse en WebView. " +
                         "Nunca dejes botones muertos ni TODOs; todas las interacciones descritas deben funcionar."
                 )
@@ -129,7 +129,7 @@ class MultiAgentOrchestrator(
             },
             systemInstruction = content {
                 text(
-                    "Eres el Agente Revisor QA de ForgeStudio. " +
+                    "Eres el Agente Revisor QA de TallerUI. " +
                         "Auditas HTML, CSS y JS buscando errores de sintaxis, selectores DOM nulos, desbordamiento horizontal en 375px y accesibilidad. " +
                         "Si encuentras un problema solucionable, devuelves el código reparado con hasFixes=true."
                 )
@@ -159,7 +159,7 @@ class MultiAgentOrchestrator(
             },
             systemInstruction = content {
                 text(
-                    "Eres el Agente Crítico Juez supremo de ForgeStudio. " +
+                    "Eres el Agente Crítico Juez supremo de TallerUI. " +
                         "Evalúas objetivamente si la web generada cumple con la petición del usuario, si su estética es memorable, si la jerarquía visual funciona en móvil y si la experiencia interactiva se siente terminada. " +
                         "Sé exigente pero justo y constructivo."
                 )
@@ -195,7 +195,7 @@ class MultiAgentOrchestrator(
             },
             systemInstruction = content {
                 text(
-                    "Eres el Especialista en Sistemas de Color UI/UX de ForgeStudio. " +
+                    "Eres el Especialista en Sistemas de Color UI/UX de TallerUI. " +
                         "Generas exactamente 3 esquemas de color web modernos y memorables, con contraste WCAG AA o superior " +
                         "entre backgroundHex y textHex, y un accentHex vibrante y coherente. Responde siempre en español."
                 )
@@ -317,7 +317,7 @@ class MultiAgentOrchestrator(
         val archJson = executeStructuredCall("Arquitecto") {
             architectModel.generateContent(buildMultimodalContent(archPrompt, uploadedBitmaps)).text
         }
-        val projectTitle = archJson.optString("projectTitle", "Proyecto Web Forge").ifBlank { "Proyecto Web Forge" }
+        val projectTitle = archJson.optString("projectTitle", "Proyecto Web Taller").ifBlank { "Proyecto Web Taller" }
         val archSummary = archJson.optString("architectureSummary", "Estructura web modular")
         val sections = archJson.optJSONArray("sections")?.let { arr ->
             (0 until arr.length()).joinToString(", ") { arr.optString(it) }

@@ -16,7 +16,7 @@ object WebBundleHelper {
         jsCode: String,
         viewportWidthPx: Int? = null
     ): String {
-        val safeTitle = title.ifBlank { "ForgeStudio Preview" }
+        val safeTitle = title.ifBlank { "TallerUI Preview" }
             .replace("<", "&lt;")
             .replace(">", "&gt;")
 
@@ -50,7 +50,7 @@ object WebBundleHelper {
                   try {
                     $jsCode
                   } catch (err) {
-                    console.error('ForgeStudio JS Error:', err && err.message ? err.message : err);
+                    console.error('TallerUI JS Error:', err && err.message ? err.message : err);
                   }
                 })();
               </script>
@@ -143,7 +143,7 @@ object WebBundleHelper {
                 .lowercase()
                 .replace(Regex("[^a-z0-9]+"), "_")
                 .trim('_')
-                .ifBlank { "forgestudio_web" } + ".html"
+                .ifBlank { "tallerui_web" } + ".html"
 
             val outFile = File(exportDir, safeFileName)
             val fullHtml = assembleFullHtmlDocument(

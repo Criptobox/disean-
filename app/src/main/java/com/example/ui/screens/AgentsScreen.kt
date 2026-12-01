@@ -48,7 +48,7 @@ import com.example.model.AgentRole
 import com.example.model.AgentTeamSettings
 import com.example.model.CssStrategy
 import com.example.model.ThemeModePreference
-import com.example.ui.components.ForgeBotAvatar
+import com.example.ui.components.TallerBotAvatar
 import com.example.ui.components.roleAccentColor
 import com.example.ui.components.roleMood
 import com.example.ui.theme.ForgeOrange
@@ -280,7 +280,7 @@ private fun AgentConfigCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                ForgeBotAvatar(
+                TallerBotAvatar(
                     mood = roleMood(role),
                     roleHint = role,
                     size = 54.dp,
