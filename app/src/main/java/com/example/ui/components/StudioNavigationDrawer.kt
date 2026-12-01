@@ -22,7 +22,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ViewList
+import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.CreditCard
 import androidx.compose.material.icons.filled.DarkMode
@@ -34,8 +36,12 @@ import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Label
 import androidx.compose.material.icons.filled.LightMode
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.SmartButton
 import androidx.compose.material.icons.filled.TextFields
+import androidx.compose.material.icons.filled.Title
+import androidx.compose.material.icons.filled.ViewStream
+import androidx.compose.material.icons.filled.WebAsset
 import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material.icons.outlined.DesignServices
 import androidx.compose.material.icons.outlined.FolderCopy
@@ -605,6 +611,12 @@ fun componentDefinitionIcon(kind: WebElementKind): ImageVector = when (kind) {
     WebElementKind.IMAGE -> Icons.Filled.Image
     WebElementKind.CARD -> Icons.Filled.CreditCard
     WebElementKind.BADGE -> Icons.Filled.Label
+    WebElementKind.TYPOGRAPHY -> Icons.Filled.Title
+    WebElementKind.LOGIN -> Icons.Filled.Lock
+    WebElementKind.BOTTOM_BAR -> Icons.Filled.ViewStream
+    WebElementKind.AVATAR -> Icons.Filled.AccountCircle
+    WebElementKind.NAVBAR -> Icons.Filled.WebAsset
+    WebElementKind.HERO -> Icons.Filled.AutoAwesome
 }
 
 fun componentDefinitionAccent(kind: WebElementKind): Color = when (kind) {
@@ -613,6 +625,12 @@ fun componentDefinitionAccent(kind: WebElementKind): Color = when (kind) {
     WebElementKind.IMAGE -> DesignerViolet
     WebElementKind.CARD -> QaEmerald
     WebElementKind.BADGE -> ArchitectAmber
+    WebElementKind.TYPOGRAPHY -> DesignerViolet
+    WebElementKind.LOGIN -> ForgeOrange
+    WebElementKind.BOTTOM_BAR -> DeveloperCyan
+    WebElementKind.AVATAR -> QaEmerald
+    WebElementKind.NAVBAR -> DeveloperCyan
+    WebElementKind.HERO -> ForgeOrange
 }
 
 @Composable

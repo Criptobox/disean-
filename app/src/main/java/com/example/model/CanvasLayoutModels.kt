@@ -68,6 +68,26 @@ enum class LayoutBlockType(
         label = "Badge",
         tag = "<span>",
         description = "Etiqueta de estado o categoría"
+    ),
+    TYPOGRAPHY(
+        label = "Tipografía",
+        tag = "<h1>/Aa",
+        description = "Escala tipográfica y encabezados"
+    ),
+    LOGIN(
+        label = "Inicio Sesión",
+        tag = "Auth",
+        description = "Pantalla o tarjeta de acceso Web/APK"
+    ),
+    BOTTOM_BAR(
+        label = "Barra Abajo",
+        tag = "BottomNav",
+        description = "Barra de navegación inferior o dock"
+    ),
+    AVATAR(
+        label = "Avatar",
+        tag = "Perfil",
+        description = "Avatar circular, estado y equipo"
     )
 }
 
@@ -86,13 +106,23 @@ data class CustomCssProperties(
     val marginPx: Int? = null,
     val borderRadiusPx: Int? = null,
     val backgroundHex: String = "",
+    val textColorHex: String = "",
+    val accentColorHex: String = "",
+    val borderColorHex: String = "",
+    val schemeName: String = "",
     val customDeclarations: String = ""
 ) {
+    val hasColorScheme: Boolean
+        get() = backgroundHex.isNotBlank() ||
+            textColorHex.isNotBlank() ||
+            accentColorHex.isNotBlank() ||
+            borderColorHex.isNotBlank()
+
     val hasOverrides: Boolean
         get() = paddingPx != null ||
             marginPx != null ||
             borderRadiusPx != null ||
-            backgroundHex.isNotBlank() ||
+            hasColorScheme ||
             customDeclarations.isNotBlank()
 
     val overrideCount: Int
@@ -101,6 +131,9 @@ data class CustomCssProperties(
             marginPx,
             borderRadiusPx,
             backgroundHex.takeIf { it.isNotBlank() },
+            textColorHex.takeIf { it.isNotBlank() },
+            accentColorHex.takeIf { it.isNotBlank() },
+            borderColorHex.takeIf { it.isNotBlank() },
             customDeclarations.takeIf { it.isNotBlank() }
         ).size
 
@@ -110,6 +143,15 @@ data class CustomCssProperties(
         borderRadiusPx?.let { add("border-radius: ${it}px;") }
         if (backgroundHex.isNotBlank()) {
             add("background-color: ${backgroundHex.trim()};")
+        }
+        if (textColorHex.isNotBlank()) {
+            add("color: ${textColorHex.trim()};")
+        }
+        if (borderColorHex.isNotBlank()) {
+            add("border: 1px solid ${borderColorHex.trim()};")
+        }
+        if (accentColorHex.isNotBlank()) {
+            add("--fs-accent: ${accentColorHex.trim()};")
         }
         if (customDeclarations.isNotBlank()) {
             customDeclarations
@@ -121,6 +163,50 @@ data class CustomCssProperties(
     }
 
     fun toInlineCssString(): String = toDeclarationList().joinToString(" ")
+}
+
+data class AiColorSchemeOption(
+    val id: String = UUID.randomUUID().toString(),
+    val name: String,
+    val rationale: String,
+    val backgroundHex: String,
+    val surfaceHex: String,
+    val textHex: String,
+    val accentHex: String,
+    val borderHex: String
+) {
+    fun toCustomCssProperties(existing: CustomCssProperties = CustomCssProperties()): CustomCssProperties =
+        existing.copy(
+            backgroundHex = normalizeHexColor(backgroundHex, "#151722"),
+            textColorHex = normalizeHexColor(textHex, "#F8FAFC"),
+            accentColorHex = normalizeHexColor(accentHex, "#FF6B2C"),
+            borderColorHex = normalizeHexColor(borderHex, "#334155"),
+            schemeName = name.trim().take(40)
+        )
+}
+
+sealed interface AiColorSchemeUiState {
+    data object Idle : AiColorSchemeUiState
+    data object Loading : AiColorSchemeUiState
+    data class Success(
+        val targetBlockId: String,
+        val moodPrompt: String,
+        val schemes: List<AiColorSchemeOption>
+    ) : AiColorSchemeUiState
+
+    data class Error(val message: String) : AiColorSchemeUiState
+}
+
+fun normalizeHexColor(raw: String, fallback: String = "#FF6B2C"): String {
+    val cleaned = raw.trim().removePrefix("#").uppercase()
+    val validHex = when (cleaned.length) {
+        6 -> if (cleaned.all { it in '0'..'9' || it in 'A'..'F' }) cleaned else null
+        3 -> if (cleaned.all { it in '0'..'9' || it in 'A'..'F' }) {
+            cleaned.map { "$it$it" }.joinToString("")
+        } else null
+        else -> null
+    }
+    return if (validHex != null) "#$validHex" else fallback
 }
 
 enum class GridSnapAlignment(
@@ -388,6 +474,18 @@ object PredefinedLayoutCatalog {
 
         return buildString {
             appendLine(".$className { $declarations overflow: hidden; }")
+            if (block.customCss.backgroundHex.isNotBlank()) {
+                appendLine(".$className > header, .$className > section, .$className > footer, .$className > div, .$className > form { background-color: ${block.customCss.backgroundHex.trim()}; }")
+            }
+            if (block.customCss.textColorHex.isNotBlank()) {
+                val txt = block.customCss.textColorHex.trim()
+                appendLine(".$className h1, .$className h2, .$className h3, .$className p, .$className label, .$className a { color: $txt; }")
+            }
+            if (block.customCss.accentColorHex.isNotBlank()) {
+                val acc = block.customCss.accentColorHex.trim()
+                appendLine(".$className button, .$className .fs-btn-accent, .$className .fs-layout-nav-btn, .$className .fs-layout-pill { background-color: $acc; border-color: $acc; }")
+                appendLine(".$className .fs-layout-brand span { color: $acc; }")
+            }
             if (block.customCss.borderRadiusPx != null) {
                 append(".$className > * { border-radius: inherit; }")
             }

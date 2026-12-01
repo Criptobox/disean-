@@ -20,6 +20,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -42,6 +44,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Label
 import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
@@ -74,6 +77,7 @@ import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.SmartButton
 import androidx.compose.material.icons.filled.TabletMac
 import androidx.compose.material.icons.filled.TextFields
+import androidx.compose.material.icons.filled.Title
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.ViewAgenda
 import androidx.compose.material.icons.filled.ViewModule
@@ -129,6 +133,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.model.AiColorSchemeOption
+import com.example.model.AiColorSchemeUiState
 import com.example.model.CanvasGridSnapper
 import com.example.model.CanvasLayoutBlock
 import com.example.model.CustomCssProperties
@@ -181,6 +187,10 @@ private fun layoutElementIcon(type: LayoutBlockType): ImageVector = when (type) 
     LayoutBlockType.IMAGE -> Icons.Filled.Image
     LayoutBlockType.CARD -> Icons.Filled.CreditCard
     LayoutBlockType.BADGE -> Icons.AutoMirrored.Filled.Label
+    LayoutBlockType.TYPOGRAPHY -> Icons.Filled.Title
+    LayoutBlockType.LOGIN -> Icons.Filled.Lock
+    LayoutBlockType.BOTTOM_BAR -> Icons.Filled.ViewStream
+    LayoutBlockType.AVATAR -> Icons.Filled.AccountCircle
 }
 
 private fun layoutElementAccent(type: LayoutBlockType): Color = when (type) {
@@ -196,6 +206,10 @@ private fun layoutElementAccent(type: LayoutBlockType): Color = when (type) {
     LayoutBlockType.IMAGE -> DesignerViolet
     LayoutBlockType.CARD -> QaEmerald
     LayoutBlockType.BADGE -> ArchitectAmber
+    LayoutBlockType.TYPOGRAPHY -> DesignerViolet
+    LayoutBlockType.LOGIN -> ForgeOrange
+    LayoutBlockType.BOTTOM_BAR -> DeveloperCyan
+    LayoutBlockType.AVATAR -> QaEmerald
 }
 
 @Composable
@@ -210,6 +224,10 @@ fun VisualLayoutBuilderPane(
     selectedBlockId: String? = null,
     onSelectBlock: (String) -> Unit = {},
     onUpdateBlockCss: (String, CustomCssProperties) -> Unit = { _, _ -> },
+    colorSchemeState: AiColorSchemeUiState = AiColorSchemeUiState.Idle,
+    onGenerateColorSchemes: (String) -> Unit = {},
+    onApplyColorScheme: (String, AiColorSchemeOption) -> Unit = { _, _ -> },
+    onDismissColorSchemeError: () -> Unit = {},
     snapToGridEnabled: Boolean = true,
     gridStepPx: Int = CanvasGridSnapper.DEFAULT_GRID_STEP_PX,
     onToggleSnapToGrid: () -> Unit = {},
@@ -416,6 +434,10 @@ fun VisualLayoutBuilderPane(
                                 },
                                 onUpdateBlockCss = onUpdateBlockCss,
                                 onUpdateBlockPlacement = onUpdateBlockPlacement,
+                                colorSchemeState = colorSchemeState,
+                                onGenerateColorSchemes = onGenerateColorSchemes,
+                                onApplyColorScheme = onApplyColorScheme,
+                                onDismissColorSchemeError = onDismissColorSchemeError,
                                 snapToGridEnabled = snapToGridEnabled,
                                 gridStepPx = gridStepPx,
                                 onToggleSnapToGrid = onToggleSnapToGrid,
@@ -479,6 +501,10 @@ fun VisualLayoutBuilderPane(
                                 },
                                 onUpdateBlockCss = onUpdateBlockCss,
                                 onUpdateBlockPlacement = onUpdateBlockPlacement,
+                                colorSchemeState = colorSchemeState,
+                                onGenerateColorSchemes = onGenerateColorSchemes,
+                                onApplyColorScheme = onApplyColorScheme,
+                                onDismissColorSchemeError = onDismissColorSchemeError,
                                 snapToGridEnabled = snapToGridEnabled,
                                 gridStepPx = gridStepPx,
                                 onToggleSnapToGrid = onToggleSnapToGrid,
@@ -806,6 +832,10 @@ private fun CentralLayoutCanvas(
     onEditBlockCss: (String) -> Unit,
     onUpdateBlockCss: (String, CustomCssProperties) -> Unit,
     onUpdateBlockPlacement: (String, GridPlacement) -> Unit,
+    colorSchemeState: AiColorSchemeUiState,
+    onGenerateColorSchemes: (String) -> Unit,
+    onApplyColorScheme: (String, AiColorSchemeOption) -> Unit,
+    onDismissColorSchemeError: () -> Unit,
     snapToGridEnabled: Boolean,
     gridStepPx: Int,
     onToggleSnapToGrid: () -> Unit,
@@ -1156,6 +1186,7 @@ private fun CentralLayoutCanvas(
                 CollapsibleCssPropertiesPanel(
                     selectedBlock = selectedBlock,
                     isExpanded = isCssPanelExpanded,
+                    colorSchemeState = colorSchemeState,
                     snapToGridEnabled = snapToGridEnabled,
                     gridStepPx = gridStepPx,
                     onToggleExpanded = onToggleCssPanel,
@@ -1175,7 +1206,10 @@ private fun CentralLayoutCanvas(
                                 )
                             )
                         }
-                    }
+                    },
+                    onGenerateColorSchemes = onGenerateColorSchemes,
+                    onApplyColorScheme = onApplyColorScheme,
+                    onDismissColorSchemeError = onDismissColorSchemeError
                 )
 
                 // Bottom Action Bar
@@ -1496,8 +1530,17 @@ private fun CanvasBlockWireframeCard(
                     block.customCss.borderRadiusPx?.let { r ->
                         CssOverridePill(text = "radius: ${r}px")
                     }
+                    if (block.customCss.schemeName.isNotBlank()) {
+                        CssOverridePill(text = "tema: ${block.customCss.schemeName}")
+                    }
                     if (block.customCss.backgroundHex.isNotBlank()) {
                         CssOverridePill(text = "bg: ${block.customCss.backgroundHex}")
+                    }
+                    if (block.customCss.textColorHex.isNotBlank()) {
+                        CssOverridePill(text = "txt: ${block.customCss.textColorHex}")
+                    }
+                    if (block.customCss.accentColorHex.isNotBlank()) {
+                        CssOverridePill(text = "accent: ${block.customCss.accentColorHex}")
                     }
                     if (block.customCss.customDeclarations.isNotBlank()) {
                         CssOverridePill(text = "CSS+")
@@ -1505,7 +1548,7 @@ private fun CanvasBlockWireframeCard(
                 }
             }
 
-            // Miniature visual wireframe preview reflecting snapped horizontal alignment
+            // Miniature visual wireframe preview reflecting snapped horizontal alignment & color scheme
             val wireframeBoxAlign = when (block.gridPlacement.alignment) {
                 GridSnapAlignment.LEFT -> Alignment.CenterStart
                 GridSnapAlignment.CENTER -> Alignment.Center
@@ -1520,6 +1563,7 @@ private fun CanvasBlockWireframeCard(
                 BlockMiniWireframe(
                     type = block.element.type,
                     accent = accent,
+                    customCss = block.customCss,
                     modifier = Modifier.fillMaxWidth(wireframeFraction)
                 )
             }
@@ -1545,15 +1589,20 @@ private fun CssOverridePill(text: String) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun CollapsibleCssPropertiesPanel(
     selectedBlock: CanvasLayoutBlock?,
     isExpanded: Boolean,
+    colorSchemeState: AiColorSchemeUiState,
     snapToGridEnabled: Boolean,
     gridStepPx: Int,
     onToggleExpanded: () -> Unit,
     onUpdateCss: (CustomCssProperties) -> Unit,
-    onUpdateAlignment: (GridSnapAlignment) -> Unit
+    onUpdateAlignment: (GridSnapAlignment) -> Unit,
+    onGenerateColorSchemes: (String) -> Unit,
+    onApplyColorScheme: (String, AiColorSchemeOption) -> Unit,
+    onDismissColorSchemeError: () -> Unit
 ) {
     val colors = StudioTheme.colors
     val css = selectedBlock?.customCss ?: CustomCssProperties()
@@ -1740,12 +1789,10 @@ private fun CollapsibleCssPropertiesPanel(
                                 style = MaterialTheme.typography.labelSmall,
                                 color = colors.textSecondary
                             )
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .horizontalScroll(rememberScrollState()),
+                            FlowRow(
+                                modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                verticalAlignment = Alignment.CenterVertically
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
                                 GridSnapAlignment.entries.forEach { align ->
                                     val isAlignSelected = selectedBlock.gridPlacement.alignment == align
@@ -1780,12 +1827,10 @@ private fun CollapsibleCssPropertiesPanel(
                                 style = MaterialTheme.typography.labelSmall,
                                 color = colors.textSecondary
                             )
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .horizontalScroll(rememberScrollState()),
+                            FlowRow(
+                                modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                verticalAlignment = Alignment.CenterVertically
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
                                 val swatches = listOf(
                                     "" to "Auto",
@@ -1797,7 +1842,7 @@ private fun CollapsibleCssPropertiesPanel(
                                 swatches.forEach { (hex, label) ->
                                     val selected = css.backgroundHex.equals(hex, ignoreCase = true)
                                     Surface(
-                                        onClick = { onUpdateCss(css.copy(backgroundHex = hex)) },
+                                        onClick = { onUpdateCss(css.copy(backgroundHex = hex, schemeName = "")) },
                                         color = if (selected) colors.accentContainer else colors.surface,
                                         shape = RoundedCornerShape(50),
                                         border = BorderStroke(
@@ -1818,6 +1863,14 @@ private fun CollapsibleCssPropertiesPanel(
                                 }
                             }
                         }
+
+                        AiColorSchemeGeneratorSection(
+                            selectedBlock = selectedBlock,
+                            colorSchemeState = colorSchemeState,
+                            onGenerateColorSchemes = onGenerateColorSchemes,
+                            onApplyColorScheme = onApplyColorScheme,
+                            onDismissColorSchemeError = onDismissColorSchemeError
+                        )
 
                         OutlinedTextField(
                             value = css.customDeclarations,
@@ -1969,15 +2022,22 @@ private fun CssDimensionControlRow(
 private fun BlockMiniWireframe(
     type: LayoutBlockType,
     accent: Color,
+    customCss: CustomCssProperties = CustomCssProperties(),
     modifier: Modifier = Modifier
 ) {
     val colors = StudioTheme.colors
+    val effectiveBg = parseHexColorOrNull(customCss.backgroundHex) ?: colors.bg
+    val effectiveBorder = parseHexColorOrNull(customCss.borderColorHex) ?: colors.border
+    val effectiveAccent = parseHexColorOrNull(customCss.accentColorHex) ?: accent
+    val effectiveText = parseHexColorOrNull(customCss.textColorHex) ?: colors.textPrimary
     Surface(
-        color = colors.bg,
+        color = effectiveBg,
         shape = RoundedCornerShape(10.dp),
-        border = BorderStroke(1.dp, colors.border),
+        border = BorderStroke(1.dp, effectiveBorder),
         modifier = modifier.fillMaxWidth()
     ) {
+        val accent = effectiveAccent
+        val wireframeTextPrimary = effectiveText
         when (type) {
             LayoutBlockType.NAVBAR -> Row(
                 modifier = Modifier
@@ -2002,7 +2062,7 @@ private fun BlockMiniWireframe(
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Box(Modifier.size(width = 62.dp, height = 8.dp).clip(RoundedCornerShape(4.dp)).background(accent.copy(alpha = 0.45f)))
-                Box(Modifier.fillMaxWidth(0.75f).height(12.dp).clip(RoundedCornerShape(4.dp)).background(colors.textPrimary.copy(alpha = 0.7f)))
+                Box(Modifier.fillMaxWidth(0.75f).height(12.dp).clip(RoundedCornerShape(4.dp)).background(wireframeTextPrimary.copy(alpha = 0.7f)))
                 Box(Modifier.fillMaxWidth(0.55f).height(7.dp).clip(RoundedCornerShape(4.dp)).background(colors.textMuted.copy(alpha = 0.45f)))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Box(Modifier.size(width = 58.dp, height = 14.dp).clip(RoundedCornerShape(50)).background(accent))
@@ -2026,7 +2086,7 @@ private fun BlockMiniWireframe(
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Box(Modifier.size(12.dp).clip(CircleShape).background(accent.copy(alpha = 0.65f)))
-                        Box(Modifier.fillMaxWidth(0.8f).height(6.dp).clip(RoundedCornerShape(3.dp)).background(colors.textPrimary.copy(alpha = 0.55f)))
+                        Box(Modifier.fillMaxWidth(0.8f).height(6.dp).clip(RoundedCornerShape(3.dp)).background(wireframeTextPrimary.copy(alpha = 0.55f)))
                         Box(Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(3.dp)).background(colors.textMuted.copy(alpha = 0.35f)))
                     }
                 }
@@ -2118,7 +2178,7 @@ private fun BlockMiniWireframe(
                     )
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(5.dp), modifier = Modifier.weight(1f)) {
-                    Box(Modifier.fillMaxWidth(0.75f).height(7.dp).clip(RoundedCornerShape(3.dp)).background(colors.textPrimary.copy(alpha = 0.6f)))
+                    Box(Modifier.fillMaxWidth(0.75f).height(7.dp).clip(RoundedCornerShape(3.dp)).background(wireframeTextPrimary.copy(alpha = 0.6f)))
                     Box(Modifier.fillMaxWidth(0.5f).height(6.dp).clip(RoundedCornerShape(3.dp)).background(colors.textMuted.copy(alpha = 0.45f)))
                 }
             }
@@ -2130,7 +2190,7 @@ private fun BlockMiniWireframe(
                 verticalArrangement = Arrangement.spacedBy(5.dp)
             ) {
                 Box(Modifier.size(width = 42.dp, height = 8.dp).clip(RoundedCornerShape(50)).background(accent.copy(alpha = 0.5f)))
-                Box(Modifier.fillMaxWidth(0.65f).height(9.dp).clip(RoundedCornerShape(3.dp)).background(colors.textPrimary.copy(alpha = 0.65f)))
+                Box(Modifier.fillMaxWidth(0.65f).height(9.dp).clip(RoundedCornerShape(3.dp)).background(wireframeTextPrimary.copy(alpha = 0.65f)))
                 Box(Modifier.fillMaxWidth(0.9f).height(6.dp).clip(RoundedCornerShape(3.dp)).background(colors.textMuted.copy(alpha = 0.4f)))
             }
 
@@ -2144,6 +2204,110 @@ private fun BlockMiniWireframe(
                 Box(Modifier.size(width = 48.dp, height = 16.dp).clip(RoundedCornerShape(50)).background(accent.copy(alpha = 0.7f)))
                 Box(Modifier.size(width = 44.dp, height = 16.dp).clip(RoundedCornerShape(50)).background(QaEmerald.copy(alpha = 0.55f)))
                 Box(Modifier.size(width = 52.dp, height = 16.dp).clip(RoundedCornerShape(50)).background(DeveloperCyan.copy(alpha = 0.55f)))
+            }
+
+            LayoutBlockType.TYPOGRAPHY -> Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(5.dp)
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = "Aa",
+                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 18.sp,
+                        color = accent
+                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.weight(1f)) {
+                        Box(Modifier.fillMaxWidth(0.72f).height(9.dp).clip(RoundedCornerShape(3.dp)).background(wireframeTextPrimary.copy(alpha = 0.75f)))
+                        Box(Modifier.fillMaxWidth(0.48f).height(6.dp).clip(RoundedCornerShape(3.dp)).background(colors.textMuted.copy(alpha = 0.45f)))
+                    }
+                }
+            }
+
+            LayoutBlockType.LOGIN -> Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(10.dp),
+                verticalArrangement = Arrangement.spacedBy(5.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Lock,
+                        contentDescription = null,
+                        tint = accent,
+                        modifier = Modifier.size(14.dp)
+                    )
+                    Box(Modifier.size(width = 68.dp, height = 8.dp).clip(RoundedCornerShape(3.dp)).background(wireframeTextPrimary.copy(alpha = 0.65f)))
+                }
+                Box(Modifier.fillMaxWidth(0.85f).height(11.dp).clip(RoundedCornerShape(5.dp)).background(colors.surfaceElevated))
+                Box(Modifier.fillMaxWidth(0.85f).height(11.dp).clip(RoundedCornerShape(5.dp)).background(colors.surfaceElevated))
+                Box(Modifier.fillMaxWidth(0.85f).height(14.dp).clip(RoundedCornerShape(50)).background(accent))
+            }
+
+            LayoutBlockType.BOTTOM_BAR -> Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 10.dp, vertical = 9.dp),
+                horizontalArrangement = Arrangement.SpaceEvenly,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                repeat(4) { idx ->
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(3.dp)
+                    ) {
+                        Box(
+                            Modifier
+                                .size(width = if (idx == 0) 24.dp else 14.dp, height = 10.dp)
+                                .clip(RoundedCornerShape(50))
+                                .background(if (idx == 0) accent else colors.surfaceHighest)
+                        )
+                        Box(
+                            Modifier
+                                .size(width = 20.dp, height = 4.dp)
+                                .clip(RoundedCornerShape(2.dp))
+                                .background(if (idx == 0) accent.copy(alpha = 0.8f) else colors.textMuted.copy(alpha = 0.4f))
+                        )
+                    }
+                }
+            }
+
+            LayoutBlockType.AVATAR -> Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(contentAlignment = Alignment.BottomEnd) {
+                    Box(
+                        Modifier
+                            .size(30.dp)
+                            .clip(CircleShape)
+                            .background(accent.copy(alpha = 0.28f))
+                            .border(1.5.dp, accent, CircleShape)
+                    )
+                    Box(
+                        Modifier
+                            .size(9.dp)
+                            .clip(CircleShape)
+                            .background(QaEmerald)
+                    )
+                }
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.weight(1f)) {
+                    Box(Modifier.fillMaxWidth(0.55f).height(7.dp).clip(RoundedCornerShape(3.dp)).background(wireframeTextPrimary.copy(alpha = 0.7f)))
+                    Box(Modifier.fillMaxWidth(0.38f).height(5.dp).clip(RoundedCornerShape(3.dp)).background(colors.textMuted.copy(alpha = 0.45f)))
+                }
+                Box(Modifier.size(width = 38.dp, height = 14.dp).clip(RoundedCornerShape(50)).background(accent.copy(alpha = 0.6f)))
             }
         }
     }

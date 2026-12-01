@@ -42,13 +42,40 @@ enum class ProjectCategory(
     )
 }
 
+enum class ComponentTargetPlatform(val label: String) {
+    WEB("Web"),
+    APK("APK / Móvil"),
+    WEB_AND_APK("Web & APK")
+}
+
 enum class LibraryCategory(val label: String) {
-    LAYOUT("Layouts"),
-    NAVIGATION("Navegación"),
+    TYPOGRAPHY("Tipografía"),
+    LOGIN("Inicio de Sesión"),
+    BUTTONS("Botones"),
+    BOTTOM_BARS("Barras de Abajo"),
+    AVATARS("Avatares"),
+    CARDS("Tarjetas"),
     HERO("Hero"),
+    NAVIGATION("Navegación"),
     FORMS("Formularios"),
+    LAYOUT("Layouts"),
     DASHBOARD("Dashboards"),
-    WIDGET_JS("Widgets JS")
+    WIDGET_JS("Widgets & Modales");
+
+    fun toLayoutBlockType(): LayoutBlockType = when (this) {
+        TYPOGRAPHY -> LayoutBlockType.TYPOGRAPHY
+        LOGIN -> LayoutBlockType.LOGIN
+        BUTTONS -> LayoutBlockType.BUTTON
+        BOTTOM_BARS -> LayoutBlockType.BOTTOM_BAR
+        AVATARS -> LayoutBlockType.AVATAR
+        CARDS -> LayoutBlockType.CARD
+        HERO -> LayoutBlockType.HERO
+        NAVIGATION -> LayoutBlockType.NAVBAR
+        FORMS -> LayoutBlockType.FORM
+        LAYOUT -> LayoutBlockType.FEATURE_GRID
+        DASHBOARD -> LayoutBlockType.KPI_ROW
+        WIDGET_JS -> LayoutBlockType.CTA_BANNER
+    }
 }
 
 enum class CssStrategy(val label: String, val promptDirective: String) {
@@ -151,10 +178,22 @@ data class LibraryComponent(
     val jsSnippet: String = "",
     val createdAtMillis: Long = 0L,
     val updatedAtMillis: Long = 0L,
-    val starterTemplate: Boolean = false
+    val starterTemplate: Boolean = false,
+    val targetPlatform: ComponentTargetPlatform = ComponentTargetPlatform.WEB_AND_APK,
+    val variantTag: String = ""
 ) {
     fun parsedCategory(): LibraryCategory =
         enumValues<LibraryCategory>().firstOrNull { it.name == category } ?: LibraryCategory.HERO
+
+    fun toLayoutElement(): PredefinedLayoutElement = PredefinedLayoutElement(
+        id = id.ifBlank { "lib_${name.hashCode()}" },
+        type = parsedCategory().toLayoutBlockType(),
+        title = name,
+        subtitle = variantTag.ifBlank { parsedCategory().label },
+        htmlSnippet = htmlSnippet,
+        cssSnippet = cssSnippet,
+        jsSnippet = jsSnippet
+    )
 }
 
 data class AgentTeamSettings(

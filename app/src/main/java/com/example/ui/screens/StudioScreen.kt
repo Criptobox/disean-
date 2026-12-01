@@ -143,6 +143,8 @@ import com.example.model.AgentRole
 import com.example.model.AgentStageStatus
 import com.example.model.AgentStepProgress
 import com.example.model.AgentTeamSettings
+import com.example.model.AiColorSchemeOption
+import com.example.model.AiColorSchemeUiState
 import com.example.model.AttachedFile
 import com.example.model.CanvasGridSnapper
 import com.example.model.CustomCssProperties
@@ -433,6 +435,9 @@ fun StudioScreen(
     onMoveCanvasBlock: (Int, Int) -> Unit = { _, _ -> },
     onSelectCanvasBlock: (String) -> Unit = {},
     onUpdateCanvasBlockCss: (String, CustomCssProperties) -> Unit = { _, _ -> },
+    onGenerateColorSchemes: (String) -> Unit = {},
+    onApplyColorScheme: (String, AiColorSchemeOption) -> Unit = { _, _ -> },
+    onDismissColorSchemeError: () -> Unit = {},
     onToggleSnapToGrid: () -> Unit = {},
     onCycleGridStep: () -> Unit = {},
     onDropCanvasElementAt: (PredefinedLayoutElement, Int?, GridPlacement) -> Unit = { el, _, _ -> onDropCanvasElement(el) },
@@ -646,6 +651,10 @@ fun StudioScreen(
                                 selectedBlockId = workspace.selectedCanvasBlockId,
                                 onSelectBlock = onSelectCanvasBlock,
                                 onUpdateBlockCss = onUpdateCanvasBlockCss,
+                                colorSchemeState = workspace.colorSchemeState,
+                                onGenerateColorSchemes = onGenerateColorSchemes,
+                                onApplyColorScheme = onApplyColorScheme,
+                                onDismissColorSchemeError = onDismissColorSchemeError,
                                 snapToGridEnabled = workspace.snapToGridEnabled,
                                 gridStepPx = workspace.gridStepPx,
                                 onToggleSnapToGrid = onToggleSnapToGrid,
@@ -795,6 +804,10 @@ fun StudioScreen(
                             selectedBlockId = workspace.selectedCanvasBlockId,
                             onSelectBlock = onSelectCanvasBlock,
                             onUpdateBlockCss = onUpdateCanvasBlockCss,
+                            colorSchemeState = workspace.colorSchemeState,
+                            onGenerateColorSchemes = onGenerateColorSchemes,
+                            onApplyColorScheme = onApplyColorScheme,
+                            onDismissColorSchemeError = onDismissColorSchemeError,
                             snapToGridEnabled = workspace.snapToGridEnabled,
                             gridStepPx = workspace.gridStepPx,
                             onToggleSnapToGrid = onToggleSnapToGrid,

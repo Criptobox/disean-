@@ -25,22 +25,30 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import com.example.model.AgentTeamSettings
+import com.example.model.AiColorSchemeOption
+import com.example.model.AiColorSchemeUiState
 import com.example.model.CanvasGridSnapper
 import com.example.model.CanvasLayoutBlock
 import com.example.model.ComponentDefinition
+import com.example.model.ComponentTargetPlatform
 import com.example.model.CustomCssProperties
 import com.example.model.GridPlacement
 import com.example.model.GridSnapAlignment
+import com.example.model.LibraryCategory
+import com.example.model.LibraryComponent
 import com.example.model.PageTemplate
 import com.example.model.PageTemplatesCatalog
 import com.example.model.PredefinedLayoutCatalog
+import com.example.model.StarterLibraryCatalog
 import com.example.model.StudioUiState
 import com.example.model.WebComponentDefinitionsCatalog
 import com.example.model.WebElementKind
+import com.example.model.normalizeHexColor
 import com.example.ui.components.StudioDestination
 import com.example.ui.components.StudioModalDrawerSheet
 import com.example.ui.components.VisualLayoutBuilderPane
@@ -655,5 +663,197 @@ class ExampleRobolectricTest {
     )
     val exported = PredefinedLayoutCatalog.exportCanvasLayoutToHtmlCss(listOf(alignedBlock))
     assertTrue(exported.contains("margin-left: auto; margin-right: auto; max-width: 90%;"))
+  }
+
+  @Test
+  @Config(qualifiers = "w411dp-h915dp-xxhdpi")
+  fun `ai color scheme generator generates palettes and applies colors to selected component`() {
+    // Verify hex normalization and CustomCssProperties preservation
+    assertEquals("#0F172A", normalizeHexColor("0f172a"))
+    assertEquals("#AABBCC", normalizeHexColor("#abc"))
+    assertEquals("#FF6B2C", normalizeHexColor("invalid"))
+
+    val sampleScheme = AiColorSchemeOption(
+      id = "cyber",
+      name = "Ciber Neón",
+      rationale = "Alto contraste oscuro con acento eléctrico.",
+      backgroundHex = "#0B1021",
+      surfaceHex = "#141B34",
+      textHex = "#F8FAFC",
+      accentHex = "#22D3EE",
+      borderHex = "#334155"
+    )
+    val mergedCss = sampleScheme.toCustomCssProperties(CustomCssProperties(paddingPx = 16))
+    assertEquals(16, mergedCss.paddingPx)
+    assertEquals("#0B1021", mergedCss.backgroundHex)
+    assertEquals("#F8FAFC", mergedCss.textColorHex)
+    assertEquals("#22D3EE", mergedCss.accentColorHex)
+    assertEquals("Ciber Neón", mergedCss.schemeName)
+
+    val styledBlock = CanvasLayoutBlock(
+      instanceId = "color01",
+      element = PredefinedLayoutCatalog.elements.first { it.id == "hero" },
+      customCss = mergedCss
+    )
+    val exportedHtml = PredefinedLayoutCatalog.exportCanvasLayoutToHtmlCss(listOf(styledBlock))
+    assertTrue(exportedHtml.contains("background-color: #0B1021;"))
+    assertTrue(exportedHtml.contains("color: #F8FAFC;"))
+    assertTrue(exportedHtml.contains("--fs-accent: #22D3EE;"))
+
+    var capturedMood = ""
+    composeTestRule.setContent {
+      ForgeStudioTheme {
+        val blocks = remember { mutableStateListOf<CanvasLayoutBlock>() }
+        var selectedBlockId by remember { mutableStateOf<String?>(null) }
+        var schemeState by remember { mutableStateOf<AiColorSchemeUiState>(AiColorSchemeUiState.Idle) }
+
+        Box(modifier = Modifier.fillMaxSize()) {
+          VisualLayoutBuilderPane(
+            blocks = blocks,
+            onDropElement = { element ->
+              val added = CanvasLayoutBlock(element = element)
+              blocks.add(added)
+              selectedBlockId = added.instanceId
+            },
+            onRemoveBlock = { id -> blocks.removeAll { it.instanceId == id } },
+            onMoveBlock = { _, _ -> },
+            onClearCanvas = { blocks.clear() },
+            onApplyToPreview = {},
+            onGenerateWithAi = {},
+            selectedBlockId = selectedBlockId,
+            onSelectBlock = { selectedBlockId = it },
+            onUpdateBlockCss = { id, css ->
+              val idx = blocks.indexOfFirst { it.instanceId == id }
+              if (idx >= 0) blocks[idx] = blocks[idx].copy(customCss = css)
+            },
+            colorSchemeState = schemeState,
+            onGenerateColorSchemes = { mood ->
+              capturedMood = mood
+              val targetId = selectedBlockId ?: blocks.first().instanceId
+              schemeState = if (mood.equals("error", ignoreCase = true)) {
+                AiColorSchemeUiState.Error("Fallo de red simulado.")
+              } else {
+                AiColorSchemeUiState.Success(
+                  targetBlockId = targetId,
+                  moodPrompt = mood,
+                  schemes = listOf(
+                    sampleScheme,
+                    AiColorSchemeOption(
+                      id = "solar",
+                      name = "Ámbar Solar",
+                      rationale = "Calidez editorial con acento cálido.",
+                      backgroundHex = "#1C1410",
+                      surfaceHex = "#291D17",
+                      textHex = "#FEF3C7",
+                      accentHex = "#F59E0B",
+                      borderHex = "#78350F"
+                    )
+                  )
+                )
+              }
+            },
+            onApplyColorScheme = { blockId, scheme ->
+              val idx = blocks.indexOfFirst { it.instanceId == blockId }
+              if (idx >= 0) {
+                blocks[idx] = blocks[idx].copy(customCss = scheme.toCustomCssProperties(blocks[idx].customCss))
+              }
+            },
+            onDismissColorSchemeError = { schemeState = AiColorSchemeUiState.Idle },
+            modifier = Modifier.fillMaxSize()
+          )
+        }
+      }
+    }
+
+    composeTestRule.waitForIdle()
+    composeTestRule.onNodeWithTag("palette_element_hero").performClick()
+    composeTestRule.onNodeWithTag("css_panel_toggle").performClick()
+    composeTestRule.waitForIdle()
+
+    // Select a mood chip and trigger AI generation
+    composeTestRule.onNodeWithTag("ai_color_mood_chip_neon").performScrollTo().performClick()
+    composeTestRule.onNodeWithTag("ai_color_generate_button").performScrollTo().performClick()
+    composeTestRule.waitForIdle()
+
+    assertEquals("Neón Tech", capturedMood)
+    composeTestRule.onNodeWithTag("ai_color_scheme_card_0").performScrollTo().assertIsDisplayed()
+    composeTestRule.onNodeWithTag("ai_color_apply_0").performScrollTo().performClick()
+    composeTestRule.waitForIdle()
+    composeTestRule.onNodeWithText("Aplicado").performScrollTo().assertIsDisplayed()
+
+    // Collapse panel and verify applied theme & background pills appear on the block card
+    composeTestRule.onNodeWithTag("css_panel_toggle").performClick()
+    composeTestRule.waitForIdle()
+    composeTestRule.onNodeWithText("tema: Ciber Neón").assertIsDisplayed()
+    composeTestRule.onNodeWithText("bg: #0B1021").assertIsDisplayed()
+
+    // Re-open panel and verify error state + dismiss action
+    composeTestRule.onNodeWithTag("css_panel_toggle").performClick()
+    composeTestRule.waitForIdle()
+    composeTestRule.onNodeWithTag("ai_color_mood_input").performScrollTo().performTextReplacement("error")
+    composeTestRule.onNodeWithTag("ai_color_generate_button").performScrollTo().performClick()
+    composeTestRule.waitForIdle()
+    composeTestRule.onNodeWithTag("ai_color_error_banner").performScrollTo().assertIsDisplayed()
+    composeTestRule.onNodeWithTag("ai_color_error_dismiss").performScrollTo().performClick()
+    composeTestRule.waitForIdle()
+    composeTestRule.onNodeWithTag("ai_color_error_banner").assertDoesNotExist()
+  }
+
+  @Test
+  @Config(qualifiers = "w411dp-h915dp-xxhdpi")
+  fun `expanded library catalog has at least 10 designs per category and supports search platform filter and canvas insert`() {
+    val allStarter = StarterLibraryCatalog.starterComponents
+    assertTrue("Expected at least 120 starter components", allStarter.size >= 120)
+    assertEquals(allStarter.size, allStarter.map { it.id }.distinct().size)
+
+    LibraryCategory.entries.forEach { category ->
+      val count = allStarter.count { it.parsedCategory() == category }
+      assertTrue(
+        "Category ${category.name} (${category.label}) has only $count designs, expected >= 10",
+        count >= 10
+      )
+    }
+
+    val platforms = allStarter.map { it.targetPlatform }.toSet()
+    assertTrue(platforms.containsAll(listOf(ComponentTargetPlatform.WEB, ComponentTargetPlatform.APK, ComponentTargetPlatform.WEB_AND_APK)))
+
+    val templateIds = PageTemplatesCatalog.templates.map { it.id }
+    assertTrue(templateIds.containsAll(listOf("apk_mobile_app", "auth_onboarding_apk", "social_community_app")))
+
+    var insertedToCanvas: LibraryComponent? = null
+
+    composeTestRule.setContent {
+      ForgeStudioTheme {
+        LibraryScreen(
+          libraryState = StudioUiState.Success(emptyList()),
+          onUseInStudio = {},
+          onSaveComponent = { _, _, _, _, _, _ -> },
+          onDeleteComponent = {},
+          onInsertTemplate = {},
+          onInsertToCanvas = { comp ->
+            insertedToCanvas = comp
+          }
+        )
+      }
+    }
+
+    composeTestRule.waitForIdle()
+    composeTestRule.onNodeWithTag("library_search_input").assertIsDisplayed()
+    composeTestRule.onNodeWithTag("library_platform_apk").performScrollTo().performClick()
+    composeTestRule.onNodeWithTag("library_cat_bottom_bars").performScrollTo().performClick()
+    composeTestRule.waitForIdle()
+
+    val expectedBottomBarApk = allStarter.first {
+      it.parsedCategory() == LibraryCategory.BOTTOM_BARS && it.targetPlatform == ComponentTargetPlatform.APK
+    }
+    composeTestRule.onNodeWithTag("library_search_input").performTextReplacement(expectedBottomBarApk.name)
+    composeTestRule.waitForIdle()
+
+    composeTestRule.onNodeWithTag("library_item_card_${expectedBottomBarApk.id}").assertIsDisplayed()
+    composeTestRule.onNodeWithTag("library_to_canvas_${expectedBottomBarApk.id}").performClick()
+    composeTestRule.waitForIdle()
+
+    assertEquals(expectedBottomBarApk.id, insertedToCanvas?.id)
+    assertEquals(LibraryCategory.BOTTOM_BARS.toLayoutBlockType(), insertedToCanvas?.toLayoutElement()?.type)
   }
 }

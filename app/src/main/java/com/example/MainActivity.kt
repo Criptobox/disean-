@@ -306,6 +306,9 @@ fun MainStudioScaffold(viewModel: StudioViewModel) {
                             onMoveCanvasBlock = viewModel::moveCanvasBlock,
                             onSelectCanvasBlock = viewModel::selectCanvasBlock,
                             onUpdateCanvasBlockCss = viewModel::updateCanvasBlockCss,
+                            onGenerateColorSchemes = viewModel::generateAiColorSchemesForSelectedBlock,
+                            onApplyColorScheme = viewModel::applyAiColorSchemeToBlock,
+                            onDismissColorSchemeError = viewModel::dismissAiColorSchemeState,
                             onToggleSnapToGrid = viewModel::toggleSnapToGrid,
                             onCycleGridStep = viewModel::cycleGridStep,
                             onDropCanvasElementAt = viewModel::addCanvasBlockAt,
@@ -324,6 +327,10 @@ fun MainStudioScaffold(viewModel: StudioViewModel) {
                             libraryState = libraryState,
                             onUseInStudio = { comp ->
                                 viewModel.attachComponent(comp)
+                                currentRoute = StudioDestination.VisualEditor.route
+                            },
+                            onInsertToCanvas = { comp ->
+                                viewModel.insertLibraryComponentToCanvas(comp)
                                 currentRoute = StudioDestination.VisualEditor.route
                             },
                             onSaveComponent = { name, cat, desc, html, css, js ->

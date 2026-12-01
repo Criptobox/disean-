@@ -11,6 +11,8 @@ import com.example.model.AgentRole
 import com.example.model.AgentStageStatus
 import com.example.model.AgentStepProgress
 import com.example.model.AgentTeamSettings
+import com.example.model.AiColorSchemeOption
+import com.example.model.AiColorSchemeUiState
 import com.example.model.AttachedFile
 import com.example.model.CanvasGridSnapper
 import com.example.model.CanvasLayoutBlock
@@ -53,6 +55,7 @@ data class StudioWorkspaceState(
     val attachedFiles: List<AttachedFile> = emptyList(),
     val canvasBlocks: List<CanvasLayoutBlock> = emptyList(),
     val selectedCanvasBlockId: String? = null,
+    val colorSchemeState: AiColorSchemeUiState = AiColorSchemeUiState.Idle,
     val snapToGridEnabled: Boolean = true,
     val gridStepPx: Int = CanvasGridSnapper.DEFAULT_GRID_STEP_PX,
     val focusCanvasTrigger: Int = 0,
@@ -115,6 +118,7 @@ class StudioViewModel(
     val workspace: StateFlow<StudioWorkspaceState> = _workspace.asStateFlow()
 
     private var activePipelineJob: Job? = null
+    private var activeColorSchemeJob: Job? = null
 
     init {
         viewModelScope.launch {
@@ -308,6 +312,27 @@ class StudioViewModel(
         }
     }
 
+    fun insertLibraryComponentToCanvas(component: LibraryComponent) {
+        _workspace.update { state ->
+            val resolvedPlacement = GridPlacement(
+                gridStepPx = state.gridStepPx,
+                snappedX = 0,
+                snappedY = state.canvasBlocks.size * state.gridStepPx,
+                isSnapped = state.snapToGridEnabled
+            )
+            val newBlock = CanvasLayoutBlock(
+                element = component.toLayoutElement(),
+                gridPlacement = resolvedPlacement
+            )
+            state.copy(
+                canvasBlocks = state.canvasBlocks + newBlock,
+                selectedCanvasBlockId = newBlock.instanceId,
+                focusCanvasTrigger = state.focusCanvasTrigger + 1,
+                statusMessage = "\"${component.name}\" insertado en el lienzo."
+            )
+        }
+    }
+
     fun selectCanvasBlock(instanceId: String) {
         _workspace.update { state ->
             if (state.canvasBlocks.any { it.instanceId == instanceId }) {
@@ -390,12 +415,95 @@ class StudioViewModel(
     }
 
     fun clearCanvasBlocks() {
+        activeColorSchemeJob?.cancel()
         _workspace.update {
             it.copy(
                 canvasBlocks = emptyList(),
-                selectedCanvasBlockId = null
+                selectedCanvasBlockId = null,
+                colorSchemeState = AiColorSchemeUiState.Idle
             )
         }
+    }
+
+    fun generateAiColorSchemesForSelectedBlock(moodPrompt: String) {
+        val currentState = _workspace.value
+        val targetBlock = currentState.canvasBlocks.firstOrNull {
+            it.instanceId == currentState.selectedCanvasBlockId
+        } ?: currentState.canvasBlocks.firstOrNull()
+
+        if (targetBlock == null) {
+            _workspace.update {
+                it.copy(
+                    colorSchemeState = AiColorSchemeUiState.Error(
+                        "Añade y selecciona un componente en el lienzo primero."
+                    )
+                )
+            }
+            return
+        }
+
+        activeColorSchemeJob?.cancel()
+        val cleanMood = moodPrompt.trim()
+        activeColorSchemeJob = viewModelScope.launch {
+            _workspace.update {
+                it.copy(
+                    selectedCanvasBlockId = targetBlock.instanceId,
+                    colorSchemeState = AiColorSchemeUiState.Loading
+                )
+            }
+            try {
+                val schemes = orchestrator.generateComponentColorSchemes(
+                    block = targetBlock,
+                    category = currentState.selectedCategory,
+                    moodPrompt = cleanMood
+                )
+                _workspace.update {
+                    it.copy(
+                        colorSchemeState = AiColorSchemeUiState.Success(
+                            targetBlockId = targetBlock.instanceId,
+                            moodPrompt = cleanMood,
+                            schemes = schemes
+                        ),
+                        statusMessage = "${schemes.size} esquemas de color generados para ${targetBlock.element.title}."
+                    )
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e(TAG, "Failed to generate AI color schemes", e)
+                _workspace.update {
+                    it.copy(
+                        colorSchemeState = AiColorSchemeUiState.Error(
+                            e.localizedMessage ?: "No se pudieron generar los esquemas de color."
+                        )
+                    )
+                }
+            }
+        }
+    }
+
+    fun applyAiColorSchemeToBlock(blockId: String, scheme: AiColorSchemeOption) {
+        _workspace.update { state ->
+            val idx = state.canvasBlocks.indexOfFirst { it.instanceId == blockId }
+            if (idx < 0) return@update state
+            val targetBlock = state.canvasBlocks[idx]
+            val updatedBlock = targetBlock.copy(
+                customCss = scheme.toCustomCssProperties(targetBlock.customCss)
+            )
+            val updatedList = state.canvasBlocks.toMutableList().apply {
+                this[idx] = updatedBlock
+            }
+            state.copy(
+                canvasBlocks = updatedList,
+                selectedCanvasBlockId = blockId,
+                statusMessage = "Paleta \"${scheme.name}\" aplicada a ${targetBlock.element.title}."
+            )
+        }
+    }
+
+    fun dismissAiColorSchemeState() {
+        activeColorSchemeJob?.cancel()
+        _workspace.update { it.copy(colorSchemeState = AiColorSchemeUiState.Idle) }
     }
 
     fun applyCanvasToPreview() {

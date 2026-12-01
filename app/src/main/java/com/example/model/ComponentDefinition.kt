@@ -7,7 +7,13 @@ enum class WebElementKind(
     TEXT_FIELD("TextFields"),
     IMAGE("Images"),
     CARD("Cards"),
-    BADGE("Badges")
+    BADGE("Badges"),
+    TYPOGRAPHY("Tipografía"),
+    LOGIN("Inicio Sesión"),
+    BOTTOM_BAR("Barra Abajo"),
+    AVATAR("Avatares"),
+    NAVBAR("Navbar"),
+    HERO("Hero")
 }
 
 data class ComponentDefinition(
@@ -145,6 +151,90 @@ object WebComponentDefinitionsCatalog {
                 .fs-badge-accent { background: rgba(255, 107, 44, 0.16); color: #ff8c5a; border: 1px solid rgba(255, 107, 44, 0.35); }
                 .fs-badge-ok { background: rgba(52, 211, 153, 0.14); color: #34d399; border: 1px solid rgba(52, 211, 153, 0.3); }
                 .fs-badge-info { background: rgba(56, 189, 248, 0.14); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); }
+            """.trimIndent()
+        ),
+        ComponentDefinition(
+            id = "web_typography",
+            name = "Tipografía",
+            description = "Bloque editorial con titular y cuerpo",
+            kind = WebElementKind.TYPOGRAPHY,
+            tag = "<h1>/Aa",
+            layoutBlockType = LayoutBlockType.TYPOGRAPHY,
+            htmlSnippet = """
+                <section class="fs-comp-typo">
+                  <span class="fs-comp-eyebrow">SISTEMA DE DISEÑO</span>
+                  <h2>Titular con jerarquía clara y lectura fluida</h2>
+                  <p>Combina encabezados expresivos con cuerpo legible tanto en web como en pantalla móvil APK.</p>
+                </section>
+            """.trimIndent(),
+            cssSnippet = """
+                .fs-comp-typo { padding: 20px; max-width: 680px; }
+                .fs-comp-eyebrow { font-size: 0.74rem; letter-spacing: 0.12em; font-weight: 700; color: #ff8c5a; }
+                .fs-comp-typo h2 { margin: 6px 0 8px; font-size: clamp(1.4rem, 3.5vw, 2.1rem); color: #f8fafc; line-height: 1.2; }
+                .fs-comp-typo p { margin: 0; color: #94a3b8; line-height: 1.6; font-size: 0.96rem; }
+            """.trimIndent()
+        ),
+        ComponentDefinition(
+            id = "web_login",
+            name = "Inicio Sesión",
+            description = "Formulario de acceso Web y APK",
+            kind = WebElementKind.LOGIN,
+            tag = "<form>",
+            layoutBlockType = LayoutBlockType.LOGIN,
+            htmlSnippet = """
+                <section class="fs-comp-login">
+                  <h3>Iniciar Sesión</h3>
+                  <input type="email" placeholder="correo@app.com" />
+                  <input type="password" placeholder="Contraseña" />
+                  <button type="button" class="fs-comp-btn-primary">Entrar</button>
+                </section>
+            """.trimIndent(),
+            cssSnippet = """
+                .fs-comp-login { max-width: 380px; margin: 16px auto; padding: 20px; border-radius: 18px; background: #151824; border: 1px solid #282d42; display: flex; flex-direction: column; gap: 10px; }
+                .fs-comp-login h3 { margin: 0 0 4px; color: #f8fafc; }
+                .fs-comp-login input { background: #0c0f18; border: 1px solid #2d3448; color: #f8fafc; padding: 11px 12px; border-radius: 10px; }
+            """.trimIndent()
+        ),
+        ComponentDefinition(
+            id = "web_bottom_bar",
+            name = "Barra Abajo",
+            description = "Navegación inferior estilo APK/Móvil",
+            kind = WebElementKind.BOTTOM_BAR,
+            tag = "<nav>",
+            layoutBlockType = LayoutBlockType.BOTTOM_BAR,
+            htmlSnippet = """
+                <nav class="fs-comp-bbar" aria-label="Navegación inferior">
+                  <button class="active">Inicio</button>
+                  <button>Explorar</button>
+                  <button>Guardados</button>
+                  <button>Perfil</button>
+                </nav>
+            """.trimIndent(),
+            cssSnippet = """
+                .fs-comp-bbar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 10px 14px; background: #131622; border-top: 1px solid #282d42; border-radius: 16px; }
+                .fs-comp-bbar button { background: transparent; border: none; color: #94a3b8; padding: 9px 6px; border-radius: 999px; font-weight: 600; cursor: pointer; }
+                .fs-comp-bbar button.active { background: rgba(255, 107, 44, 0.18); color: #ff8c5a; }
+            """.trimIndent()
+        ),
+        ComponentDefinition(
+            id = "web_avatar",
+            name = "Avatar",
+            description = "Perfil circular con indicador online",
+            kind = WebElementKind.AVATAR,
+            tag = "<figure>",
+            layoutBlockType = LayoutBlockType.AVATAR,
+            htmlSnippet = """
+                <div class="fs-comp-avatar-row">
+                  <div class="fs-comp-avatar">EV<span class="fs-comp-dot"></span></div>
+                  <div><strong>Elena Vega</strong><small>Diseñadora Producto</small></div>
+                </div>
+            """.trimIndent(),
+            cssSnippet = """
+                .fs-comp-avatar-row { display: flex; align-items: center; gap: 12px; padding: 14px 20px; }
+                .fs-comp-avatar { position: relative; width: 46px; height: 46px; border-radius: 50%; background: linear-gradient(135deg, #ff6b2c, #7c3aed); color: #fff; font-weight: 800; display: grid; place-items: center; }
+                .fs-comp-dot { position: absolute; right: 0; bottom: 0; width: 12px; height: 12px; border-radius: 50%; background: #34d399; border: 2px solid #0c0d11; }
+                .fs-comp-avatar-row strong { display: block; color: #f8fafc; }
+                .fs-comp-avatar-row small { color: #94a3b8; }
             """.trimIndent()
         )
     )

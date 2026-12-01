@@ -649,6 +649,266 @@ object PageTemplatesCatalog {
                     """.trimIndent()
                 )
             )
+        ),
+        PageTemplate(
+            id = "apk_mobile_app",
+            name = "App Móvil APK",
+            category = ProjectCategory.WEB_APP,
+            tag = "APK / Móvil",
+            description = "Pantalla principal estilo app Android/APK con cabecera de perfil con avatar, tipografía de bienvenida, tarjetas de acción rápida y barra inferior fija.",
+            blocks = listOf(
+                PredefinedLayoutElement(
+                    id = "tpl_apk_header",
+                    type = LayoutBlockType.AVATAR,
+                    title = "Perfil & Saludo",
+                    subtitle = "Top móvil",
+                    htmlSnippet = """
+                        <header class="fs-apk-top">
+                          <div class="fs-apk-user">
+                            <div class="fs-apk-avatar">MC<span class="fs-apk-dot"></span></div>
+                            <div><small>Bienvenido de nuevo</small><strong>Mateo Cruz</strong></div>
+                          </div>
+                          <span class="fs-apk-pill">PRO</span>
+                        </header>
+                    """.trimIndent(),
+                    cssSnippet = """
+                        .fs-apk-top { display: flex; justify-content: space-between; align-items: center; padding: 16px; background: #11131d; border-bottom: 1px solid #252a3a; }
+                        .fs-apk-user { display: flex; align-items: center; gap: 12px; }
+                        .fs-apk-avatar { width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(135deg, #ff6b2c, #8b5cf6); color: #ffffff; font-weight: 800; display: grid; place-items: center; position: relative; }
+                        .fs-apk-dot { width: 10px; height: 10px; border-radius: 50%; background: #34d399; border: 2px solid #11131d; position: absolute; right: 0; bottom: 0; }
+                        .fs-apk-user small { display: block; color: #94a3b8; font-size: 0.76rem; }
+                        .fs-apk-user strong { color: #f8fafc; font-size: 0.98rem; }
+                        .fs-apk-pill { padding: 5px 10px; border-radius: 999px; background: rgba(255, 107, 44, 0.16); color: #ff8c5a; font-size: 0.75rem; font-weight: 800; }
+                    """.trimIndent()
+                ),
+                PredefinedLayoutElement(
+                    id = "tpl_apk_typo",
+                    type = LayoutBlockType.TYPOGRAPHY,
+                    title = "Resumen",
+                    subtitle = "Balance diario",
+                    htmlSnippet = """
+                        <section class="fs-apk-summary">
+                          <span class="fs-apk-kicker">Resumen de actividad</span>
+                          <h2>Tienes 4 tareas listas para hoy</h2>
+                          <p>Sincronización en tiempo real activa con tu dispositivo móvil.</p>
+                        </section>
+                    """.trimIndent(),
+                    cssSnippet = """
+                        .fs-apk-summary { padding: 20px 16px 12px; }
+                        .fs-apk-kicker { color: #38bdf8; font-size: 0.76rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
+                        .fs-apk-summary h2 { margin: 6px 0; color: #f8fafc; font-size: 1.45rem; line-height: 1.2; }
+                        .fs-apk-summary p { margin: 0; color: #94a3b8; font-size: 0.88rem; }
+                    """.trimIndent()
+                ),
+                PredefinedLayoutElement(
+                    id = "tpl_apk_cards",
+                    type = LayoutBlockType.FEATURE_GRID,
+                    title = "Accesos APK",
+                    subtitle = "Tarjetas táctiles",
+                    htmlSnippet = """
+                        <section class="fs-apk-cards">
+                          <article class="fs-apk-card"><strong>Escanear QR</strong><span>Cámara instantánea</span></article>
+                          <article class="fs-apk-card"><strong>Transferir</strong><span>Envío rápido P2P</span></article>
+                          <article class="fs-apk-card"><strong>Notificaciones</strong><span>3 alertas nuevas</span></article>
+                        </section>
+                    """.trimIndent(),
+                    cssSnippet = """
+                        .fs-apk-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; padding: 10px 16px 22px; }
+                        .fs-apk-card { background: #161925; border: 1px solid #282d42; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 4px; }
+                        .fs-apk-card strong { color: #f8fafc; font-size: 0.95rem; }
+                        .fs-apk-card span { color: #94a3b8; font-size: 0.8rem; }
+                    """.trimIndent()
+                ),
+                PredefinedLayoutElement(
+                    id = "tpl_apk_bottom",
+                    type = LayoutBlockType.BOTTOM_BAR,
+                    title = "Bottom Bar",
+                    subtitle = "Navegación M3",
+                    htmlSnippet = """
+                        <nav class="fs-apk-bottom" aria-label="Navegación móvil">
+                          <button type="button" class="active">Inicio</button>
+                          <button type="button">Explorar</button>
+                          <button type="button">Actividad</button>
+                          <button type="button">Perfil</button>
+                        </nav>
+                    """.trimIndent(),
+                    cssSnippet = """
+                        .fs-apk-bottom { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 10px 12px; background: #141724; border-top: 1px solid #262b3f; border-radius: 18px 18px 0 0; }
+                        .fs-apk-bottom button { background: transparent; border: none; color: #94a3b8; font-weight: 600; font-size: 0.8rem; padding: 10px 6px; border-radius: 12px; cursor: pointer; }
+                        .fs-apk-bottom button.active { background: rgba(255, 107, 44, 0.18); color: #ff8c5a; font-weight: 800; }
+                    """.trimIndent()
+                )
+            )
+        ),
+        PageTemplate(
+            id = "auth_onboarding_apk",
+            name = "Acceso & Login APK",
+            category = ProjectCategory.WEB_APP,
+            tag = "Auth Móvil",
+            description = "Flujo completo de autenticación para web y app Android con cabecera tipográfica, tarjeta de inicio de sesión, botones de acceso rápido y pie legal.",
+            blocks = listOf(
+                PredefinedLayoutElement(
+                    id = "tpl_auth_typo",
+                    type = LayoutBlockType.TYPOGRAPHY,
+                    title = "Cabecera Auth",
+                    subtitle = "Marca + subtítulo",
+                    htmlSnippet = """
+                        <section class="fs-auth-head">
+                          <span class="fs-auth-chip">Acceso Seguro</span>
+                          <h1>Inicia sesión en tu espacio Forge</h1>
+                          <p>Sincroniza tus proyectos web y móviles en cualquier dispositivo.</p>
+                        </section>
+                    """.trimIndent(),
+                    cssSnippet = """
+                        .fs-auth-head { text-align: center; padding: 34px 20px 14px; }
+                        .fs-auth-chip { display: inline-block; padding: 5px 12px; border-radius: 999px; background: rgba(139, 92, 246, 0.16); color: #c4b5fd; font-size: 0.76rem; font-weight: 700; }
+                        .fs-auth-head h1 { margin: 12px auto 8px; max-width: 480px; color: #f8fafc; font-size: 1.65rem; }
+                        .fs-auth-head p { margin: 0 auto; max-width: 420px; color: #94a3b8; font-size: 0.9rem; }
+                    """.trimIndent()
+                ),
+                PredefinedLayoutElement(
+                    id = "tpl_auth_login",
+                    type = LayoutBlockType.LOGIN,
+                    title = "Formulario Login",
+                    subtitle = "Email + clave",
+                    htmlSnippet = """
+                        <section class="fs-auth-wrap">
+                          <form class="fs-auth-card" id="fsAuthTemplateForm">
+                            <label>Correo electrónico</label>
+                            <input type="email" placeholder="nombre@estudio.com" required />
+                            <label>Contraseña</label>
+                            <input type="password" placeholder="••••••••" required />
+                            <button type="submit">Entrar Ahora</button>
+                            <p id="fsAuthTemplateMsg" class="fs-auth-msg"></p>
+                          </form>
+                        </section>
+                    """.trimIndent(),
+                    cssSnippet = """
+                        .fs-auth-wrap { padding: 10px 20px 18px; }
+                        .fs-auth-card { max-width: 400px; margin: 0 auto; background: #151824; border: 1px solid #272c40; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+                        .fs-auth-card label { color: #cbd5e1; font-size: 0.82rem; font-weight: 600; }
+                        .fs-auth-card input { background: #0c0d11; border: 1px solid #2d3448; color: #f8fafc; padding: 11px 12px; border-radius: 12px; }
+                        .fs-auth-card button { margin-top: 6px; background: #ff6b2c; color: #ffffff; border: none; border-radius: 12px; padding: 12px; font-weight: 700; cursor: pointer; }
+                        .fs-auth-msg { margin: 0; color: #34d399; font-size: 0.84rem; }
+                    """.trimIndent(),
+                    jsSnippet = """
+                        const af = document.getElementById('fsAuthTemplateForm');
+                        if (af) {
+                          af.addEventListener('submit', (e) => {
+                            e.preventDefault();
+                            const msg = document.getElementById('fsAuthTemplateMsg');
+                            if (msg) msg.textContent = 'Sesión iniciada correctamente ✓';
+                          });
+                        }
+                    """.trimIndent()
+                ),
+                PredefinedLayoutElement(
+                    id = "tpl_auth_buttons",
+                    type = LayoutBlockType.BUTTON,
+                    title = "Botones OAuth",
+                    subtitle = "Proveedores",
+                    htmlSnippet = """
+                        <section class="fs-auth-social">
+                          <button type="button" class="fs-social-btn">Continuar con Google</button>
+                          <button type="button" class="fs-social-btn">Continuar con GitHub</button>
+                        </section>
+                    """.trimIndent(),
+                    cssSnippet = """
+                        .fs-auth-social { max-width: 400px; margin: 0 auto; padding: 0 20px 26px; display: flex; flex-direction: column; gap: 8px; }
+                        .fs-social-btn { width: 100%; background: #181b28; border: 1px solid #2c3146; color: #f8fafc; padding: 11px 14px; border-radius: 12px; font-weight: 600; cursor: pointer; }
+                    """.trimIndent()
+                )
+            )
+        ),
+        PageTemplate(
+            id = "social_community_app",
+            name = "Comunidad & Feed",
+            category = ProjectCategory.BLOG,
+            tag = "Social / APK",
+            description = "Feed social híbrido Web y APK con barra superior, fila de avatares activos, tarjetas de publicaciones y barra de navegación inferior.",
+            blocks = listOf(
+                PredefinedLayoutElement(
+                    id = "tpl_soc_nav",
+                    type = LayoutBlockType.NAVBAR,
+                    title = "Navbar",
+                    subtitle = "Feed Social",
+                    htmlSnippet = """
+                        <header class="fs-soc-nav">
+                          <strong>Pulse<span>Feed</span></strong>
+                          <span class="fs-soc-badge">En vivo</span>
+                        </header>
+                    """.trimIndent(),
+                    cssSnippet = """
+                        .fs-soc-nav { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; background: #11131d; border-bottom: 1px solid #252a3a; }
+                        .fs-soc-nav strong { color: #f8fafc; font-size: 1.05rem; }
+                        .fs-soc-nav strong span { color: #ff6b2c; }
+                        .fs-soc-badge { padding: 4px 10px; border-radius: 999px; background: rgba(52, 211, 153, 0.16); color: #34d399; font-size: 0.76rem; font-weight: 700; }
+                    """.trimIndent()
+                ),
+                PredefinedLayoutElement(
+                    id = "tpl_soc_avatars",
+                    type = LayoutBlockType.AVATAR,
+                    title = "Avatares Activos",
+                    subtitle = "Historias",
+                    htmlSnippet = """
+                        <section class="fs-soc-stories">
+                          <div class="fs-story"><span class="ring">AL</span><small>Ana</small></div>
+                          <div class="fs-story"><span class="ring">DR</span><small>Diego</small></div>
+                          <div class="fs-story"><span class="ring">LM</span><small>Lucía</small></div>
+                          <div class="fs-story"><span class="ring">KT</span><small>Ken</small></div>
+                        </section>
+                    """.trimIndent(),
+                    cssSnippet = """
+                        .fs-soc-stories { display: flex; gap: 14px; padding: 14px 18px; overflow-x: auto; }
+                        .fs-story { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+                        .fs-story .ring { width: 48px; height: 48px; border-radius: 50%; background: #1a1e2e; border: 2px solid #ff6b2c; color: #f8fafc; font-weight: 800; display: grid; place-items: center; font-size: 0.82rem; }
+                        .fs-story small { color: #cbd5e1; font-size: 0.75rem; }
+                    """.trimIndent()
+                ),
+                PredefinedLayoutElement(
+                    id = "tpl_soc_feed",
+                    type = LayoutBlockType.CARD,
+                    title = "Publicaciones",
+                    subtitle = "Tarjetas Feed",
+                    htmlSnippet = """
+                        <section class="fs-soc-feed">
+                          <article class="fs-soc-post">
+                            <h3>Nuevo sistema de tokens para APK y Web</h3>
+                            <p>Publicamos nuestra guía de tipografía fluida y barras de navegación accesibles.</p>
+                          </article>
+                          <article class="fs-soc-post">
+                            <h3>Checklist de rendimiento 60fps</h3>
+                            <p>Cómo mantener animaciones suaves en pantallas móviles y navegadores modernos.</p>
+                          </article>
+                        </section>
+                    """.trimIndent(),
+                    cssSnippet = """
+                        .fs-soc-feed { display: flex; flex-direction: column; gap: 12px; padding: 6px 18px 20px; }
+                        .fs-soc-post { background: #151824; border: 1px solid #262b3f; border-radius: 18px; padding: 16px; }
+                        .fs-soc-post h3 { margin: 0 0 6px; color: #f8fafc; font-size: 1rem; }
+                        .fs-soc-post p { margin: 0; color: #94a3b8; font-size: 0.86rem; line-height: 1.45; }
+                    """.trimIndent()
+                ),
+                PredefinedLayoutElement(
+                    id = "tpl_soc_bottom",
+                    type = LayoutBlockType.BOTTOM_BAR,
+                    title = "Barra Inferior",
+                    subtitle = "Tabs Feed",
+                    htmlSnippet = """
+                        <nav class="fs-soc-bottom">
+                          <button type="button" class="active">Feed</button>
+                          <button type="button">Buscar</button>
+                          <button type="button">Crear</button>
+                          <button type="button">Perfil</button>
+                        </nav>
+                    """.trimIndent(),
+                    cssSnippet = """
+                        .fs-soc-bottom { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 10px 12px; background: #141724; border-top: 1px solid #262b3f; }
+                        .fs-soc-bottom button { background: transparent; border: none; color: #94a3b8; font-size: 0.8rem; font-weight: 600; padding: 9px 4px; border-radius: 10px; }
+                        .fs-soc-bottom button.active { background: rgba(56, 189, 248, 0.16); color: #38bdf8; font-weight: 800; }
+                    """.trimIndent()
+                )
+            )
         )
     )
 }

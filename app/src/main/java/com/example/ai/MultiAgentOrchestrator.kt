@@ -7,11 +7,14 @@ import com.example.model.AgentRole
 import com.example.model.AgentStageStatus
 import com.example.model.AgentStepProgress
 import com.example.model.AgentTeamSettings
+import com.example.model.AiColorSchemeOption
 import com.example.model.AttachedFile
+import com.example.model.CanvasLayoutBlock
 import com.example.model.GeneratedWebBundle
 import com.example.model.GenerationDetailMode
 import com.example.model.LibraryComponent
 import com.example.model.ProjectCategory
+import com.example.model.normalizeHexColor
 import com.example.util.WebBundleHelper
 import com.google.firebase.Firebase
 import com.google.firebase.ai.ai
@@ -162,6 +165,88 @@ class MultiAgentOrchestrator(
                 )
             }
         )
+    }
+
+    private val colorSchemeModel by lazy {
+        val schemeItemSchema = Schema.obj(
+            properties = mapOf(
+                "name" to Schema.string("Nombre breve y distintivo de la paleta (2-3 palabras)"),
+                "rationale" to Schema.string("Breve explicación de contraste WCAG y estilo visual"),
+                "backgroundHex" to Schema.string("Color de fondo principal en hexadecimal #RRGGBB"),
+                "surfaceHex" to Schema.string("Color de superficie/tarjeta secundario en hexadecimal #RRGGBB"),
+                "textHex" to Schema.string("Color de texto legible con alto contraste sobre el fondo, #RRGGBB"),
+                "accentHex" to Schema.string("Color de acento primario para botones o destacados, #RRGGBB"),
+                "borderHex" to Schema.string("Color de borde sutil en hexadecimal #RRGGBB")
+            )
+        )
+        val schema = Schema.obj(
+            properties = mapOf(
+                "schemes" to Schema.array(
+                    items = schemeItemSchema,
+                    description = "Exactamente 3 esquemas de color distintos, armónicos y con alto contraste"
+                )
+            )
+        )
+        Firebase.ai.generativeModel(
+            modelName = MODEL_NAME,
+            generationConfig = generationConfig {
+                responseMimeType = "application/json"
+                responseSchema = schema
+            },
+            systemInstruction = content {
+                text(
+                    "Eres el Especialista en Sistemas de Color UI/UX de ForgeStudio. " +
+                        "Generas exactamente 3 esquemas de color web modernos y memorables, con contraste WCAG AA o superior " +
+                        "entre backgroundHex y textHex, y un accentHex vibrante y coherente. Responde siempre en español."
+                )
+            }
+        )
+    }
+
+    suspend fun generateComponentColorSchemes(
+        block: CanvasLayoutBlock,
+        category: ProjectCategory,
+        moodPrompt: String
+    ): List<AiColorSchemeOption> {
+        val cleanMood = moodPrompt.trim().ifBlank {
+            "Moderno, profesional, editorial y con contraste WCAG AA"
+        }
+        val currentCss = block.customCss.toInlineCssString().ifBlank { "Sin sobrescrituras previas" }
+        val prompt = """
+            Genera 3 esquemas de color distintos para este componente web en el editor visual:
+            - Componente: ${block.element.title} (${block.element.type.label} - ${block.element.subtitle})
+            - Categoría del sitio: ${category.label} (${category.hint})
+            - Dirección estética o mood solicitado: $cleanMood
+            - CSS actual del bloque: $currentCss
+            - HTML de referencia: ${block.element.htmlSnippet.take(900)}
+
+            Devuelve exactamente 3 esquemas variados entre sí, con colores hexadecimales válidos #RRGGBB y alto contraste legible.
+        """.trimIndent()
+
+        val json = executeStructuredCall("Generador de Color IA") {
+            colorSchemeModel.generateContent(prompt).text
+        }
+        val array = json.optJSONArray("schemes")
+            ?: throw IllegalStateException("El modelo no devolvió esquemas de color válidos.")
+        val schemes = (0 until array.length()).mapNotNull { idx ->
+            val obj = array.optJSONObject(idx) ?: return@mapNotNull null
+            val name = obj.optString("name", "").trim().ifBlank { "Paleta IA ${idx + 1}" }
+            val rationale = obj.optString("rationale", "").trim().ifBlank { "Contraste optimizado para web." }
+            AiColorSchemeOption(
+                id = "scheme_${idx}_${name.hashCode()}",
+                name = name,
+                rationale = rationale,
+                backgroundHex = normalizeHexColor(obj.optString("backgroundHex", ""), "#151722"),
+                surfaceHex = normalizeHexColor(obj.optString("surfaceHex", ""), "#1E2232"),
+                textHex = normalizeHexColor(obj.optString("textHex", ""), "#F8FAFC"),
+                accentHex = normalizeHexColor(obj.optString("accentHex", ""), "#FF6B2C"),
+                borderHex = normalizeHexColor(obj.optString("borderHex", ""), "#334155")
+            )
+        }
+        if (schemes.isEmpty()) {
+            throw IllegalStateException("No se pudieron interpretar esquemas de color de la respuesta IA.")
+        }
+        return schemes
     }
 
     suspend fun runAutonomousTeamPipeline(
