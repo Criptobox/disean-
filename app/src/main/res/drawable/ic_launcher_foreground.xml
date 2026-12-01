@@ -1,8 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item
-        android:width="66dp"
-        android:height="66dp"
-        android:drawable="@drawable/forgestudio_icon_1796004100707"
-        android:gravity="center" />
-</layer-list>
+<!--
+  ForgeStudio · capa de primer plano del adaptive icon.
+  Glifo "Celda + Chispa": hexágono = pieza de biblioteca, chispa = IA que la ensambla.
+  Geometría pensada en un lienzo 108x108dp: el glifo ocupa 66dp centrados (zona segura),
+  así sobrevive a la máscara circular, squircle o cualquier forma del launcher.
+  Sin degradados a propósito: los VectorDrawable antiguos no los soportan.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FF6B1A"
+        android:fillType="evenOdd"
+        android:pathData="M81.77 64.74  L81.77 64.74  Q81.77 70.03 77.19 72.68  L58.58 83.42  Q54 86.06 49.42 83.42  L30.81 72.68  Q26.23 70.03 26.23 64.74  L26.23 43.26  Q26.23 37.97 30.81 35.32  L49.42 24.58  Q54 21.94 58.58 24.58  L77.19 35.32  Q81.77 37.97 81.77 43.26  Z M54 39.45  L56.98 51.02  L68.55 54  L56.98 56.98  L54 68.55  L51.02 56.98  L39.45 54  L51.02 51.02  Z" />
+</vector>

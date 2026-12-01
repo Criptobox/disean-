@@ -5,6 +5,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.ai.AgentManager
 import com.example.ai.AgentManagerState
+import com.example.ai.LibraryLibrarian
+import com.example.ai.LibraryMatch
 import com.example.ai.MultiAgentOrchestrator
 import com.example.data.StudioRepository
 import com.example.model.AgentRole
@@ -28,6 +30,7 @@ import com.example.model.PageTemplate
 import com.example.model.PipelineState
 import com.example.model.PredefinedLayoutCatalog
 import com.example.model.PredefinedLayoutElement
+import com.example.model.StarterLibraryCatalog
 import com.example.model.ProjectCategory
 import com.example.model.StudioUiState
 import com.example.model.ThemeModePreference
@@ -65,7 +68,13 @@ data class StudioWorkspaceState(
     val viewportMode: ViewportMode = ViewportMode.MOBILE,
     val consoleLogs: List<String> = emptyList(),
     val isSaving: Boolean = false,
-    val statusMessage: String? = null
+    val statusMessage: String? = null,
+    /** Componente recién eliminado, para ofrecer "Deshacer" en el snackbar. */
+    val lastDeletedComponent: LibraryComponent? = null,
+    /** Resultado del agente Bibliotecario para el brief actual. */
+    val librarianMatches: List<LibraryMatch> = emptyList(),
+    val librarianQuery: String = "",
+    val librarianLoading: Boolean = false
 )
 
 class StudioViewModel(
@@ -90,7 +99,11 @@ class StudioViewModel(
         )
 
     val libraryState: StateFlow<StudioUiState<List<LibraryComponent>>> = repository.observeLibraryItems()
-        .map<List<LibraryComponent>, StudioUiState<List<LibraryComponent>>> { StudioUiState.Success(it) }
+        .map<List<LibraryComponent>, StudioUiState<List<LibraryComponent>>> { items ->
+            // Mantiene el índice BM25 del Bibliotecario al día con la biblioteca real.
+            LibraryLibrarian.rebuildIfNeeded(items)
+            StudioUiState.Success(items)
+        }
         .catch { error ->
             if (error is CancellationException) throw error
             Log.w(TAG, "Error observing library", error)
@@ -113,6 +126,15 @@ class StudioViewModel(
             started = SharingStarted.WhileSubscribed(5_000L),
             initialValue = AgentTeamSettings()
         )
+
+    init {
+        viewModelScope.launch {
+            // Siembra el catálogo del sistema (240 piezas) la primera vez.
+            repository.seedCatalogIfNeeded()
+            // Limpia la papelera con más de 30 días.
+            repository.purgeDeletedLibraryItems(olderThanDays = 30)
+        }
+    }
 
     private val _workspace = MutableStateFlow(StudioWorkspaceState())
     val workspace: StateFlow<StudioWorkspaceState> = _workspace.asStateFlow()
@@ -634,6 +656,10 @@ class StudioViewModel(
         val attached = _workspace.value.attachedComponents
         val uploadedFiles = _workspace.value.attachedFiles
         val settings = settingsState.value
+        // Catálogo completo para que el Bibliotecario elija si no hay adjuntos manuales.
+        val catalog = (libraryState.value as? StudioUiState.Success)?.data
+            ?.takeIf { it.isNotEmpty() }
+            ?: StarterLibraryCatalog.starterComponentsAll
 
         activePipelineJob = viewModelScope.launch {
             _workspace.update {
@@ -651,10 +677,27 @@ class StudioViewModel(
                     attachedFiles = uploadedFiles,
                     settings = settings,
                     detailMode = detailMode,
+                    libraryCatalog = catalog,
+                    onLibrarianPicked = { picks ->
+                        if (picks.isNotEmpty()) {
+                            _workspace.update {
+                                it.copy(
+                                    attachedComponents = picks,
+                                    statusMessage = "El Bibliotecario adjuntó ${picks.size} diseños al brief."
+                                )
+                            }
+                        }
+                    },
                     onBundleReady = { liveBundle ->
                         _workspace.update { it.copy(currentBundle = liveBundle) }
                     }
                 )
+                // Feedback loop: las piezas usadas suben en el ranking la próxima vez.
+                runCatching {
+                    repository.registerComponentUsage(
+                        _workspace.value.attachedComponents.map { it.id }
+                    )
+                }
                 _workspace.update {
                     it.copy(
                         currentBundle = bundle,
@@ -860,16 +903,104 @@ class StudioViewModel(
         }
     }
 
+    /**
+     * Borrado recuperable: la pieza desaparece de la lista y se guarda en
+     * [StudioWorkspaceState.lastDeletedComponent] para poder deshacer desde el snackbar.
+     */
     fun deleteLibraryComponent(itemId: String) {
         viewModelScope.launch {
+            val snapshot = (libraryState.value as? StudioUiState.Success)?.data
+                ?.firstOrNull { it.id == itemId }
             repository.deleteLibraryItem(itemId)
                 .onSuccess {
-                    _workspace.update { it.copy(statusMessage = "Componente eliminado de Mi Biblioteca.") }
+                    _workspace.update {
+                        it.copy(
+                            lastDeletedComponent = snapshot,
+                            statusMessage = snapshot?.let { c -> "«${c.name}» eliminado de la biblioteca." }
+                                ?: "Componente eliminado de la biblioteca."
+                        )
+                    }
                 }
                 .onFailure { err ->
                     _workspace.update { it.copy(statusMessage = err.localizedMessage ?: "Error al eliminar componente.") }
                 }
         }
+    }
+
+    /** Deshace el último borrado. Devuelve false si no había nada que restaurar. */
+    fun undoLastLibraryDeletion(): Boolean {
+        val snapshot = _workspace.value.lastDeletedComponent ?: return false
+        viewModelScope.launch {
+            repository.restoreLibraryItem(snapshot.id)
+                .onSuccess {
+                    _workspace.update {
+                        it.copy(lastDeletedComponent = null, statusMessage = "«${snapshot.name}» restaurado.")
+                    }
+                }
+                .onFailure { err ->
+                    _workspace.update { it.copy(statusMessage = err.localizedMessage ?: "No se pudo restaurar.") }
+                }
+        }
+        return true
+    }
+
+    fun clearDeletedComponentMemory() {
+        _workspace.update { it.copy(lastDeletedComponent = null) }
+    }
+
+    fun toggleLibraryFavorite(component: LibraryComponent) {
+        viewModelScope.launch {
+            repository.setLibraryItemFavorite(component.id, !component.isFavorite)
+        }
+    }
+
+    // ───────────────────────── Agente Bibliotecario ─────────────────────────
+
+    /** Busca en la biblioteca los diseños que mejor resuelven el brief. Sin coste de tokens. */
+    fun searchLibraryForBrief(brief: String) {
+        val query = brief.ifBlank { _workspace.value.promptInput }
+        if (query.isBlank()) {
+            _workspace.update { it.copy(statusMessage = "Escribe un brief para que el Bibliotecario busque.") }
+            return
+        }
+        viewModelScope.launch {
+            _workspace.update { it.copy(librarianLoading = true, librarianQuery = query) }
+            val library = (libraryState.value as? StudioUiState.Success)?.data
+                ?: StarterLibraryCatalog.starterComponentsAll
+            LibraryLibrarian.rebuildIfNeeded(library)
+            val matches = LibraryLibrarian.search(query, limit = 8)
+            _workspace.update {
+                it.copy(
+                    librarianLoading = false,
+                    librarianMatches = matches,
+                    statusMessage = if (matches.isEmpty()) {
+                        "El Bibliotecario no encontró diseños para ese brief."
+                    } else {
+                        "El Bibliotecario propone ${matches.size} diseños."
+                    }
+                )
+            }
+        }
+    }
+
+    /** Adjunta al estudio los N mejores aciertos del Bibliotecario. */
+    fun attachLibrarianPicks(count: Int = 3) {
+        val picks = _workspace.value.librarianMatches.take(count).map { it.component }
+        if (picks.isEmpty()) return
+        _workspace.update { state ->
+            val merged = state.attachedComponents + picks.filterNot { pick ->
+                state.attachedComponents.any { it.id == pick.id }
+            }
+            state.copy(
+                attachedComponents = merged,
+                statusMessage = "${picks.size} diseños adjuntados por el Bibliotecario."
+            )
+        }
+    }
+
+    /** Limpia el resultado del Bibliotecario al cambiar de brief. */
+    fun clearLibrarianMatches() {
+        _workspace.update { it.copy(librarianMatches = emptyList()) }
     }
 
     fun saveAgentSettings(updated: AgentTeamSettings) {

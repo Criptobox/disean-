@@ -2,6 +2,8 @@ package com.example.data
 
 import com.example.model.AgentTeamSettings
 import com.example.model.LibraryComponent
+import com.example.model.LibrarySource
+import com.example.model.StarterLibraryCatalog
 import com.example.model.WebProject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
@@ -34,21 +36,32 @@ class StudioRepository(private val dao: StudioDao) {
     }
 
     fun observeLibraryItems(): Flow<List<LibraryComponent>> = dao.observeLibraryItems().map { list ->
-        list.map { entity ->
-            LibraryComponent(
-                id = entity.id,
-                name = entity.name,
-                category = entity.category,
-                description = entity.description,
-                htmlSnippet = entity.htmlSnippet,
-                cssSnippet = entity.cssSnippet,
-                jsSnippet = entity.jsSnippet,
-                createdAtMillis = entity.createdAtMillis,
-                updatedAtMillis = entity.updatedAtMillis,
-                starterTemplate = false
-            )
-        }
+        list.map { it.toModel() }
     }
+
+    fun observeDeletedLibraryItems(): Flow<List<LibraryComponent>> = dao.observeDeletedLibraryItems().map { list ->
+        list.map { it.toModel() }
+    }
+
+    private fun LibraryComponentEntity.toModel(): LibraryComponent = LibraryComponent(
+        id = id,
+        name = name,
+        category = category,
+        description = description,
+        htmlSnippet = htmlSnippet,
+        cssSnippet = cssSnippet,
+        jsSnippet = jsSnippet,
+        createdAtMillis = createdAtMillis,
+        updatedAtMillis = updatedAtMillis,
+        // FIX: antes se forzaba a false y se perdían plataforma y variante.
+        starterTemplate = source == LibrarySource.CATALOG.name,
+        targetPlatform = runCatching { com.example.model.ComponentTargetPlatform.valueOf(targetPlatform) }
+            .getOrDefault(com.example.model.ComponentTargetPlatform.WEB_AND_APK),
+        variantTag = variantTag,
+        source = LibrarySource.fromRaw(source),
+        isFavorite = isFavorite,
+        usageCount = usageCount
+    )
 
     fun observeAgentSettings(): Flow<AgentTeamSettings> = dao.observeAgentSettings().map { entity ->
         if (entity == null) {
@@ -116,7 +129,7 @@ class StudioRepository(private val dao: StudioDao) {
     suspend fun saveLibraryItem(item: LibraryComponent): Result<String> {
         return try {
             val now = System.currentTimeMillis()
-            val id = if (item.id.isBlank() || item.starterTemplate) {
+            val id = if (item.id.isBlank() || item.source == LibrarySource.CATALOG) {
                 UUID.randomUUID().toString()
             } else {
                 item.id
@@ -131,7 +144,13 @@ class StudioRepository(private val dao: StudioDao) {
                 cssSnippet = item.cssSnippet,
                 jsSnippet = item.jsSnippet,
                 createdAtMillis = createdAt,
-                updatedAtMillis = now
+                updatedAtMillis = now,
+                targetPlatform = item.targetPlatform.name,
+                variantTag = item.variantTag.take(40),
+                source = item.source.name,
+                isFavorite = item.isFavorite,
+                usageCount = item.usageCount,
+                deletedAtMillis = 0L
             )
             dao.upsertLibraryItem(entity)
             Result.success(id)
@@ -142,10 +161,105 @@ class StudioRepository(private val dao: StudioDao) {
         }
     }
 
+    /**
+     * Borrado recuperable: la pieza deja de verse al instante pero puede restaurarse
+     * desde el snackbar "Deshacer". Se purga definitivamente a los 30 días.
+     */
     suspend fun deleteLibraryItem(itemId: String): Result<Unit> {
         return try {
-            dao.deleteLibraryItemById(itemId)
+            dao.softDeleteLibraryItemById(itemId, System.currentTimeMillis())
             Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    suspend fun restoreLibraryItem(itemId: String): Result<Unit> {
+        return try {
+            dao.restoreLibraryItemById(itemId, System.currentTimeMillis())
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    suspend fun purgeDeletedLibraryItems(olderThanDays: Int = 30): Result<Unit> {
+        return try {
+            val cutoff = System.currentTimeMillis() - olderThanDays * 24L * 60L * 60L * 1000L
+            dao.purgeDeletedBefore(cutoff)
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    suspend fun setLibraryItemFavorite(itemId: String, favorite: Boolean): Result<Unit> {
+        return try {
+            dao.setLibraryItemFavorite(itemId, favorite, System.currentTimeMillis())
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    /** Marca las piezas que el pipeline acaba de usar: alimenta el ranking del Bibliotecario. */
+    suspend fun registerComponentUsage(componentIds: List<String>): Result<Unit> {
+        if (componentIds.isEmpty()) return Result.success(Unit)
+        return try {
+            dao.incrementUsageCount(componentIds)
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    /**
+     * Siembra el catálogo del sistema (240 piezas: 120 originales + 120 Premium) en Room
+     * la primera vez que se abre la app. A partir de ahí el catálogo es una fila más de la
+     * tabla, así que se puede marcar favorito, ocultar o desinstalar sin código especial.
+     *
+     * Es idempotente: si ya hay filas con source = CATALOG no vuelve a insertar nada.
+     * Se comprueba por origen, no por tabla vacía, para que una instalación que ya tenía
+     * componentes personales (v2 -> v3) reciba también el catálogo.
+     */
+    suspend fun seedCatalogIfNeeded(): Result<Int> {
+        return try {
+            if (dao.countLibraryItemsBySource(LibrarySource.CATALOG.name) > 0) {
+                Result.success(0)
+            } else {
+                val now = System.currentTimeMillis()
+                val rows = StarterLibraryCatalog.starterComponents.mapIndexed { index, component ->
+                    LibraryComponentEntity(
+                        id = component.id,
+                        name = component.name,
+                        category = component.parsedCategory().name,
+                        description = component.description,
+                        htmlSnippet = component.htmlSnippet,
+                        cssSnippet = component.cssSnippet,
+                        jsSnippet = component.jsSnippet,
+                        createdAtMillis = now,
+                        updatedAtMillis = now - index,
+                        targetPlatform = component.targetPlatform.name,
+                        variantTag = component.variantTag,
+                        source = LibrarySource.CATALOG.name,
+                        isFavorite = false,
+                        usageCount = 0,
+                        deletedAtMillis = 0L
+                    )
+                }
+                dao.upsertLibraryItems(rows)
+                Result.success(rows.size)
+            }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

@@ -2,7 +2,24 @@
 <img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
 </div>
 
-# Run and deploy your AI Studio app
+# ForgeStudio
+
+## Novedades v1.1 — Biblioteca con miniaturas + agente Bibliotecario
+
+- **240 diseños** (120 originales + 120 nuevos, 10 por categoría) en `model/catalog/PremiumDesignCatalog.kt`.
+- **Miniaturas vivas** en la biblioteca: cada tarjeta renderiza el HTML/CSS real del componente (`ui/components/LibraryThumbnail.kt`).
+- **Detalle** con código por pestañas, paleta extraída del CSS, nº de líneas y copiado de HTML+CSS+JS.
+- **Borrado seguro**: confirmación + soft delete + *Deshacer* en el snackbar + purga a 30 días.
+- **Agente Bibliotecario** (`ai/LibraryLibrarian.kt`): busca entre los 240 diseños con BM25 local (0 tokens) y los auto-adjunta al pipeline si no adjuntaste nada. Nueva pestaña **Agente IA** en la Biblioteca.
+- **Migración Room 2 → 3** que arregla la pérdida de `targetPlatform` / `variantTag` al guardar.
+- **Pestaña "Agente IA"** en la biblioteca + detalle con paleta, tokens y copiado de código.
+- **Borrado de proyectos con confirmación** (antes era irreversible al primer toque).
+
+Documentación de esta versión: [`docs/CAMBIOS-APLICADOS.md`](docs/CAMBIOS-APLICADOS.md) ·
+[`docs/PROPUESTA-MEJORAS.md`](docs/PROPUESTA-MEJORAS.md) ·
+prototipo navegable en [`docs/prototipo/biblioteca-miniaturas.html`](docs/prototipo/biblioteca-miniaturas.html).
+
+## Run and deploy your AI Studio app
 
 This contains everything you need to run your app locally.
 

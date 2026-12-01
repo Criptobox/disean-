@@ -168,6 +168,21 @@ data class WebProject(
         enumValues<ProjectCategory>().firstOrNull { it.name == category } ?: ProjectCategory.LANDING
 }
 
+/**
+ * De dónde viene una pieza de la biblioteca. Se persiste en Room (`library_items.source`)
+ * para poder distinguir el catálogo del sistema de lo que escribe el usuario o la IA.
+ */
+enum class LibrarySource(val label: String) {
+    CATALOG("Catálogo"),
+    USER("Mío"),
+    AI_GENERATED("Generado por IA");
+
+    companion object {
+        fun fromRaw(raw: String): LibrarySource =
+            entries.firstOrNull { it.name == raw } ?: USER
+    }
+}
+
 data class LibraryComponent(
     val id: String = "",
     val name: String = "",
@@ -180,8 +195,33 @@ data class LibraryComponent(
     val updatedAtMillis: Long = 0L,
     val starterTemplate: Boolean = false,
     val targetPlatform: ComponentTargetPlatform = ComponentTargetPlatform.WEB_AND_APK,
-    val variantTag: String = ""
+    val variantTag: String = "",
+    val source: LibrarySource = LibrarySource.USER,
+    val isFavorite: Boolean = false,
+    val usageCount: Int = 0
 ) {
+    /** Paleta aproximada extraída del CSS, para pintar las muestras de color de la tarjeta. */
+    fun paletteColors(maxColors: Int = 5): List<String> {
+        val found = HEX_COLOR_REGEX.findAll(cssSnippet)
+            .map { it.value.lowercase() }
+            .filter { it.length == 7 }
+            .distinct()
+            .take(maxColors)
+            .toList()
+        return found.ifEmpty { listOf("#141724", "#ff6b1a", "#38bdf8") }
+    }
+
+    /** Nº de líneas de código, se muestra como pista de complejidad. */
+    fun codeLineCount(): Int {
+        val jsLines = jsSnippet.lines().count { it.isNotBlank() }
+        val htmlLines = htmlSnippet.lines().count { it.isNotBlank() }
+        val cssLines = cssSnippet.lines().count { it.isNotBlank() }
+        return htmlLines + cssLines + jsLines
+    }
+
+    companion object {
+        private val HEX_COLOR_REGEX = Regex("#[0-9a-fA-F]{6}")
+    }
     fun parsedCategory(): LibraryCategory =
         enumValues<LibraryCategory>().firstOrNull { it.name == category } ?: LibraryCategory.HERO
 

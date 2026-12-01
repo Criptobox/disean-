@@ -78,6 +78,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
@@ -248,10 +249,14 @@ private fun StudioDrawerContent(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 modifier = Modifier.weight(1f)
             ) {
-                ForgeBotAvatar(
-                    mood = ForgeBotMood.IDLE,
-                    size = 42.dp,
-                    showAura = true
+                // Logo de marca (VectorDrawable de la celda + chispa). El bot se queda
+                // para el hero y los estados de los agentes, no para la identidad.
+                Image(
+                    painter = painterResource(R.drawable.brand_logo),
+                    contentDescription = null,
+                    modifier = Modifier
+                        .size(40.dp)
+                        .testTag("brand_logo_drawer")
                 )
                 Column {
                     Text(

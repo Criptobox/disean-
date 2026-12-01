@@ -256,12 +256,33 @@ class MultiAgentOrchestrator(
         attachedFiles: List<AttachedFile> = emptyList(),
         settings: AgentTeamSettings,
         detailMode: GenerationDetailMode = GenerationDetailMode.NORMAL,
-        onBundleReady: (GeneratedWebBundle) -> Unit = {}
+        /** Catálogo completo disponible: si el usuario no adjuntó nada, el Bibliotecario elige. */
+        libraryCatalog: List<LibraryComponent> = emptyList(),
+        onBundleReady: (GeneratedWebBundle) -> Unit = {},
+        onLibrarianPicked: (List<LibraryComponent>) -> Unit = {}
     ): GeneratedWebBundle {
-        val libraryContext = if (attachedComponents.isEmpty()) {
+        // 0. BIBLIOTECARIO: si el usuario no adjuntó nada, busca por él (0 tokens, BM25 local).
+        val autoPicked = if (attachedComponents.isEmpty() && libraryCatalog.isNotEmpty()) {
+            val brief = "$userPrompt ${category.architectGuidance}"
+            LibraryLibrarian.rebuildIfNeeded(libraryCatalog)
+            LibraryLibrarian.pickComponents(brief = brief, limit = 5, library = libraryCatalog)
+                .also { onLibrarianPicked(it) }
+        } else {
+            emptyList()
+        }
+        // El Bibliotecario trabaja sobre el catálogo estático; añadimos lo ya adjunto
+        // para que su índice lo conozca (así nunca propone algo que el usuario ya quitó).
+        val effectiveComponents = if (attachedComponents.isEmpty()) autoPicked else attachedComponents
+        if (libraryCatalog.isNotEmpty()) {
+            LibraryLibrarian.rebuildIfNeeded(
+                (libraryCatalog + attachedComponents).distinctBy { it.id }
+            )
+        }
+
+        val libraryContext = if (effectiveComponents.isEmpty()) {
             "Ninguno adjuntado."
         } else {
-            attachedComponents.joinToString("\n\n") { comp ->
+            effectiveComponents.joinToString("\n\n") { comp ->
                 "Componente: ${comp.name} (${comp.parsedCategory().label})\n" +
                     "Descripción: ${comp.description}\n" +
                     "HTML:\n${comp.htmlSnippet.take(1500)}\n" +

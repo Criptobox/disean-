@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -26,6 +27,9 @@ import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Verified
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -35,6 +39,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
@@ -44,8 +49,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -72,6 +79,9 @@ fun ProjectsScreen(
     onOpenDrawer: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
+    // Confirmación antes de borrar: el borrado de proyectos no se puede deshacer.
+    var pendingDeleteProject by remember { mutableStateOf<WebProject?>(null) }
+
     val colors = StudioTheme.colors
     var searchQuery by remember { mutableStateOf("") }
     var selectedCategory by remember { mutableStateOf<ProjectCategory?>(null) }
@@ -217,13 +227,59 @@ fun ProjectsScreen(
                                 project = project,
                                 onOpen = { onOpenProject(project) },
                                 onDuplicate = { onDuplicateProject(project) },
-                                onDelete = { onDeleteProject(project.id) }
+                                onDelete = { pendingDeleteProject = project }
                             )
                         }
                     }
                 }
             }
         }
+    }
+
+    pendingDeleteProject?.let { target ->
+        val dialogColors = StudioTheme.colors
+        AlertDialog(
+            onDismissRequest = { pendingDeleteProject = null },
+            containerColor = dialogColors.surface,
+            title = {
+                Text(
+                    text = "¿Eliminar «${target.title}»?",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = dialogColors.textPrimary
+                )
+            },
+            text = {
+                Text(
+                    text = "Se borrarán también sus archivos generados y su historial de conversación. Esta acción no se puede deshacer.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = dialogColors.textSecondary
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        onDeleteProject(target.id)
+                        pendingDeleteProject = null
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = ErrorCoral,
+                        contentColor = Color(0xFF2A0707)
+                    ),
+                    shape = RoundedCornerShape(50),
+                    modifier = Modifier.testTag("confirm_delete_project")
+                ) {
+                    Icon(Icons.Filled.DeleteOutline, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text("Eliminar", fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingDeleteProject = null }) {
+                    Text("Cancelar", color = dialogColors.textSecondary)
+                }
+            }
+        )
     }
 }
 

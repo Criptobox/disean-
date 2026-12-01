@@ -23,8 +23,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDrawerState
@@ -140,13 +141,27 @@ fun MainStudioScaffold(viewModel: StudioViewModel) {
     var activeDrawerDrag by remember { mutableStateOf<ActiveDrawerComponentDrag?>(null) }
 
     val personalLibraryCount = (libraryState as? StudioUiState.Success)?.data?.size ?: 0
-    val totalLibraryCount = StarterLibraryCatalog.starterComponents.size + personalLibraryCount
+    val totalLibraryCount = StarterLibraryCatalog.totalCount.coerceAtLeast(personalLibraryCount)
     val savedProjectsCount = (projectsState as? StudioUiState.Success)?.data?.size ?: 0
 
-    LaunchedEffect(workspace.statusMessage) {
+    LaunchedEffect(workspace.statusMessage, workspace.lastDeletedComponent) {
         val msg = workspace.statusMessage
         if (!msg.isNullOrBlank()) {
-            snackbarHostState.showSnackbar(msg)
+            if (workspace.lastDeletedComponent != null) {
+                // Borrado recuperable: ofrecemos "Deshacer" en el propio snackbar.
+                val result = snackbarHostState.showSnackbar(
+                    message = msg,
+                    actionLabel = "Deshacer",
+                    duration = SnackbarDuration.Long
+                )
+                if (result == SnackbarResult.ActionPerformed) {
+                    viewModel.undoLastLibraryDeletion()
+                } else {
+                    viewModel.clearDeletedComponentMemory()
+                }
+            } else {
+                snackbarHostState.showSnackbar(msg)
+            }
             viewModel.consumeStatusMessage()
         }
     }
@@ -337,6 +352,12 @@ fun MainStudioScaffold(viewModel: StudioViewModel) {
                                 viewModel.saveLibraryComponent(name, cat, desc, html, css, js)
                             },
                             onDeleteComponent = viewModel::deleteLibraryComponent,
+                            onToggleFavorite = { comp -> viewModel.toggleLibraryFavorite(comp) },
+                            onSearchLibrarian = { brief -> viewModel.searchLibraryForBrief(brief) },
+                            onAttachLibrarianPicks = { count -> viewModel.attachLibrarianPicks(count) },
+                            librarianMatches = workspace.librarianMatches,
+                            librarianLoading = workspace.librarianLoading,
+                            librarianQuery = workspace.librarianQuery,
                             onInsertTemplate = { template ->
                                 viewModel.insertPageTemplate(template)
                                 currentRoute = StudioDestination.VisualEditor.route

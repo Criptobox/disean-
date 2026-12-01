@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -24,15 +25,20 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AddLink
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.AutoAwesomeMosaic
 import androidx.compose.material.icons.filled.BookmarkAdd
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.DashboardCustomize
 import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -48,6 +54,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -69,7 +76,9 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.model.ComponentTargetPlatform
 import com.example.model.LibraryCategory
+import com.example.ai.LibraryMatch
 import com.example.model.LibraryComponent
+import com.example.model.LibrarySource
 import com.example.model.PageTemplate
 import com.example.model.PageTemplatesCatalog
 import com.example.model.ProjectCategory
@@ -77,6 +86,7 @@ import com.example.model.StarterLibraryCatalog
 import com.example.model.StudioUiState
 import com.example.model.ViewportMode
 import com.example.ui.components.ForgeBotHeroStage
+import com.example.ui.components.LibraryThumbnail
 import com.example.ui.components.ForgeBotMood
 import com.example.ui.components.SandboxedWebPreview
 import com.example.ui.theme.ArchitectAmber
@@ -101,6 +111,14 @@ fun LibraryScreen(
         js: String
     ) -> Unit,
     onDeleteComponent: (String) -> Unit,
+    onToggleFavorite: (LibraryComponent) -> Unit = {},
+    /** Brief que el usuario escribe para el agente Bibliotecario. */
+    onSearchLibrarian: (String) -> Unit = {},
+    /** Adjunta los N mejores aciertos al estudio. */
+    onAttachLibrarianPicks: (Int) -> Unit = {},
+    librarianMatches: List<LibraryMatch> = emptyList(),
+    librarianLoading: Boolean = false,
+    librarianQuery: String = "",
     onInsertTemplate: (PageTemplate) -> Unit = {},
     onInsertToCanvas: (LibraryComponent) -> Unit = {},
     onOpenDrawer: (() -> Unit)? = null,
@@ -115,9 +133,11 @@ fun LibraryScreen(
     var inspectingComponent by remember { mutableStateOf<LibraryComponent?>(null) }
     var inspectingTemplate by remember { mutableStateOf<PageTemplate?>(null) }
     var showCreateDialog by remember { mutableStateOf(false) }
+    var pendingDelete by remember { mutableStateOf<LibraryComponent?>(null) }
+    var librarianBrief by remember { mutableStateOf(librarianQuery) }
 
     val personalItems = (libraryState as? StudioUiState.Success)?.data.orEmpty()
-    val starterItems = StarterLibraryCatalog.starterComponents
+    val starterItems = StarterLibraryCatalog.starterComponentsAll
     val activeSourceItems = if (selectedTab == 2) personalItems else starterItems
 
     Column(
@@ -160,7 +180,7 @@ fun LibraryScreen(
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
-                        text = "${starterItems.size} diseños Web & APK · ${PageTemplatesCatalog.templates.size} templates",
+                        text = "${starterItems.size} diseños Web & APK · ${LibraryCategory.entries.size} categorías",
                         style = MaterialTheme.typography.labelSmall,
                         color = colors.accentLabel,
                         maxLines = 1,
@@ -188,8 +208,9 @@ fun LibraryScreen(
         // Sleek Pill Tab Selector
         val tabItems = listOf(
             "Catálogo (${starterItems.size})" to "library_tab_starter",
-            "Templates (${PageTemplatesCatalog.templates.size})" to "library_tab_templates",
-            "Mi Biblioteca (${personalItems.size})" to "library_tab_personal"
+            "Plantillas (${PageTemplatesCatalog.templates.size})" to "library_tab_templates",
+            "Mi Biblioteca (${personalItems.size})" to "library_tab_personal",
+            "Agente IA" to "library_tab_librarian"
         )
         Surface(
             color = colors.surface,
@@ -490,7 +511,19 @@ fun LibraryScreen(
                 }
             }
 
-            else -> {
+            // ── Pestaña 4: AGENTE BIBLIOTECARIO ──
+            3 -> {
+                LibrarianPanel(
+                    brief = librarianBrief,
+                    onBriefChange = { librarianBrief = it },
+                    matches = librarianMatches,
+                    isLoading = librarianLoading,
+                    onSearch = { onSearchLibrarian(librarianBrief) },
+                    onAttach = { count -> onAttachLibrarianPicks(count) },
+                    onOpenDetail = { match -> inspectingComponent = match.component }
+                )
+            }
+            2 -> {
                 when (libraryState) {
                     is StudioUiState.Loading -> {
                         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -553,7 +586,8 @@ fun LibraryScreen(
                                         onInsertToCanvas = { onInsertToCanvas(item) },
                                         onUseInStudio = { onUseInStudio(item) },
                                         onCloneToPersonal = null,
-                                        onDelete = { onDeleteComponent(item.id) }
+                                        onDelete = { pendingDelete = item },
+                                        onToggleFavorite = { onToggleFavorite(item) }
                                     )
                                 }
                             }
@@ -561,6 +595,7 @@ fun LibraryScreen(
                     }
                 }
             }
+
         }
     }
 
@@ -586,6 +621,17 @@ fun LibraryScreen(
             onInsertIntoEditor = {
                 onInsertTemplate(template)
                 inspectingTemplate = null
+            }
+        )
+    }
+
+    pendingDelete?.let { target ->
+        ConfirmDeleteComponentDialog(
+            component = target,
+            onDismiss = { pendingDelete = null },
+            onConfirm = {
+                onDeleteComponent(target.id)
+                pendingDelete = null
             }
         )
     }
@@ -665,13 +711,18 @@ private fun LibraryItemCard(
     onInsertToCanvas: () -> Unit,
     onUseInStudio: () -> Unit,
     onCloneToPersonal: (() -> Unit)?,
-    onDelete: (() -> Unit)?
+    onDelete: (() -> Unit)?,
+    onToggleFavorite: (() -> Unit)? = null
 ) {
     val colors = StudioTheme.colors
     val platformColor = when (item.targetPlatform) {
         ComponentTargetPlatform.WEB -> DeveloperCyan
         ComponentTargetPlatform.APK -> QaEmerald
         ComponentTargetPlatform.WEB_AND_APK -> ArchitectAmber
+    }
+    val palette = remember(item.id, item.cssSnippet) { item.paletteColors(5) }
+    val lineCount = remember(item.id, item.htmlSnippet, item.cssSnippet, item.jsSnippet) {
+        item.codeLineCount()
     }
 
     Surface(
@@ -684,145 +735,529 @@ private fun LibraryItemCard(
             .clickable(onClick = onPreview)
             .testTag("library_item_card_${item.id}")
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+        Column {
+            // ── Miniatura viva del componente (render real, cacheada como Bitmap) ──
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(132.dp)
             ) {
+                LibraryThumbnail(
+                    component = item,
+                    modifier = Modifier.fillMaxSize()
+                )
+                // Insignias sobre la miniatura
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier
+                        .align(Alignment.TopStart)
+                        .padding(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
+                    MiniTag(text = item.parsedCategory().label, color = DesignerViolet)
+                    MiniTag(text = item.targetPlatform.label, color = platformColor)
+                }
+                if (item.jsSnippet.isNotBlank()) {
                     Surface(
-                        color = DesignerViolet.copy(alpha = 0.16f),
-                        shape = RoundedCornerShape(50)
+                        color = Color(0xCC0C0D11),
+                        shape = RoundedCornerShape(50),
+                        border = BorderStroke(1.dp, colors.borderStrong),
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .padding(8.dp)
                     ) {
                         Text(
-                            text = item.parsedCategory().label,
+                            text = "JS",
                             style = MaterialTheme.typography.labelSmall,
-                            color = DesignerViolet,
-                            maxLines = 1,
-                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)
+                            fontWeight = FontWeight.Bold,
+                            color = QaEmerald,
+                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
                         )
-                    }
-                    Surface(
-                        color = platformColor.copy(alpha = 0.16f),
-                        shape = RoundedCornerShape(50)
-                    ) {
-                        Text(
-                            text = item.targetPlatform.label,
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = platformColor,
-                            maxLines = 1,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                        )
-                    }
-                    if (item.variantTag.isNotBlank()) {
-                        Surface(
-                            color = colors.surfaceElevated,
-                            shape = RoundedCornerShape(50),
-                            border = BorderStroke(1.dp, colors.border)
-                        ) {
-                            Text(
-                                text = item.variantTag,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = colors.textSecondary,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                            )
-                        }
                     }
                 }
-                if (!item.starterTemplate) {
-                    Text("Guardado", style = MaterialTheme.typography.labelSmall, color = QaEmerald)
+                if (onToggleFavorite != null) {
+                    IconButton(
+                        onClick = onToggleFavorite,
+                        modifier = Modifier
+                            .align(Alignment.BottomEnd)
+                            .padding(4.dp)
+                            .minimumInteractiveComponentSize()
+                            .testTag("library_fav_${item.id}")
+                    ) {
+                        Icon(
+                            imageVector = if (item.isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
+                            contentDescription = if (item.isFavorite) "Quitar de favoritos" else "Marcar favorito",
+                            tint = if (item.isFavorite) ErrorCoral else colors.textSecondary,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
                 }
             }
 
+            Column(
+                modifier = Modifier.padding(start = 14.dp, end = 14.dp, top = 10.dp, bottom = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = item.name,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = colors.textPrimary,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = "$lineCount ln",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = colors.textMuted
+                    )
+                }
+
+                Text(
+                    text = item.description.ifBlank { "Componente reutilizable" },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.textSecondary,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+
+                // Paleta extraída del CSS: información de color de un vistazo.
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    palette.forEach { hex ->
+                        Box(
+                            modifier = Modifier
+                                .size(14.dp)
+                                .clip(RoundedCornerShape(4.dp))
+                                .background(parseHexColor(hex, colors.borderStrong))
+                        )
+                    }
+                    if (item.variantTag.isNotBlank()) {
+                        Spacer(Modifier.width(2.dp))
+                        Text(
+                            text = item.variantTag,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = colors.textMuted,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                    Spacer(Modifier.weight(1f))
+                    if (item.source == LibrarySource.CATALOG) {
+                        Text(
+                            text = "Catálogo",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = QaEmerald
+                        )
+                    } else if (item.usageCount > 0) {
+                        Text(
+                            text = "usado ${item.usageCount}×",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = colors.textMuted
+                        )
+                    }
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    OutlinedButton(
+                        onClick = onPreview,
+                        shape = RoundedCornerShape(50),
+                        border = BorderStroke(1.dp, colors.border),
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+                        modifier = Modifier
+                            .weight(0.9f)
+                            .minimumInteractiveComponentSize()
+                            .testTag("library_preview_${item.id}")
+                    ) {
+                        Icon(Icons.Filled.Visibility, contentDescription = null, modifier = Modifier.size(15.dp), tint = colors.textPrimary)
+                        Spacer(Modifier.width(4.dp))
+                        Text("Ver", color = colors.textPrimary, maxLines = 1, softWrap = false, fontSize = 12.sp)
+                    }
+                    OutlinedButton(
+                        onClick = onInsertToCanvas,
+                        shape = RoundedCornerShape(50),
+                        border = BorderStroke(1.dp, DeveloperCyan.copy(alpha = 0.65f)),
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+                        modifier = Modifier
+                            .weight(1.15f)
+                            .minimumInteractiveComponentSize()
+                            .testTag("library_to_canvas_${item.id}")
+                    ) {
+                        Icon(Icons.Filled.DashboardCustomize, contentDescription = null, modifier = Modifier.size(15.dp), tint = DeveloperCyan)
+                        Spacer(Modifier.width(4.dp))
+                        Text("Al Lienzo", color = DeveloperCyan, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false, fontSize = 12.sp)
+                    }
+                    Button(
+                        onClick = onUseInStudio,
+                        shape = RoundedCornerShape(50),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = ForgeOrange,
+                            contentColor = Color.White
+                        ),
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+                        modifier = Modifier
+                            .weight(0.95f)
+                            .minimumInteractiveComponentSize()
+                            .testTag("library_use_${item.id}")
+                    ) {
+                        Icon(Icons.Filled.AddLink, contentDescription = null, modifier = Modifier.size(15.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text("Usar", fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false, fontSize = 12.sp)
+                    }
+                    if (onCloneToPersonal != null) {
+                        IconButton(
+                            onClick = onCloneToPersonal,
+                            modifier = Modifier.minimumInteractiveComponentSize()
+                        ) {
+                            Icon(Icons.Filled.BookmarkAdd, contentDescription = "Guardar en Mi Biblioteca", tint = QaEmerald)
+                        }
+                    }
+                    if (onDelete != null) {
+                        IconButton(
+                            onClick = onDelete,
+                            modifier = Modifier
+                                .minimumInteractiveComponentSize()
+                                .testTag("library_delete_${item.id}")
+                        ) {
+                            Icon(Icons.Filled.DeleteOutline, contentDescription = "Eliminar", tint = ErrorCoral)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Etiqueta pequeña sobre la miniatura. */
+@Composable
+private fun MiniTag(text: String, color: Color) {
+    Surface(
+        color = Color(0xCC0C0D11),
+        shape = RoundedCornerShape(50),
+        border = BorderStroke(1.dp, color.copy(alpha = 0.55f))
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.SemiBold,
+            color = color,
+            maxLines = 1,
+            modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
+        )
+    }
+}
+
+/** Convierte "#rrggbb" en Color de Compose sin lanzar si viene mal formado. */
+private fun parseHexColor(hex: String, fallback: Color): Color = runCatching {
+    Color(android.graphics.Color.parseColor(hex))
+}.getOrDefault(fallback)
+
+/**
+ * Confirmación antes de borrar. El borrado es recuperable (soft delete + snackbar Deshacer),
+ * pero se pide confirmación igualmente porque el botón está junto a "Usar".
+ */
+@Composable
+private fun ConfirmDeleteComponentDialog(
+    component: LibraryComponent,
+    onDismiss: () -> Unit,
+    onConfirm: () -> Unit
+) {
+    val colors = StudioTheme.colors
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = colors.surface,
+        title = {
             Text(
-                text = item.name,
+                text = "¿Eliminar «${component.name}»?",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = colors.textPrimary
             )
-            Text(
-                text = item.description.ifBlank { "Componente reutilizable" },
-                style = MaterialTheme.typography.bodySmall,
-                color = colors.textSecondary,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
-            )
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.CenterVertically
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = if (component.source == LibrarySource.CATALOG) {
+                        "Es una pieza del catálogo del sistema: podrás recuperarla desde «Deshacer» o volviendo a sembrar el catálogo."
+                    } else {
+                        "La pieza saldrá de tu biblioteca. Podrás deshacerlo durante unos segundos desde el aviso inferior."
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.textSecondary
+                )
+                Text(
+                    text = "Proyectos ya creados no se modifican.",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = colors.textMuted
+                )
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = onConfirm,
+                colors = ButtonDefaults.buttonColors(containerColor = ErrorCoral, contentColor = Color(0xFF2A0707)),
+                shape = RoundedCornerShape(50),
+                modifier = Modifier.testTag("confirm_delete_component")
             ) {
-                OutlinedButton(
-                    onClick = onPreview,
-                    shape = RoundedCornerShape(50),
-                    border = BorderStroke(1.dp, colors.border),
-                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
-                    modifier = Modifier
-                        .weight(0.9f)
-                        .minimumInteractiveComponentSize()
-                        .testTag("library_preview_${item.id}")
+                Icon(Icons.Filled.DeleteOutline, contentDescription = null, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.width(6.dp))
+                Text("Eliminar", fontWeight = FontWeight.Bold)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Cancelar", color = colors.textSecondary)
+            }
+        }
+    )
+}
+
+
+/**
+ * Agente Bibliotecario: recibe un brief y devuelve los diseños que mejor lo resuelven,
+ * con puntuación y motivo. Todo en local (BM25 sobre los 240 diseños), sin coste de tokens.
+ */
+@Composable
+private fun LibrarianPanel(
+    brief: String,
+    onBriefChange: (String) -> Unit,
+    matches: List<LibraryMatch>,
+    isLoading: Boolean,
+    onSearch: () -> Unit,
+    onAttach: (Int) -> Unit,
+    onOpenDetail: (LibraryMatch) -> Unit
+) {
+    val colors = StudioTheme.colors
+    val suggestions = remember {
+        listOf(
+            "Landing para app de finanzas con precios y testimonios",
+            "Dashboard con métricas, gráficos y tabla de usuarios",
+            "Tienda con carrito, filtros y ficha de producto",
+            "Portafolio con galería de proyectos y contacto"
+        )
+    }
+
+    LazyColumn(
+        contentPadding = PaddingValues(bottom = 32.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = Modifier.testTag("librarian_panel")
+    ) {
+        item {
+            Surface(
+                color = colors.surface,
+                shape = RoundedCornerShape(20.dp),
+                border = BorderStroke(1.dp, colors.border),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Icon(Icons.Filled.Visibility, contentDescription = null, modifier = Modifier.size(15.dp), tint = colors.textPrimary)
-                    Spacer(Modifier.width(4.dp))
-                    Text("Ver", color = colors.textPrimary, maxLines = 1, softWrap = false, fontSize = 12.sp)
-                }
-                OutlinedButton(
-                    onClick = onInsertToCanvas,
-                    shape = RoundedCornerShape(50),
-                    border = BorderStroke(1.dp, DeveloperCyan.copy(alpha = 0.65f)),
-                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
-                    modifier = Modifier
-                        .weight(1.15f)
-                        .minimumInteractiveComponentSize()
-                        .testTag("library_to_canvas_${item.id}")
-                ) {
-                    Icon(Icons.Filled.DashboardCustomize, contentDescription = null, modifier = Modifier.size(15.dp), tint = DeveloperCyan)
-                    Spacer(Modifier.width(4.dp))
-                    Text("Al Lienzo", color = DeveloperCyan, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false, fontSize = 12.sp)
-                }
-                Button(
-                    onClick = onUseInStudio,
-                    shape = RoundedCornerShape(50),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = ForgeOrange,
-                        contentColor = Color.White
-                    ),
-                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
-                    modifier = Modifier
-                        .weight(0.95f)
-                        .minimumInteractiveComponentSize()
-                        .testTag("library_use_${item.id}")
-                ) {
-                    Icon(Icons.Filled.AddLink, contentDescription = null, modifier = Modifier.size(15.dp))
-                    Spacer(Modifier.width(4.dp))
-                    Text("Usar", fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false, fontSize = 12.sp)
-                }
-                if (onCloneToPersonal != null) {
-                    IconButton(
-                        onClick = onCloneToPersonal,
-                        modifier = Modifier.minimumInteractiveComponentSize()
-                    ) {
-                        Icon(Icons.Filled.BookmarkAdd, contentDescription = "Guardar en Mi Biblioteca", tint = QaEmerald)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            text = "Agente Bibliotecario",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = colors.textPrimary
+                        )
+                        Spacer(Modifier.weight(1f))
+                        Surface(
+                            color = colors.accentContainer,
+                            shape = RoundedCornerShape(50)
+                        ) {
+                            Text(
+                                text = "0 tokens",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = colors.accentLabel,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                            )
+                        }
+                    }
+                    Text(
+                        text = "Describe qué necesitas y el agente elige entre los ${StarterLibraryCatalog.totalCount} diseños de la biblioteca.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.textSecondary
+                    )
+                    OutlinedTextField(
+                        value = brief,
+                        onValueChange = onBriefChange,
+                        placeholder = { Text("Ej: landing con precios, testimonios y login social") },
+                        minLines = 2,
+                        maxLines = 4,
+                        shape = RoundedCornerShape(14.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = ForgeOrange,
+                            unfocusedBorderColor = colors.border,
+                            focusedTextColor = colors.textPrimary,
+                            unfocusedTextColor = colors.textPrimary
+                        ),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("librarian_brief_input")
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(
+                            onClick = onSearch,
+                            enabled = !isLoading,
+                            shape = RoundedCornerShape(50),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = ForgeOrange,
+                                contentColor = Color.White
+                            ),
+                            modifier = Modifier
+                                .weight(1f)
+                                .testTag("librarian_search_button")
+                        ) {
+                            if (isLoading) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(16.dp),
+                                    color = Color.White,
+                                    strokeWidth = 2.dp
+                                )
+                            } else {
+                                Icon(Icons.Filled.AutoAwesome, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text("Buscar diseños", fontWeight = FontWeight.Bold)
+                            }
+                        }
+                        if (matches.isNotEmpty()) {
+                            OutlinedButton(
+                                onClick = { onAttach(3) },
+                                shape = RoundedCornerShape(50),
+                                border = BorderStroke(1.dp, QaEmerald.copy(alpha = 0.6f)),
+                                modifier = Modifier.testTag("librarian_attach_button")
+                            ) {
+                                Text("Adjuntar 3", color = QaEmerald, fontWeight = FontWeight.Bold)
+                            }
+                        }
                     }
                 }
-                if (onDelete != null) {
-                    IconButton(
-                        onClick = onDelete,
-                        modifier = Modifier.minimumInteractiveComponentSize()
-                    ) {
-                        Icon(Icons.Filled.DeleteOutline, contentDescription = "Eliminar", tint = ErrorCoral)
+            }
+        }
+
+        if (matches.isEmpty()) {
+            item {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = "Prueba con:",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = colors.textMuted
+                    )
+                    suggestions.forEach { suggestion ->
+                        Surface(
+                            color = colors.surface,
+                            shape = RoundedCornerShape(14.dp),
+                            border = BorderStroke(1.dp, colors.border),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(14.dp))
+                                .clickable {
+                                    onBriefChange(suggestion)
+                                }
+                        ) {
+                            Text(
+                                text = suggestion,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = colors.textSecondary,
+                                modifier = Modifier.padding(12.dp)
+                            )
+                        }
+                    }
+                }
+            }
+        } else {
+            item {
+                Text(
+                    text = "${matches.size} diseños propuestos · mejor coincidencia ${matches.first().score}/100",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = colors.textMuted
+                )
+            }
+            items(matches, key = { it.component.id }) { match ->
+                Surface(
+                    color = colors.surface,
+                    shape = RoundedCornerShape(18.dp),
+                    border = BorderStroke(
+                        1.dp,
+                        if (match.score >= 85) ForgeOrange.copy(alpha = 0.5f) else colors.border
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(18.dp))
+                        .clickable { onOpenDetail(match) }
+                        .testTag("librarian_match_${match.component.id}")
+                ) {
+                    Row(modifier = Modifier.padding(10.dp)) {
+                        LibraryThumbnail(
+                            component = match.component,
+                            modifier = Modifier
+                                .width(96.dp)
+                                .height(64.dp)
+                        )
+                        Spacer(Modifier.width(12.dp))
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Text(
+                                text = match.component.name,
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = colors.textPrimary,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Text(
+                                text = match.reason,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = colors.textSecondary,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            // Barra de score
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(5.dp)
+                                    .clip(RoundedCornerShape(50))
+                                    .background(colors.surfaceHighest)
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth(match.score / 100f)
+                                        .height(5.dp)
+                                        .clip(RoundedCornerShape(50))
+                                        .background(
+                                            if (match.score >= 85) ForgeOrange else DeveloperCyan
+                                        )
+                                )
+                            }
+                        }
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            text = match.score.toString(),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = if (match.score >= 85) ForgeOrange else DeveloperCyan
+                        )
                     }
                 }
             }
@@ -867,12 +1302,62 @@ private fun ComponentInspectorDialog(
                         Text(
                             text = component.name,
                             style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
                             color = colors.textPrimary
                         )
                         Text(
-                            text = "${component.parsedCategory().label} · ${component.targetPlatform.label}",
+                            text = "${component.parsedCategory().label} · ${component.targetPlatform.label} · ${component.codeLineCount()} líneas",
                             style = MaterialTheme.typography.labelSmall,
                             color = colors.accentLabel
+                        )
+                        // Paleta real extraída del CSS del componente.
+                        Row(
+                            modifier = Modifier.padding(top = 6.dp),
+                            horizontalArrangement = Arrangement.spacedBy(5.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            component.paletteColors(6).forEach { hex ->
+                                Box(
+                                    modifier = Modifier
+                                        .size(15.dp)
+                                        .clip(RoundedCornerShape(4.dp))
+                                        .background(parseHexColor(hex, colors.border))
+                                )
+                            }
+                            if (component.jsSnippet.isNotBlank()) {
+                                Spacer(Modifier.width(4.dp))
+                                Text("+JS", style = MaterialTheme.typography.labelSmall, color = QaEmerald)
+                            }
+                        }
+                    }
+                    val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
+                    IconButton(
+                        onClick = {
+                            clipboard.setText(
+                                androidx.compose.ui.text.AnnotatedString(
+                                    buildString {
+                                        appendLine("/* ${component.name} — ForgeStudio */")
+                                        appendLine(component.htmlSnippet)
+                                        appendLine("<style>")
+                                        appendLine(component.cssSnippet)
+                                        appendLine("</style>")
+                                        if (component.jsSnippet.isNotBlank()) {
+                                            appendLine("<script>")
+                                            appendLine(component.jsSnippet)
+                                            appendLine("</script>")
+                                        }
+                                    }
+                                )
+                            )
+                        },
+                        modifier = Modifier
+                            .minimumInteractiveComponentSize()
+                            .testTag("inspector_copy_all")
+                    ) {
+                        Icon(
+                            Icons.Filled.ContentCopy,
+                            contentDescription = "Copiar HTML + CSS + JS",
+                            tint = colors.textSecondary
                         )
                     }
                     IconButton(
