@@ -1,5 +1,5 @@
 diff --git a/.github/workflows/build-apk.yml b/.github/workflows/build-apk.yml
-index e840ac8..af6f6d5 100644
+index e840ac8..6dd2692 100644
 --- a/.github/workflows/build-apk.yml
 +++ b/.github/workflows/build-apk.yml
 @@ -2,6 +2,7 @@ name: Build Android APK
@@ -19,12 +19,28 @@ index e840ac8..af6f6d5 100644
  
      steps:
        - name: Descargar código del repositorio
-@@ -51,12 +52,13 @@ jobs:
+@@ -51,12 +52,29 @@ jobs:
            fi
  
        - name: Compilar APK instalable (assembleDebug)
 -        run: gradle :app:assembleDebug --no-daemon
-+        run: gradle :app:assembleDebug --no-daemon --stacktrace
++        run: |
++          set -o pipefail
++          # Se usa el wrapper si existe (fija la versión exacta); si no, el gradle
++          # instalado por setup-gradle. El log se guarda para extraer el error real.
++          if [ -x ./gradlew ]; then GRADLE=./gradlew; else GRADLE=gradle; fi
++          $GRADLE :app:assembleDebug --no-daemon --stacktrace --console=plain 2>&1 | tee build.log
++
++      - name: Mostrar el error real si el build falla
++        if: failure()
++        run: |
++          # Convierte las líneas de error de Gradle/Kotlin en anotaciones de GitHub, que
++          # aparecen en el panel de Annotations en vez de perderse en el volcado.
++          grep -aE "^(e: |Caused by:|FAILURE:|\* What went wrong:|> Task .* FAILED|Execution failed|error:|AAPT: error)" build.log \
++            | head -40 \
++            | while IFS= read -r line; do echo "::error::$line"; done
++          echo "--- últimas 30 líneas del log ---"
++          tail -30 build.log
  
        - name: Renombrar APK de salida
          run: |
@@ -34,7 +50,7 @@ index e840ac8..af6f6d5 100644
  
        - name: Subir APK como artefacto descargable
          uses: actions/upload-artifact@v4
-@@ -64,3 +66,34 @@ jobs:
+@@ -64,3 +82,34 @@ jobs:
            name: ForgeStudio-APK
            path: dist-apk/ForgeStudio-debug.apk
            retention-days: 30
@@ -135,8 +151,21 @@ index 1e9eaa5..d6758d3 100644
  
      testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
    }
+diff --git a/app/src/main/AndroidManifest.xml b/app/src/main/AndroidManifest.xml
+index b57bb7b..c579c7f 100644
+--- a/app/src/main/AndroidManifest.xml
++++ b/app/src/main/AndroidManifest.xml
+@@ -3,6 +3,8 @@
+     xmlns:tools="http://schemas.android.com/tools">
+ 
+     <uses-permission android:name="android.permission.INTERNET" />
++    <!-- Actualizaciones descargadas dentro de la app (UpdateChecker) -->
++    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+ 
+     <application
+         android:allowBackup="true"
 diff --git a/app/src/main/java/com/example/MainActivity.kt b/app/src/main/java/com/example/MainActivity.kt
-index 36502fe..bbeba61 100644
+index 36502fe..7515462 100644
 --- a/app/src/main/java/com/example/MainActivity.kt
 +++ b/app/src/main/java/com/example/MainActivity.kt
 @@ -1,5 +1,16 @@
@@ -198,7 +227,7 @@ index 36502fe..bbeba61 100644
 +        val manager = context.getSystemService(Context.DOWNLOAD_SERVICE) as? DownloadManager
 +            ?: return@LaunchedEffect
 +        while (true) {
-+            val status = runCatching {
++            val snapshot = runCatching {
 +                manager.query(DownloadManager.Query().setFilterById(id)).use { cursor ->
 +                    if (cursor != null && cursor.moveToFirst()) {
 +                        val bytesIndex = cursor.getColumnIndex(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR)
@@ -215,10 +244,10 @@ index 36502fe..bbeba61 100644
 +                }
 +            }.getOrNull() ?: break
 +
-+            val (downloaded, total, status) = status
++            val (downloaded, total, statusCode) = snapshot
 +            if (total > 0) updateProgress = (downloaded.toFloat() / total.toFloat()).coerceIn(0f, 1f)
 +
-+            when (status) {
++            when (statusCode) {
 +                DownloadManager.STATUS_SUCCESSFUL -> {
 +                    // Si el usuario aún no autorizó instalar apps desconocidas, lo mandamos a ajustes.
 +                    updatePhase = if (UpdateChecker.canInstallPackages(context)) {
@@ -5738,10 +5767,10 @@ index 0000000..208fb8a
 +}
 diff --git a/app/src/main/java/com/example/update/UpdateChecker.kt b/app/src/main/java/com/example/update/UpdateChecker.kt
 new file mode 100644
-index 0000000..732afee
+index 0000000..2c23663
 --- /dev/null
 +++ b/app/src/main/java/com/example/update/UpdateChecker.kt
-@@ -0,0 +1,230 @@
+@@ -0,0 +1,235 @@
 +package com.example.update
 +
 +import android.app.DownloadManager
@@ -5954,8 +5983,21 @@ index 0000000..732afee
 +            ?.maxByOrNull { it.lastModified() }
 +
 +    /** Abre el instalador. Requiere que el usuario haya permitido instalar apps desconocidas. */
++    /**
++     * Authority real del FileProvider. El manifest la declara como
++     * "${applicationId}.fileprovider", y el applicationId NO siempre coincide con el
++     * packageName del Context (en esta app no coincide), así que se comprueba cuál
++     * está registrada de verdad en vez de asumirlo.
++     */
++    private fun fileProviderAuthority(context: Context): String {
++        val byPackage = "${context.packageName}.fileprovider"
++        val byApplicationId = "${BuildConfig.APPLICATION_ID}.fileprovider"
++        val registered = context.packageManager.resolveContentProvider(byApplicationId, 0) != null
++        return if (registered) byApplicationId else byPackage
++    }
++
 +    fun installApk(context: Context, apk: File): Boolean = runCatching {
-+        val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", apk)
++        val uri = FileProvider.getUriForFile(context, fileProviderAuthority(context), apk)
 +        val intent = Intent(Intent.ACTION_VIEW).apply {
 +            setDataAndType(uri, "application/vnd.android.package-archive")
 +            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -5963,14 +6005,6 @@ index 0000000..732afee
 +        context.startActivity(intent)
 +        true
 +    }.getOrDefault(false)
-+
-+    /** Ruta pública de Descargas, útil para mostrar en el diálogo. */
-+    val publicDownloadsHint: String
-+        get() = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-+            "app/files/updates"
-+        } else {
-+            Environment.DIRECTORY_DOWNLOADS
-+        }
 +}
 diff --git a/app/src/main/java/com/example/viewmodel/StudioViewModel.kt b/app/src/main/java/com/example/viewmodel/StudioViewModel.kt
 index 2c898f7..2b02005 100644

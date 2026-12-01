@@ -198,3 +198,56 @@ Se descargó el compilador de Kotlin 2.1 y se compilaron de verdad los módulos 
 stubs mínimos de las APIs de Android: `UpdateChecker.kt` y `LibraryLibrarian.kt` **compilan
 limpios**. `SettingsScreen.kt`/`UpdateDialog.kt` no son compilables así (necesitan Compose), y
 ahí la garantía es el escáner estático + revisión de imports.
+
+---
+
+## Fase 5 — Segundo fallo de build (run `46589361739`) y verificación real
+
+### La causa
+
+En el bucle que vigila la descarga del `DownloadManager` declaraba `val status` y después
+volvía a declarar `status` al desestructurar el `Triple`:
+
+```kotlin
+val status = runCatching { ... }        // Triple<Long, Long, Int>
+val (downloaded, total, status) = status  // ← redeclara "status" en el mismo scope
+```
+
+Error: `conflicting declarations`. Corregido renombrando a `snapshot` / `statusCode`.
+**Reproducido y verificado**: al reintroducir el fallo en una copia, el compilador marca
+exactamente esas dos líneas (174 y 191) y nada más.
+
+### Cómo se ha verificado esta vez (sin Gradle)
+
+Se montó un typecheck real del proyecto completo:
+
+- `android.jar` de la plataforma 34 (el de verdad, 26 MB).
+- Compose UI/Foundation/Material3 + iconos, Activity, Lifecycle, Room, Firebase, coroutines
+  descargados de Google Maven / Maven Central.
+- **El plugin del compilador de Compose activado** (`-Xplugin=compose-compiler-plugin.jar`),
+  que es lo que valida llamadas a `@Composable`. Sin él, la mitad de los errores típicos no salen.
+- Stubs automáticos de `R` y `BuildConfig`, que los genera AGP.
+
+Resultado: **0 errores** en los 39 archivos. El script queda en `gen/kt_full_typecheck.sh`
+(fuera del ZIP, es herramienta de desarrollo) para repetirlo en un comando.
+
+También se ejecutó `aapt2` de verdad: `compile` de todos los recursos y `link` del manifest,
+ambos en verde, con `R.java` generado. Eso descarta recursos, iconos y nombres de archivo,
+que es la otra causa frecuente de fallo en `assembleDebug`.
+
+### Dos fallos de funcionalidad corregidos por el camino
+
+1. **`REQUEST_INSTALL_PACKAGES` no estaba en el manifest** → la instalación del APK habría
+   fallado en el dispositivo. Añadido.
+2. **Authority del `FileProvider`**: el manifest la declara como `${applicationId}.fileprovider`
+   y el `applicationId` es `com.aistudio.forgestudio.krmqvx`, **distinto** del `packageName`
+   (`com.example`) y del `namespace`. `UpdateChecker` la construía con `context.packageName`,
+   así que `getUriForFile` habría lanzado `IllegalArgumentException`. Ahora comprueba cuál
+   está registrada de verdad con `resolveContentProvider`.
+
+### Cambio en el workflow
+
+El log del build ahora se guarda en `build.log` y un paso con `if: failure()` extrae las líneas
+de error reales (`e:`, `AAPT: error`, `Caused by:`, `* What went wrong:`) y las publica como
+anotaciones de GitHub. La próxima vez, el mensaje de error aparecerá en el panel de Annotations
+en lugar de perderse entre 300 líneas de volcado.

@@ -52,7 +52,23 @@ jobs:
           fi
 
       - name: Compilar APK instalable (assembleDebug)
-        run: gradle :app:assembleDebug --no-daemon --stacktrace
+        run: |
+          set -o pipefail
+          # Se usa el wrapper si existe (fija la versión exacta); si no, el gradle
+          # instalado por setup-gradle. El log se guarda para extraer el error real.
+          if [ -x ./gradlew ]; then GRADLE=./gradlew; else GRADLE=gradle; fi
+          $GRADLE :app:assembleDebug --no-daemon --stacktrace --console=plain 2>&1 | tee build.log
+
+      - name: Mostrar el error real si el build falla
+        if: failure()
+        run: |
+          # Convierte las líneas de error de Gradle/Kotlin en anotaciones de GitHub, que
+          # aparecen en el panel de Annotations en vez de perderse en el volcado.
+          grep -aE "^(e: |Caused by:|FAILURE:|\* What went wrong:|> Task .* FAILED|Execution failed|error:|AAPT: error)" build.log \
+            | head -40 \
+            | while IFS= read -r line; do echo "::error::$line"; done
+          echo "--- últimas 30 líneas del log ---"
+          tail -30 build.log
 
       - name: Renombrar APK de salida
         run: |

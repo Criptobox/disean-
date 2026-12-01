@@ -171,7 +171,7 @@ fun MainStudioScaffold(viewModel: StudioViewModel) {
         val manager = context.getSystemService(Context.DOWNLOAD_SERVICE) as? DownloadManager
             ?: return@LaunchedEffect
         while (true) {
-            val status = runCatching {
+            val snapshot = runCatching {
                 manager.query(DownloadManager.Query().setFilterById(id)).use { cursor ->
                     if (cursor != null && cursor.moveToFirst()) {
                         val bytesIndex = cursor.getColumnIndex(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR)
@@ -188,10 +188,10 @@ fun MainStudioScaffold(viewModel: StudioViewModel) {
                 }
             }.getOrNull() ?: break
 
-            val (downloaded, total, status) = status
+            val (downloaded, total, statusCode) = snapshot
             if (total > 0) updateProgress = (downloaded.toFloat() / total.toFloat()).coerceIn(0f, 1f)
 
-            when (status) {
+            when (statusCode) {
                 DownloadManager.STATUS_SUCCESSFUL -> {
                     // Si el usuario aún no autorizó instalar apps desconocidas, lo mandamos a ajustes.
                     updatePhase = if (UpdateChecker.canInstallPackages(context)) {

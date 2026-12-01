@@ -210,8 +210,21 @@ object UpdateChecker {
             ?.maxByOrNull { it.lastModified() }
 
     /** Abre el instalador. Requiere que el usuario haya permitido instalar apps desconocidas. */
+    /**
+     * Authority real del FileProvider. El manifest la declara como
+     * "${applicationId}.fileprovider", y el applicationId NO siempre coincide con el
+     * packageName del Context (en esta app no coincide), así que se comprueba cuál
+     * está registrada de verdad en vez de asumirlo.
+     */
+    private fun fileProviderAuthority(context: Context): String {
+        val byPackage = "${context.packageName}.fileprovider"
+        val byApplicationId = "${BuildConfig.APPLICATION_ID}.fileprovider"
+        val registered = context.packageManager.resolveContentProvider(byApplicationId, 0) != null
+        return if (registered) byApplicationId else byPackage
+    }
+
     fun installApk(context: Context, apk: File): Boolean = runCatching {
-        val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", apk)
+        val uri = FileProvider.getUriForFile(context, fileProviderAuthority(context), apk)
         val intent = Intent(Intent.ACTION_VIEW).apply {
             setDataAndType(uri, "application/vnd.android.package-archive")
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -219,12 +232,4 @@ object UpdateChecker {
         context.startActivity(intent)
         true
     }.getOrDefault(false)
-
-    /** Ruta pública de Descargas, útil para mostrar en el diálogo. */
-    val publicDownloadsHint: String
-        get() = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            "app/files/updates"
-        } else {
-            Environment.DIRECTORY_DOWNLOADS
-        }
 }
