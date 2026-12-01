@@ -2,6 +2,7 @@ package com.example.ui.components
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -37,6 +38,7 @@ import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Label
 import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.SmartButton
 import androidx.compose.material.icons.filled.TextFields
 import androidx.compose.material.icons.filled.Title
@@ -47,6 +49,7 @@ import androidx.compose.material.icons.outlined.DesignServices
 import androidx.compose.material.icons.outlined.FolderCopy
 import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.Widgets
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -75,10 +78,10 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
@@ -128,6 +131,14 @@ sealed class StudioDestination(
         unselectedIcon = Icons.Outlined.FolderCopy
     )
 
+    data object Settings : StudioDestination(
+        route = "settings",
+        label = "Ajustes",
+        subtitle = "Actualizaciones y preferencias",
+        selectedIcon = Icons.Filled.Settings,
+        unselectedIcon = Icons.Outlined.Settings
+    )
+
     data object Agents : StudioDestination(
         route = "agents",
         label = "Agentes IA",
@@ -147,7 +158,8 @@ sealed class StudioDestination(
         val secondaryDestinations: List<StudioDestination> by lazy {
             listOf(
                 Projects,
-                Agents
+                Agents,
+                Settings
             )
         }
 
@@ -155,6 +167,7 @@ sealed class StudioDestination(
             ComponentLibrary.route -> ComponentLibrary
             Projects.route -> Projects
             Agents.route -> Agents
+            Settings.route -> Settings
             else -> VisualEditor
         }
     }

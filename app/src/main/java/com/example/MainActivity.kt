@@ -1,5 +1,16 @@
 package com.example
 
+import com.example.ui.screens.SettingsUpdateState
+import com.example.ui.screens.SettingsScreen
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import com.example.update.UpdateChecker
+import com.example.update.AppUpdateInfo
+import com.example.ui.components.UpdatePhase
+import com.example.ui.components.UpdateDialog
+import androidx.compose.ui.platform.LocalContext
+import android.content.Context
+import android.app.DownloadManager
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -25,6 +36,7 @@ import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -132,6 +144,73 @@ fun MainStudioScaffold(viewModel: StudioViewModel) {
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val coroutineScope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
+
+    // ───────── Actualizaciones: aviso + descarga dentro de la app ─────────
+    val context = LocalContext.current
+    var availableUpdate by remember { mutableStateOf<AppUpdateInfo?>(null) }
+    var updatePhase by remember { mutableStateOf(UpdatePhase.AVAILABLE) }
+    var updateProgress by remember { mutableStateOf(0f) }
+    var updateError by remember { mutableStateOf<String?>(null) }
+    var downloadId by remember { mutableStateOf<Long?>(null) }
+    var settingsUpdateState by remember { mutableStateOf(SettingsUpdateState.IDLE) }
+    var settingsUpdateError by remember { mutableStateOf<String?>(null) }
+    var checkJob by remember { mutableStateOf<Job?>(null) }
+    val scope = rememberCoroutineScope()
+
+    // Chequeo al arrancar (con throttle de 6 h en UpdateChecker).
+    LaunchedEffect(Unit) {
+        UpdateChecker.checkAutomatically(context)?.let { info ->
+            availableUpdate = info
+            updatePhase = UpdatePhase.AVAILABLE
+        }
+    }
+
+    // Vigila la descarga del DownloadManager y actualiza el progreso del diálogo.
+    LaunchedEffect(downloadId) {
+        val id = downloadId ?: return@LaunchedEffect
+        val manager = context.getSystemService(Context.DOWNLOAD_SERVICE) as? DownloadManager
+            ?: return@LaunchedEffect
+        while (true) {
+            val status = runCatching {
+                manager.query(DownloadManager.Query().setFilterById(id)).use { cursor ->
+                    if (cursor != null && cursor.moveToFirst()) {
+                        val bytesIndex = cursor.getColumnIndex(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR)
+                        val totalIndex = cursor.getColumnIndex(DownloadManager.COLUMN_TOTAL_SIZE_BYTES)
+                        val statusIndex = cursor.getColumnIndex(DownloadManager.COLUMN_STATUS)
+                        Triple(
+                            cursor.getLong(bytesIndex),
+                            cursor.getLong(totalIndex),
+                            cursor.getInt(statusIndex)
+                        )
+                    } else {
+                        null
+                    }
+                }
+            }.getOrNull() ?: break
+
+            val (downloaded, total, status) = status
+            if (total > 0) updateProgress = (downloaded.toFloat() / total.toFloat()).coerceIn(0f, 1f)
+
+            when (status) {
+                DownloadManager.STATUS_SUCCESSFUL -> {
+                    // Si el usuario aún no autorizó instalar apps desconocidas, lo mandamos a ajustes.
+                    updatePhase = if (UpdateChecker.canInstallPackages(context)) {
+                        UpdatePhase.READY_TO_INSTALL
+                    } else {
+                        UpdatePhase.NEEDS_PERMISSION
+                    }
+                    break
+                }
+                DownloadManager.STATUS_FAILED -> {
+                    updatePhase = UpdatePhase.FAILED
+                    updateError = "La descarga se interrumpió. Puedes reintentarlo."
+                    break
+                }
+            }
+            delay(400)
+        }
+    }
+
     val colors = StudioTheme.colors
     val density = LocalDensity.current
 
@@ -203,7 +282,45 @@ fun MainStudioScaffold(viewModel: StudioViewModel) {
                 rootPosInRoot = coords.positionInRoot()
             }
     ) {
-        ModalNavigationDrawer(
+        // Diálogo de actualización, encima de todo (fuera del drawer y del Scaffold).
+        availableUpdate?.let { info ->
+            UpdateDialog(
+                info = info,
+                phase = updatePhase,
+                progress = updateProgress,
+                errorMessage = updateError,
+                canDismiss = !info.mandatory || updatePhase == UpdatePhase.READY_TO_INSTALL,
+                onDownload = {
+                    updateError = null
+                    val id = UpdateChecker.downloadApk(context, info)
+                    if (id == null) {
+                        updatePhase = UpdatePhase.FAILED
+                        updateError = "No se pudo iniciar la descarga."
+                    } else {
+                        downloadId = id
+                        updateProgress = 0f
+                        updatePhase = UpdatePhase.DOWNLOADING
+                    }
+                },
+                onInstall = {
+                    val apk = UpdateChecker.downloadedApk(context)
+                    val started = apk != null && UpdateChecker.installApk(context, apk)
+                    if (!started) {
+                        updatePhase = UpdatePhase.NEEDS_PERMISSION
+                    }
+                },
+                onOpenPermissionSettings = {
+                    UpdateChecker.openInstallPermissionScreen(context)
+                },
+                onDismiss = {
+                    UpdateChecker.skip(context, info)
+                    availableUpdate = null
+                    downloadId = null
+                }
+            )
+        }
+
+    ModalNavigationDrawer(
             drawerState = drawerState,
             gesturesEnabled = activeDrawerDrag == null,
             drawerContent = {
@@ -268,7 +385,7 @@ fun MainStudioScaffold(viewModel: StudioViewModel) {
                 )
             }
         ) {
-            Scaffold(
+    Scaffold(
                 containerColor = colors.bg,
                 contentWindowInsets = WindowInsets.safeDrawing,
                 snackbarHost = { SnackbarHost(snackbarHostState) }
@@ -379,6 +496,35 @@ fun MainStudioScaffold(viewModel: StudioViewModel) {
                         StudioDestination.Agents -> AgentsScreen(
                             settings = settingsState,
                             onSaveSettings = viewModel::saveAgentSettings,
+                            onOpenDrawer = openDrawerAction
+                        )
+
+                        StudioDestination.Settings -> SettingsScreen(
+                            updateState = settingsUpdateState,
+                            availableUpdate = availableUpdate,
+                            lastError = settingsUpdateError,
+                            onCheckUpdates = {
+                                settingsUpdateState = SettingsUpdateState.CHECKING
+                                checkJob?.cancel()
+                                checkJob = scope.launch {
+                                    val info = UpdateChecker.fetchLatest(context)
+                                    if (info == null) {
+                                        settingsUpdateState = SettingsUpdateState.ERROR
+                                        settingsUpdateError = "No se pudo conectar con el servidor de versiones."
+                                    } else if (!UpdateChecker.isNewer(info)) {
+                                        settingsUpdateState = SettingsUpdateState.UP_TO_DATE
+                                    } else {
+                                        availableUpdate = info
+                                        settingsUpdateState = SettingsUpdateState.AVAILABLE
+                                    }
+                                }
+                            },
+                            onDownloadUpdate = { info ->
+                                // Reutiliza el mismo flujo del diálogo: descarga + instala.
+                                availableUpdate = info
+                                updatePhase = UpdatePhase.AVAILABLE
+                                downloadId = null
+                            },
                             onOpenDrawer = openDrawerAction
                         )
                     }

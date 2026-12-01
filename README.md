@@ -4,6 +4,27 @@
 
 # ForgeStudio
 
+## Novedades v1.2 — actualizaciones dentro de la app
+
+- **Aviso de nueva versión al arrancar**: la app lee `update.json`, compara `versionCode` y muestra
+  un diálogo con las novedades.
+- **Descarga e instalación sin salir de la app** (`UpdateChecker` + `DownloadManager` + FileProvider),
+  con barra de progreso, reintento y permiso de "instalar apps desconocidas" gestionado.
+- **Pantalla Ajustes** con "Buscar actualizaciones" manual y la versión instalada.
+- El workflow publica el APK en una **release de GitHub** en cada push a `main`, que es lo que
+  consume `update.json`.
+
+### Cómo funciona el ciclo de actualización
+
+1. Cambias `versionCode`/`versionName` en `app/build.gradle.kts` y subes a `main`.
+2. El workflow compila y publica la release `vX.Y` con el APK dentro.
+3. Editas `update.json` con el nuevo `versionCode` y, si quieres, el changelog.
+4. Las apps instaladas lo detectan al abrir (o al pulsar en Ajustes) y ofrecen descargar.
+
+> El APK está firmado con el `debug.keystore`, así que Android solo lo actualiza si la versión
+> instalada se firmó con esa misma clave. Para publicar en Play Store hay que usar un keystore
+> de release y subir el AAB por la consola.
+
 ## Novedades v1.1 — Biblioteca con miniaturas + agente Bibliotecario
 
 - **240 diseños** (120 originales + 120 nuevos, 10 por categoría) en `model/catalog/PremiumDesignCatalog.kt`.

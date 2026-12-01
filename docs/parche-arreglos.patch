@@ -1,13 +1,105 @@
+diff --git a/.github/workflows/build-apk.yml b/.github/workflows/build-apk.yml
+index e840ac8..af6f6d5 100644
+--- a/.github/workflows/build-apk.yml
++++ b/.github/workflows/build-apk.yml
+@@ -2,6 +2,7 @@ name: Build Android APK
+ 
+ on:
+   push:
++    branches: [main]
+   pull_request:
+   workflow_dispatch:
+ 
+@@ -11,7 +12,7 @@ jobs:
+     runs-on: ubuntu-latest
+ 
+     permissions:
+-      contents: read
++      contents: write
+ 
+     steps:
+       - name: Descargar código del repositorio
+@@ -51,12 +52,13 @@ jobs:
+           fi
+ 
+       - name: Compilar APK instalable (assembleDebug)
+-        run: gradle :app:assembleDebug --no-daemon
++        run: gradle :app:assembleDebug --no-daemon --stacktrace
+ 
+       - name: Renombrar APK de salida
+         run: |
+           mkdir -p dist-apk
+           cp app/build/outputs/apk/debug/app-debug.apk dist-apk/ForgeStudio-debug.apk
++          ls -la dist-apk
+ 
+       - name: Subir APK como artefacto descargable
+         uses: actions/upload-artifact@v4
+@@ -64,3 +66,34 @@ jobs:
+           name: ForgeStudio-APK
+           path: dist-apk/ForgeStudio-debug.apk
+           retention-days: 30
++
++      # ── Publicación de la release que consume el actualizador in-app ──
++      # La app lee update.json -> apkUrl. Con `releases/latest/download/<archivo>`
++      # la URL es estable entre versiones, así que update.json casi nunca cambia
++      # (solo su versionCode al publicar una versión nueva).
++      - name: Leer versión del proyecto
++        if: github.event_name != 'pull_request'
++        id: version
++        run: |
++          CODE=$(grep -oP 'versionCode\s*=\s*\K[0-9]+' app/build.gradle.kts | head -1)
++          NAME=$(grep -oP 'versionName\s*=\s*"\K[^"]+' app/build.gradle.kts | head -1)
++          echo "code=$CODE" >> "$GITHUB_OUTPUT"
++          echo "name=$NAME" >> "$GITHUB_OUTPUT"
++          echo "Versión detectada: $NAME ($CODE)"
++
++      - name: Publicar release con el APK
++        if: github.event_name != 'pull_request'
++        uses: softprops/action-gh-release@v2
++        with:
++          tag_name: v${{ steps.version.outputs.name }}
++          name: ForgeStudio v${{ steps.version.outputs.name }}
++          body: |
++            APK de depuración firmado con el debug.keystore del repo.
++
++            La app lo detecta automáticamente: compara `versionCode` con el de
++            `update.json` y ofrece descargarlo desde dentro.
++          files: dist-apk/ForgeStudio-debug.apk
++          fail_on_unmatched_files: true
++          make_latest: true
++        env:
++          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 diff --git a/README.md b/README.md
-index 85d5c15..087fcc3 100644
+index 85d5c15..369ec34 100644
 --- a/README.md
 +++ b/README.md
-@@ -2,7 +2,24 @@
+@@ -2,7 +2,45 @@
  <img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
  </div>
  
 -# Run and deploy your AI Studio app
 +# ForgeStudio
++
++## Novedades v1.2 — actualizaciones dentro de la app
++
++- **Aviso de nueva versión al arrancar**: la app lee `update.json`, compara `versionCode` y muestra
++  un diálogo con las novedades.
++- **Descarga e instalación sin salir de la app** (`UpdateChecker` + `DownloadManager` + FileProvider),
++  con barra de progreso, reintento y permiso de "instalar apps desconocidas" gestionado.
++- **Pantalla Ajustes** con "Buscar actualizaciones" manual y la versión instalada.
++- El workflow publica el APK en una **release de GitHub** en cada push a `main`, que es lo que
++  consume `update.json`.
++
++### Cómo funciona el ciclo de actualización
++
++1. Cambias `versionCode`/`versionName` en `app/build.gradle.kts` y subes a `main`.
++2. El workflow compila y publica la release `vX.Y` con el APK dentro.
++3. Editas `update.json` con el nuevo `versionCode` y, si quieres, el changelog.
++4. Las apps instaladas lo detectan al abrir (o al pulsar en Ajustes) y ofrecen descargar.
++
++> El APK está firmado con el `debug.keystore`, así que Android solo lo actualiza si la versión
++> instalada se firmó con esa misma clave. Para publicar en Play Store hay que usar un keystore
++> de release y subir el AAB por la consola.
 +
 +## Novedades v1.1 — Biblioteca con miniaturas + agente Bibliotecario
 +
@@ -29,7 +121,7 @@ index 85d5c15..087fcc3 100644
  This contains everything you need to run your app locally.
  
 diff --git a/app/build.gradle.kts b/app/build.gradle.kts
-index 1e9eaa5..070f3e4 100644
+index 1e9eaa5..d6758d3 100644
 --- a/app/build.gradle.kts
 +++ b/app/build.gradle.kts
 @@ -16,8 +16,8 @@ android {
@@ -38,27 +130,118 @@ index 1e9eaa5..070f3e4 100644
      targetSdk = 36
 -    versionCode = 1
 -    versionName = "1.0"
-+    versionCode = 2
-+    versionName = "1.1"
++    versionCode = 3
++    versionName = "1.2"
  
      testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
    }
 diff --git a/app/src/main/java/com/example/MainActivity.kt b/app/src/main/java/com/example/MainActivity.kt
-index 36502fe..41743b2 100644
+index 36502fe..bbeba61 100644
 --- a/app/src/main/java/com/example/MainActivity.kt
 +++ b/app/src/main/java/com/example/MainActivity.kt
-@@ -23,8 +23,9 @@ import androidx.compose.material3.Icon
+@@ -1,5 +1,16 @@
+ package com.example
+ 
++import com.example.ui.screens.SettingsUpdateState
++import com.example.ui.screens.SettingsScreen
++import kotlinx.coroutines.Job
++import kotlinx.coroutines.delay
++import com.example.update.UpdateChecker
++import com.example.update.AppUpdateInfo
++import com.example.ui.components.UpdatePhase
++import com.example.ui.components.UpdateDialog
++import androidx.compose.ui.platform.LocalContext
++import android.content.Context
++import android.app.DownloadManager
+ import android.os.Bundle
+ import androidx.activity.ComponentActivity
+ import androidx.activity.compose.BackHandler
+@@ -23,8 +34,10 @@ import androidx.compose.material3.Icon
  import androidx.compose.material3.MaterialTheme
  import androidx.compose.material3.ModalNavigationDrawer
  import androidx.compose.material3.Scaffold
 +import androidx.compose.material3.SnackbarDuration
  import androidx.compose.material3.SnackbarHost
--import androidx.compose.material3.SnackbarHostState
+ import androidx.compose.material3.SnackbarHostState
 +import androidx.compose.material3.SnackbarResult
  import androidx.compose.material3.Surface
  import androidx.compose.material3.Text
  import androidx.compose.material3.rememberDrawerState
-@@ -140,13 +141,27 @@ fun MainStudioScaffold(viewModel: StudioViewModel) {
+@@ -131,6 +144,73 @@ fun MainStudioScaffold(viewModel: StudioViewModel) {
+     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
+     val coroutineScope = rememberCoroutineScope()
+     val snackbarHostState = remember { SnackbarHostState() }
++
++    // ───────── Actualizaciones: aviso + descarga dentro de la app ─────────
++    val context = LocalContext.current
++    var availableUpdate by remember { mutableStateOf<AppUpdateInfo?>(null) }
++    var updatePhase by remember { mutableStateOf(UpdatePhase.AVAILABLE) }
++    var updateProgress by remember { mutableStateOf(0f) }
++    var updateError by remember { mutableStateOf<String?>(null) }
++    var downloadId by remember { mutableStateOf<Long?>(null) }
++    var settingsUpdateState by remember { mutableStateOf(SettingsUpdateState.IDLE) }
++    var settingsUpdateError by remember { mutableStateOf<String?>(null) }
++    var checkJob by remember { mutableStateOf<Job?>(null) }
++    val scope = rememberCoroutineScope()
++
++    // Chequeo al arrancar (con throttle de 6 h en UpdateChecker).
++    LaunchedEffect(Unit) {
++        UpdateChecker.checkAutomatically(context)?.let { info ->
++            availableUpdate = info
++            updatePhase = UpdatePhase.AVAILABLE
++        }
++    }
++
++    // Vigila la descarga del DownloadManager y actualiza el progreso del diálogo.
++    LaunchedEffect(downloadId) {
++        val id = downloadId ?: return@LaunchedEffect
++        val manager = context.getSystemService(Context.DOWNLOAD_SERVICE) as? DownloadManager
++            ?: return@LaunchedEffect
++        while (true) {
++            val status = runCatching {
++                manager.query(DownloadManager.Query().setFilterById(id)).use { cursor ->
++                    if (cursor != null && cursor.moveToFirst()) {
++                        val bytesIndex = cursor.getColumnIndex(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR)
++                        val totalIndex = cursor.getColumnIndex(DownloadManager.COLUMN_TOTAL_SIZE_BYTES)
++                        val statusIndex = cursor.getColumnIndex(DownloadManager.COLUMN_STATUS)
++                        Triple(
++                            cursor.getLong(bytesIndex),
++                            cursor.getLong(totalIndex),
++                            cursor.getInt(statusIndex)
++                        )
++                    } else {
++                        null
++                    }
++                }
++            }.getOrNull() ?: break
++
++            val (downloaded, total, status) = status
++            if (total > 0) updateProgress = (downloaded.toFloat() / total.toFloat()).coerceIn(0f, 1f)
++
++            when (status) {
++                DownloadManager.STATUS_SUCCESSFUL -> {
++                    // Si el usuario aún no autorizó instalar apps desconocidas, lo mandamos a ajustes.
++                    updatePhase = if (UpdateChecker.canInstallPackages(context)) {
++                        UpdatePhase.READY_TO_INSTALL
++                    } else {
++                        UpdatePhase.NEEDS_PERMISSION
++                    }
++                    break
++                }
++                DownloadManager.STATUS_FAILED -> {
++                    updatePhase = UpdatePhase.FAILED
++                    updateError = "La descarga se interrumpió. Puedes reintentarlo."
++                    break
++                }
++            }
++            delay(400)
++        }
++    }
++
+     val colors = StudioTheme.colors
+     val density = LocalDensity.current
+ 
+@@ -140,13 +220,27 @@ fun MainStudioScaffold(viewModel: StudioViewModel) {
      var activeDrawerDrag by remember { mutableStateOf<ActiveDrawerComponentDrag?>(null) }
  
      val personalLibraryCount = (libraryState as? StudioUiState.Success)?.data?.size ?: 0
@@ -89,7 +272,63 @@ index 36502fe..41743b2 100644
              viewModel.consumeStatusMessage()
          }
      }
-@@ -337,6 +352,12 @@ fun MainStudioScaffold(viewModel: StudioViewModel) {
+@@ -188,7 +282,45 @@ fun MainStudioScaffold(viewModel: StudioViewModel) {
+                 rootPosInRoot = coords.positionInRoot()
+             }
+     ) {
+-        ModalNavigationDrawer(
++        // Diálogo de actualización, encima de todo (fuera del drawer y del Scaffold).
++        availableUpdate?.let { info ->
++            UpdateDialog(
++                info = info,
++                phase = updatePhase,
++                progress = updateProgress,
++                errorMessage = updateError,
++                canDismiss = !info.mandatory || updatePhase == UpdatePhase.READY_TO_INSTALL,
++                onDownload = {
++                    updateError = null
++                    val id = UpdateChecker.downloadApk(context, info)
++                    if (id == null) {
++                        updatePhase = UpdatePhase.FAILED
++                        updateError = "No se pudo iniciar la descarga."
++                    } else {
++                        downloadId = id
++                        updateProgress = 0f
++                        updatePhase = UpdatePhase.DOWNLOADING
++                    }
++                },
++                onInstall = {
++                    val apk = UpdateChecker.downloadedApk(context)
++                    val started = apk != null && UpdateChecker.installApk(context, apk)
++                    if (!started) {
++                        updatePhase = UpdatePhase.NEEDS_PERMISSION
++                    }
++                },
++                onOpenPermissionSettings = {
++                    UpdateChecker.openInstallPermissionScreen(context)
++                },
++                onDismiss = {
++                    UpdateChecker.skip(context, info)
++                    availableUpdate = null
++                    downloadId = null
++                }
++            )
++        }
++
++    ModalNavigationDrawer(
+             drawerState = drawerState,
+             gesturesEnabled = activeDrawerDrag == null,
+             drawerContent = {
+@@ -253,7 +385,7 @@ fun MainStudioScaffold(viewModel: StudioViewModel) {
+                 )
+             }
+         ) {
+-            Scaffold(
++    Scaffold(
+                 containerColor = colors.bg,
+                 contentWindowInsets = WindowInsets.safeDrawing,
+                 snackbarHost = { SnackbarHost(snackbarHostState) }
+@@ -337,6 +469,12 @@ fun MainStudioScaffold(viewModel: StudioViewModel) {
                                  viewModel.saveLibraryComponent(name, cat, desc, html, css, js)
                              },
                              onDeleteComponent = viewModel::deleteLibraryComponent,
@@ -102,6 +341,42 @@ index 36502fe..41743b2 100644
                              onInsertTemplate = { template ->
                                  viewModel.insertPageTemplate(template)
                                  currentRoute = StudioDestination.VisualEditor.route
+@@ -360,6 +498,35 @@ fun MainStudioScaffold(viewModel: StudioViewModel) {
+                             onSaveSettings = viewModel::saveAgentSettings,
+                             onOpenDrawer = openDrawerAction
+                         )
++
++                        StudioDestination.Settings -> SettingsScreen(
++                            updateState = settingsUpdateState,
++                            availableUpdate = availableUpdate,
++                            lastError = settingsUpdateError,
++                            onCheckUpdates = {
++                                settingsUpdateState = SettingsUpdateState.CHECKING
++                                checkJob?.cancel()
++                                checkJob = scope.launch {
++                                    val info = UpdateChecker.fetchLatest(context)
++                                    if (info == null) {
++                                        settingsUpdateState = SettingsUpdateState.ERROR
++                                        settingsUpdateError = "No se pudo conectar con el servidor de versiones."
++                                    } else if (!UpdateChecker.isNewer(info)) {
++                                        settingsUpdateState = SettingsUpdateState.UP_TO_DATE
++                                    } else {
++                                        availableUpdate = info
++                                        settingsUpdateState = SettingsUpdateState.AVAILABLE
++                                    }
++                                }
++                            },
++                            onDownloadUpdate = { info ->
++                                // Reutiliza el mismo flujo del diálogo: descarga + instala.
++                                availableUpdate = info
++                                updatePhase = UpdatePhase.AVAILABLE
++                                downloadId = null
++                            },
++                            onOpenDrawer = openDrawerAction
++                        )
+                     }
+                 }
+             }
 diff --git a/app/src/main/java/com/example/ai/LibraryLibrarian.kt b/app/src/main/java/com/example/ai/LibraryLibrarian.kt
 new file mode 100644
 index 0000000..59d1c9d
@@ -3762,18 +4037,75 @@ index 0000000..b801909
 +        viewportWidthPx = 390
 +    )
 diff --git a/app/src/main/java/com/example/ui/components/StudioNavigationDrawer.kt b/app/src/main/java/com/example/ui/components/StudioNavigationDrawer.kt
-index 5c28919..56083ed 100644
+index 5c28919..f869ce5 100644
 --- a/app/src/main/java/com/example/ui/components/StudioNavigationDrawer.kt
 +++ b/app/src/main/java/com/example/ui/components/StudioNavigationDrawer.kt
-@@ -78,6 +78,7 @@ import androidx.compose.ui.platform.testTag
+@@ -2,6 +2,7 @@ package com.example.ui.components
+ 
+ import androidx.compose.animation.animateColorAsState
+ import androidx.compose.foundation.BorderStroke
++import androidx.compose.foundation.Image
+ import androidx.compose.foundation.clickable
+ import androidx.compose.foundation.gestures.detectDragGestures
+ import androidx.compose.foundation.layout.Arrangement
+@@ -37,6 +38,7 @@ import androidx.compose.material.icons.filled.Image
+ import androidx.compose.material.icons.filled.Label
+ import androidx.compose.material.icons.filled.LightMode
+ import androidx.compose.material.icons.filled.Lock
++import androidx.compose.material.icons.filled.Settings
+ import androidx.compose.material.icons.filled.SmartButton
+ import androidx.compose.material.icons.filled.TextFields
+ import androidx.compose.material.icons.filled.Title
+@@ -47,6 +49,7 @@ import androidx.compose.material.icons.outlined.DesignServices
+ import androidx.compose.material.icons.outlined.FolderCopy
+ import androidx.compose.material.icons.outlined.Groups
+ import androidx.compose.material.icons.outlined.Widgets
++import androidx.compose.material.icons.outlined.Settings
+ import androidx.compose.material3.Button
+ import androidx.compose.material3.ButtonDefaults
+ import androidx.compose.material3.HorizontalDivider
+@@ -75,6 +78,7 @@ import androidx.compose.ui.input.pointer.pointerInput
+ import androidx.compose.ui.layout.onGloballyPositioned
+ import androidx.compose.ui.layout.positionInRoot
+ import androidx.compose.ui.platform.testTag
++import androidx.compose.ui.res.painterResource
  import androidx.compose.ui.res.stringResource
  import androidx.compose.ui.text.font.FontWeight
  import androidx.compose.ui.text.style.TextOverflow
-+import androidx.compose.ui.res.painterResource
- import androidx.compose.ui.unit.dp
- import androidx.compose.ui.unit.sp
- import com.example.R
-@@ -248,10 +249,14 @@ private fun StudioDrawerContent(
+@@ -127,6 +131,14 @@ sealed class StudioDestination(
+         unselectedIcon = Icons.Outlined.FolderCopy
+     )
+ 
++    data object Settings : StudioDestination(
++        route = "settings",
++        label = "Ajustes",
++        subtitle = "Actualizaciones y preferencias",
++        selectedIcon = Icons.Filled.Settings,
++        unselectedIcon = Icons.Outlined.Settings
++    )
++
+     data object Agents : StudioDestination(
+         route = "agents",
+         label = "Agentes IA",
+@@ -146,7 +158,8 @@ sealed class StudioDestination(
+         val secondaryDestinations: List<StudioDestination> by lazy {
+             listOf(
+                 Projects,
+-                Agents
++                Agents,
++                Settings
+             )
+         }
+ 
+@@ -154,6 +167,7 @@ sealed class StudioDestination(
+             ComponentLibrary.route -> ComponentLibrary
+             Projects.route -> Projects
+             Agents.route -> Agents
++            Settings.route -> Settings
+             else -> VisualEditor
+         }
+     }
+@@ -248,10 +262,14 @@ private fun StudioDrawerContent(
                  horizontalArrangement = Arrangement.spacedBy(10.dp),
                  modifier = Modifier.weight(1f)
              ) {
@@ -3792,6 +4124,308 @@ index 5c28919..56083ed 100644
                  )
                  Column {
                      Text(
+diff --git a/app/src/main/java/com/example/ui/components/UpdateDialog.kt b/app/src/main/java/com/example/ui/components/UpdateDialog.kt
+new file mode 100644
+index 0000000..535353e
+--- /dev/null
++++ b/app/src/main/java/com/example/ui/components/UpdateDialog.kt
+@@ -0,0 +1,296 @@
++package com.example.ui.components
++
++import androidx.compose.foundation.BorderStroke
++import androidx.compose.foundation.background
++import androidx.compose.foundation.layout.Arrangement
++import androidx.compose.foundation.layout.Box
++import androidx.compose.foundation.layout.Column
++import androidx.compose.foundation.layout.Row
++import androidx.compose.foundation.layout.Spacer
++import androidx.compose.foundation.layout.fillMaxWidth
++import androidx.compose.foundation.layout.height
++import androidx.compose.foundation.layout.padding
++import androidx.compose.foundation.layout.size
++import androidx.compose.foundation.layout.width
++import androidx.compose.foundation.shape.RoundedCornerShape
++import androidx.compose.material.icons.Icons
++import androidx.compose.material.icons.filled.CheckCircle
++import androidx.compose.material.icons.filled.CloudDownload
++import androidx.compose.material.icons.filled.SystemUpdate
++import androidx.compose.material3.Button
++import androidx.compose.material3.ButtonDefaults
++import androidx.compose.material3.CircularProgressIndicator
++import androidx.compose.material3.Icon
++import androidx.compose.material3.LinearProgressIndicator
++import androidx.compose.material3.MaterialTheme
++import androidx.compose.material3.Surface
++import androidx.compose.material3.Text
++import androidx.compose.material3.TextButton
++import androidx.compose.runtime.Composable
++import androidx.compose.ui.Alignment
++import androidx.compose.ui.Modifier
++import androidx.compose.ui.graphics.Color
++import androidx.compose.ui.platform.testTag
++import androidx.compose.ui.text.font.FontWeight
++import androidx.compose.ui.unit.dp
++import androidx.compose.ui.window.Dialog
++import androidx.compose.ui.window.DialogProperties
++import com.example.ui.theme.DeveloperCyan
++import com.example.ui.theme.ForgeOrange
++import com.example.ui.theme.QaEmerald
++import com.example.ui.theme.StudioTheme
++import com.example.update.AppUpdateInfo
++
++/** Estado en el que se encuentra el flujo de actualización. */
++enum class UpdatePhase { AVAILABLE, DOWNLOADING, READY_TO_INSTALL, NEEDS_PERMISSION, FAILED }
++
++/**
++ * Diálogo de actualización: cuenta qué trae la versión nueva, descarga el APK dentro
++ * de la app y ofrece instalarlo. No manda a nadie al navegador.
++ */
++@Composable
++fun UpdateDialog(
++    info: AppUpdateInfo,
++    phase: UpdatePhase,
++    progress: Float,
++    errorMessage: String? = null,
++    onDownload: () -> Unit,
++    onInstall: () -> Unit,
++    onOpenPermissionSettings: () -> Unit,
++    onDismiss: () -> Unit,
++    canDismiss: Boolean = true
++) {
++    val colors = StudioTheme.colors
++    Dialog(
++        onDismissRequest = { if (canDismiss) onDismiss() },
++        properties = DialogProperties(dismissOnBackPress = canDismiss, dismissOnClickOutside = canDismiss)
++    ) {
++        Surface(
++            color = colors.surface,
++            shape = RoundedCornerShape(24.dp),
++            border = BorderStroke(1.dp, colors.border),
++            modifier = Modifier
++                .fillMaxWidth()
++                .padding(8.dp)
++                .testTag("update_dialog")
++        ) {
++            Column(
++                modifier = Modifier.padding(22.dp),
++                verticalArrangement = Arrangement.spacedBy(14.dp)
++            ) {
++                Row(verticalAlignment = Alignment.CenterVertically) {
++                    Surface(
++                        color = ForgeOrange.copy(alpha = 0.14f),
++                        shape = RoundedCornerShape(14.dp)
++                    ) {
++                        Icon(
++                            imageVector = Icons.Filled.SystemUpdate,
++                            contentDescription = null,
++                            tint = ForgeOrange,
++                            modifier = Modifier
++                                .padding(10.dp)
++                                .size(24.dp)
++                        )
++                    }
++                    Spacer(Modifier.width(12.dp))
++                    Column(modifier = Modifier.weight(1f)) {
++                        Text(
++                            text = "Nueva versión ${info.versionName}",
++                            style = MaterialTheme.typography.titleMedium,
++                            fontWeight = FontWeight.Bold,
++                            color = colors.textPrimary
++                        )
++                        Text(
++                            text = if (info.mandatory) "Actualización obligatoria" else "Actualización disponible",
++                            style = MaterialTheme.typography.labelSmall,
++                            color = if (info.mandatory) ForgeOrange else colors.textSecondary
++                        )
++                    }
++                }
++
++                if (info.changelog.isNotEmpty()) {
++                    Surface(
++                        color = colors.surfaceElevated,
++                        shape = RoundedCornerShape(14.dp),
++                        border = BorderStroke(1.dp, colors.border),
++                        modifier = Modifier.fillMaxWidth()
++                    ) {
++                        Column(
++                            modifier = Modifier.padding(12.dp),
++                            verticalArrangement = Arrangement.spacedBy(6.dp)
++                        ) {
++                            Text(
++                                text = "Qué hay de nuevo",
++                                style = MaterialTheme.typography.labelMedium,
++                                fontWeight = FontWeight.Bold,
++                                color = colors.accentLabel
++                            )
++                            info.changelog.take(6).forEach { line ->
++                                Row {
++                                    Text(
++                                        text = "·  ",
++                                        style = MaterialTheme.typography.bodySmall,
++                                        color = ForgeOrange
++                                    )
++                                    Text(
++                                        text = line,
++                                        style = MaterialTheme.typography.bodySmall,
++                                        color = colors.textSecondary
++                                    )
++                                }
++                            }
++                        }
++                    }
++                }
++
++                when (phase) {
++                    UpdatePhase.DOWNLOADING -> {
++                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
++                            LinearProgressIndicator(
++                                progress = { progress.coerceIn(0f, 1f) },
++                                color = ForgeOrange,
++                                trackColor = colors.surfaceHighest,
++                                modifier = Modifier
++                                    .fillMaxWidth()
++                                    .height(8.dp)
++                            )
++                            Text(
++                                text = if (progress > 0f) "Descargando… ${(progress * 100).toInt()}%"
++                                else "Preparando la descarga…",
++                                style = MaterialTheme.typography.labelSmall,
++                                color = colors.textSecondary
++                            )
++                        }
++                    }
++
++                    UpdatePhase.READY_TO_INSTALL -> StatusRow(
++                        icon = Icons.Filled.CheckCircle,
++                        tint = QaEmerald,
++                        title = "Descarga completa",
++                        subtitle = "Android pedirá confirmación para instalar el APK."
++                    )
++
++                    UpdatePhase.NEEDS_PERMISSION -> StatusRow(
++                        icon = Icons.Filled.SystemUpdate,
++                        tint = DeveloperCyan,
++                        title = "Falta un permiso",
++                        subtitle = "Permite «Instalar apps desconocidas» para TallerUI y vuelve aquí."
++                    )
++
++                    UpdatePhase.FAILED -> StatusRow(
++                        icon = Icons.Filled.SystemUpdate,
++                        tint = colors.textMuted,
++                        title = "No se pudo actualizar",
++                        subtitle = errorMessage ?: "Revisa tu conexión e inténtalo otra vez."
++                    )
++
++                    UpdatePhase.AVAILABLE -> Unit
++                }
++
++                Row(
++                    modifier = Modifier.fillMaxWidth(),
++                    horizontalArrangement = Arrangement.spacedBy(8.dp)
++                ) {
++                    if (canDismiss) {
++                        TextButton(
++                            onClick = onDismiss,
++                            modifier = Modifier.weight(1f)
++                        ) {
++                            Text(
++                                text = "Ahora no",
++                                color = colors.textSecondary,
++                                fontWeight = FontWeight.SemiBold
++                            )
++                        }
++                    }
++
++                    Button(
++                        onClick = when (phase) {
++                            UpdatePhase.READY_TO_INSTALL -> onInstall
++                            UpdatePhase.NEEDS_PERMISSION -> onOpenPermissionSettings
++                            else -> onDownload
++                        },
++                        enabled = phase != UpdatePhase.DOWNLOADING,
++                        shape = RoundedCornerShape(50),
++                        colors = ButtonDefaults.buttonColors(
++                            containerColor = if (phase == UpdatePhase.READY_TO_INSTALL) QaEmerald else ForgeOrange,
++                            contentColor = if (phase == UpdatePhase.READY_TO_INSTALL) Color(0xFF04231A) else Color.White
++                        ),
++                        modifier = Modifier
++                            .weight(1.4f)
++                            .testTag("update_action_button")
++                    ) {
++                        when (phase) {
++                            UpdatePhase.DOWNLOADING -> {
++                                CircularProgressIndicator(
++                                    modifier = Modifier.size(16.dp),
++                                    color = Color.White,
++                                    strokeWidth = 2.dp
++                                )
++                            }
++
++                            UpdatePhase.READY_TO_INSTALL -> {
++                                Icon(Icons.Filled.CheckCircle, contentDescription = null, modifier = Modifier.size(18.dp))
++                                Spacer(Modifier.width(6.dp))
++                                Text("Instalar ahora", fontWeight = FontWeight.Bold)
++                            }
++
++                            UpdatePhase.NEEDS_PERMISSION -> {
++                                Text("Abrir ajustes", fontWeight = FontWeight.Bold)
++                            }
++
++                            else -> {
++                                Icon(Icons.Filled.CloudDownload, contentDescription = null, modifier = Modifier.size(18.dp))
++                                Spacer(Modifier.width(6.dp))
++                                Text(
++                                    text = if (phase == UpdatePhase.FAILED) "Reintentar" else "Descargar",
++                                    fontWeight = FontWeight.Bold
++                                )
++                            }
++                        }
++                    }
++                }
++
++                Text(
++                    text = "Se descarga dentro de la app · APK firmado con tu debug.keystore",
++                    style = MaterialTheme.typography.labelSmall,
++                    color = colors.textMuted
++                )
++            }
++        }
++    }
++}
++
++@Composable
++private fun StatusRow(
++    icon: androidx.compose.ui.graphics.vector.ImageVector,
++    tint: Color,
++    title: String,
++    subtitle: String
++) {
++    val colors = StudioTheme.colors
++    Row(verticalAlignment = Alignment.CenterVertically) {
++        Box(
++            modifier = Modifier
++                .size(34.dp)
++                .background(tint.copy(alpha = 0.14f), RoundedCornerShape(10.dp)),
++            contentAlignment = Alignment.Center
++        ) {
++            Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp))
++        }
++        Spacer(Modifier.width(10.dp))
++        Column {
++            Text(
++                text = title,
++                style = MaterialTheme.typography.bodySmall,
++                fontWeight = FontWeight.Bold,
++                color = colors.textPrimary
++            )
++            Text(
++                text = subtitle,
++                style = MaterialTheme.typography.labelSmall,
++                color = colors.textSecondary
++            )
++        }
++    }
++}
 diff --git a/app/src/main/java/com/example/ui/screens/LibraryScreen.kt b/app/src/main/java/com/example/ui/screens/LibraryScreen.kt
 index aec963c..2627c26 100644
 --- a/app/src/main/java/com/example/ui/screens/LibraryScreen.kt
@@ -4789,6 +5423,555 @@ index f5f9a0f..08fc5f5 100644
  }
  
  @Composable
+diff --git a/app/src/main/java/com/example/ui/screens/SettingsScreen.kt b/app/src/main/java/com/example/ui/screens/SettingsScreen.kt
+new file mode 100644
+index 0000000..208fb8a
+--- /dev/null
++++ b/app/src/main/java/com/example/ui/screens/SettingsScreen.kt
+@@ -0,0 +1,307 @@
++package com.example.ui.screens
++
++import androidx.compose.foundation.BorderStroke
++import androidx.compose.foundation.background
++import androidx.compose.foundation.layout.Arrangement
++import androidx.compose.foundation.layout.Box
++import androidx.compose.foundation.layout.Column
++import androidx.compose.foundation.layout.Row
++import androidx.compose.foundation.layout.Spacer
++import androidx.compose.foundation.layout.fillMaxSize
++import androidx.compose.foundation.layout.fillMaxWidth
++import androidx.compose.foundation.layout.height
++import androidx.compose.foundation.layout.padding
++import androidx.compose.foundation.layout.size
++import androidx.compose.foundation.layout.width
++import androidx.compose.foundation.rememberScrollState
++import androidx.compose.foundation.shape.RoundedCornerShape
++import androidx.compose.foundation.verticalScroll
++import androidx.compose.material.icons.Icons
++import androidx.compose.material.icons.filled.CheckCircle
++import androidx.compose.material.icons.filled.CloudDownload
++import androidx.compose.material.icons.filled.Menu
++import androidx.compose.material.icons.filled.Refresh
++import androidx.compose.material.icons.filled.SystemUpdate
++import androidx.compose.material3.Button
++import androidx.compose.material3.ButtonDefaults
++import androidx.compose.material3.CircularProgressIndicator
++import androidx.compose.material3.Icon
++import androidx.compose.material3.IconButton
++import androidx.compose.material3.MaterialTheme
++import androidx.compose.material3.Surface
++import androidx.compose.material3.Text
++import androidx.compose.runtime.Composable
++import androidx.compose.ui.Alignment
++import androidx.compose.ui.Modifier
++import androidx.compose.ui.graphics.Color
++import androidx.compose.ui.platform.testTag
++import androidx.compose.ui.text.font.FontWeight
++import androidx.compose.ui.unit.dp
++import com.example.BuildConfig
++import com.example.ui.theme.DesignerViolet
++import com.example.ui.theme.DeveloperCyan
++import com.example.ui.theme.ForgeOrange
++import com.example.ui.theme.QaEmerald
++import com.example.ui.theme.StudioTheme
++import com.example.update.AppUpdateInfo
++
++/** Estados de la tarjeta de actualización dentro de Ajustes. */
++enum class SettingsUpdateState { IDLE, CHECKING, UP_TO_DATE, AVAILABLE, ERROR }
++
++/**
++ * Pantalla de Ajustes. De momento su función principal es el control de
++ * actualizaciones: comprobar a mano, ver la versión instalada y descargar
++ * la nueva sin salir de la app.
++ */
++@Composable
++fun SettingsScreen(
++    updateState: SettingsUpdateState,
++    availableUpdate: AppUpdateInfo?,
++    lastError: String? = null,
++    onCheckUpdates: () -> Unit,
++    onDownloadUpdate: (AppUpdateInfo) -> Unit,
++    onOpenDrawer: (() -> Unit)? = null,
++    modifier: Modifier = Modifier
++) {
++    val colors = StudioTheme.colors
++
++    Column(
++        modifier = modifier
++            .fillMaxSize()
++            .background(colors.bg)
++            .verticalScroll(rememberScrollState())
++            .padding(horizontal = 16.dp, vertical = 14.dp),
++        verticalArrangement = Arrangement.spacedBy(14.dp)
++    ) {
++        Row(verticalAlignment = Alignment.CenterVertically) {
++            if (onOpenDrawer != null) {
++                IconButton(onClick = onOpenDrawer) {
++                    Icon(Icons.Filled.Menu, contentDescription = "Menú", tint = colors.textPrimary)
++                }
++            }
++            Column {
++                Text(
++                    text = "Ajustes",
++                    style = MaterialTheme.typography.titleLarge,
++                    fontWeight = FontWeight.Bold,
++                    color = colors.textPrimary
++                )
++                Text(
++                    text = "Versión y preferencias de la app",
++                    style = MaterialTheme.typography.labelSmall,
++                    color = colors.textSecondary
++                )
++            }
++        }
++
++        // ── Tarjeta de actualizaciones ──
++        Surface(
++            color = colors.surface,
++            shape = RoundedCornerShape(20.dp),
++            border = BorderStroke(1.dp, colors.border),
++            modifier = Modifier
++                .fillMaxWidth()
++                .testTag("settings_update_card")
++        ) {
++            Column(
++                modifier = Modifier.padding(16.dp),
++                verticalArrangement = Arrangement.spacedBy(12.dp)
++            ) {
++                Row(verticalAlignment = Alignment.CenterVertically) {
++                    Box(
++                        modifier = Modifier
++                            .size(40.dp)
++                            .background(ForgeOrange.copy(alpha = 0.14f), RoundedCornerShape(12.dp)),
++                        contentAlignment = Alignment.Center
++                    ) {
++                        Icon(
++                            Icons.Filled.SystemUpdate,
++                            contentDescription = null,
++                            tint = ForgeOrange,
++                            modifier = Modifier.size(20.dp)
++                        )
++                    }
++                    Spacer(Modifier.width(12.dp))
++                    Column(modifier = Modifier.weight(1f)) {
++                        Text(
++                            text = "Actualizaciones",
++                            style = MaterialTheme.typography.titleSmall,
++                            fontWeight = FontWeight.Bold,
++                            color = colors.textPrimary
++                        )
++                        Text(
++                            text = "Instalada: v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
++                            style = MaterialTheme.typography.labelSmall,
++                            color = colors.textSecondary
++                        )
++                    }
++                }
++
++                when (updateState) {
++                    SettingsUpdateState.CHECKING -> Row(verticalAlignment = Alignment.CenterVertically) {
++                        CircularProgressIndicator(
++                            modifier = Modifier.size(16.dp),
++                            color = ForgeOrange,
++                            strokeWidth = 2.dp
++                        )
++                        Spacer(Modifier.width(8.dp))
++                        Text(
++                            text = "Buscando actualizaciones…",
++                            style = MaterialTheme.typography.bodySmall,
++                            color = colors.textSecondary
++                        )
++                    }
++
++                    SettingsUpdateState.UP_TO_DATE -> InfoRow(
++                        text = "Tienes la última versión",
++                        tint = QaEmerald,
++                        icon = Icons.Filled.CheckCircle
++                    )
++
++                    SettingsUpdateState.ERROR -> InfoRow(
++                        text = lastError ?: "No se pudo comprobar. Revisa tu conexión.",
++                        tint = colors.textMuted,
++                        icon = Icons.Filled.Refresh
++                    )
++
++                    SettingsUpdateState.AVAILABLE -> {
++                        availableUpdate?.let { info ->
++                            Surface(
++                                color = colors.surfaceElevated,
++                                shape = RoundedCornerShape(14.dp),
++                                border = BorderStroke(1.dp, ForgeOrange.copy(alpha = 0.45f)),
++                                modifier = Modifier.fillMaxWidth()
++                            ) {
++                                Column(
++                                    modifier = Modifier.padding(12.dp),
++                                    verticalArrangement = Arrangement.spacedBy(6.dp)
++                                ) {
++                                    Text(
++                                        text = "Disponible la v${info.versionName}",
++                                        style = MaterialTheme.typography.bodyMedium,
++                                        fontWeight = FontWeight.Bold,
++                                        color = colors.textPrimary
++                                    )
++                                    info.changelog.take(5).forEach { line ->
++                                        Text(
++                                            text = "·  $line",
++                                            style = MaterialTheme.typography.labelSmall,
++                                            color = colors.textSecondary
++                                        )
++                                    }
++                                }
++                            }
++                            Button(
++                                onClick = { onDownloadUpdate(info) },
++                                shape = RoundedCornerShape(50),
++                                colors = ButtonDefaults.buttonColors(
++                                    containerColor = ForgeOrange,
++                                    contentColor = Color.White
++                                ),
++                                modifier = Modifier
++                                    .fillMaxWidth()
++                                    .testTag("settings_download_update")
++                            ) {
++                                Icon(Icons.Filled.CloudDownload, contentDescription = null, modifier = Modifier.size(18.dp))
++                                Spacer(Modifier.width(8.dp))
++                                Text("Descargar e instalar", fontWeight = FontWeight.Bold)
++                            }
++                        }
++                    }
++
++                    SettingsUpdateState.IDLE -> Unit
++                }
++
++                if (updateState != SettingsUpdateState.CHECKING && updateState != SettingsUpdateState.AVAILABLE) {
++                    Button(
++                        onClick = onCheckUpdates,
++                        shape = RoundedCornerShape(50),
++                        colors = ButtonDefaults.buttonColors(
++                            containerColor = colors.surfaceHighest,
++                            contentColor = colors.textPrimary
++                        ),
++                        modifier = Modifier
++                            .fillMaxWidth()
++                            .testTag("settings_check_updates")
++                    ) {
++                        Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
++                        Spacer(Modifier.width(8.dp))
++                        Text("Buscar actualizaciones", fontWeight = FontWeight.SemiBold)
++                    }
++                }
++
++                Text(
++                    text = "La app comprueba sola al arrancar (máx. 1 vez cada 6 h) y descarga el APK dentro de la app.",
++                    style = MaterialTheme.typography.labelSmall,
++                    color = colors.textMuted
++                )
++            }
++        }
++
++        // ── Información del build ──
++        Surface(
++            color = colors.surface,
++            shape = RoundedCornerShape(20.dp),
++            border = BorderStroke(1.dp, colors.border),
++            modifier = Modifier.fillMaxWidth()
++        ) {
++            Column(
++                modifier = Modifier.padding(16.dp),
++                verticalArrangement = Arrangement.spacedBy(10.dp)
++            ) {
++                Text(
++                    text = "Información",
++                    style = MaterialTheme.typography.titleSmall,
++                    fontWeight = FontWeight.Bold,
++                    color = colors.textPrimary
++                )
++                InfoLine("Versión", "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
++                InfoLine("Canal", if (BuildConfig.DEBUG) "Depuración (APK de GitHub)" else "Producción")
++                InfoLine("Aplicación", BuildConfig.APPLICATION_ID)
++                InfoLine("Biblioteca", "240 diseños · 12 categorías", DesignerViolet)
++                InfoLine("Exportación", "Web + APK", DeveloperCyan)
++            }
++        }
++
++        Spacer(Modifier.height(8.dp))
++    }
++}
++
++@Composable
++private fun InfoRow(
++    text: String,
++    tint: Color,
++    icon: androidx.compose.ui.graphics.vector.ImageVector
++) {
++    val colors = StudioTheme.colors
++    Row(verticalAlignment = Alignment.CenterVertically) {
++        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(16.dp))
++        Spacer(Modifier.width(7.dp))
++        Text(
++            text = text,
++            style = MaterialTheme.typography.bodySmall,
++            color = colors.textSecondary
++        )
++    }
++}
++
++@Composable
++private fun InfoLine(label: String, value: String, valueColor: Color? = null) {
++    val colors = StudioTheme.colors
++    Row(
++        modifier = Modifier.fillMaxWidth(),
++        horizontalArrangement = Arrangement.SpaceBetween
++    ) {
++        Text(
++            text = label,
++            style = MaterialTheme.typography.labelMedium,
++            color = colors.textMuted
++        )
++        Text(
++            text = value,
++            style = MaterialTheme.typography.labelMedium,
++            fontWeight = FontWeight.SemiBold,
++            color = valueColor ?: colors.textPrimary
++        )
++    }
++}
+diff --git a/app/src/main/java/com/example/update/UpdateChecker.kt b/app/src/main/java/com/example/update/UpdateChecker.kt
+new file mode 100644
+index 0000000..732afee
+--- /dev/null
++++ b/app/src/main/java/com/example/update/UpdateChecker.kt
+@@ -0,0 +1,230 @@
++package com.example.update
++
++import android.app.DownloadManager
++import android.content.Context
++import android.content.Intent
++import android.net.Uri
++import android.os.Build
++import android.os.Environment
++import android.provider.Settings
++import androidx.core.content.FileProvider
++import com.example.BuildConfig
++import kotlinx.coroutines.Dispatchers
++import kotlinx.coroutines.withContext
++import org.json.JSONObject
++import java.io.File
++import java.net.HttpURLConnection
++import java.net.URL
++
++/**
++ * Una versión publicada del APK, tal y como la describe `update.json`.
++ *
++ * Formato esperado (un JSON estático en el repo o en cualquier URL):
++ * {
++ *   "versionCode": 3,
++ *   "versionName": "1.2",
++ *   "apkUrl": "https://github.com/<usuario>/<repo>/releases/download/v1.2/app-debug.apk",
++ *   "changelog": ["Miniaturas en la biblioteca", "Agente Bibliotecario", "..."],
++ *   "mandatory": false
++ * }
++ */
++data class AppUpdateInfo(
++    val versionCode: Int,
++    val versionName: String,
++    val apkUrl: String,
++    val changelog: List<String> = emptyList(),
++    val mandatory: Boolean = false
++)
++
++/**
++ * Comprueba si hay una versión nueva del APK y, si la hay, la descarga con
++ * [DownloadManager] y lanza el instalador del sistema.
++ *
++ * Diseño:
++ *  - Sin dependencias nuevas (org.json y DownloadManager vienen con Android).
++ *  - Timeouts cortos y `runCatching`: un fallo de red NUNCA debe romper la app.
++ *  - La URL del JSON y la del APK se pueden sobreescribir sin recompilar usando
++ *    `adb shell setprop debug.forge.update_url <url>` (solo builds debug).
++ *  - El APK va a `files/updates/` (privado) y se expone con el FileProvider que
++ *    ya declaraba el manifest, así que no hace falta ningún proveedor extra.
++ */
++object UpdateChecker {
++
++    private const val TAG = "UpdateChecker"
++    private const val PREF_NAME = "forge_updates"
++    private const val PREF_LAST_CHECK = "last_check_millis"
++    private const val PREF_SKIPPED_CODE = "skipped_version_code"
++    private const val MIN_HOURS_BETWEEN_CHECKS = 6
++
++    /**
++     * URL del índice de versiones.
++     *
++     * Ajústala a tu repo: `raw.githubusercontent.com/<usuario>/<repo>/main/update.json`.
++     * Si el archivo no existe todavía, el chequeo falla en silencio (así se puede
++     * subir el código antes de crear el JSON).
++     */
++    const val DEFAULT_UPDATE_MANIFEST_URL =
++        "https://raw.githubusercontent.com/Criptobox/disean-/main/update.json"
++
++    private fun manifestUrl(context: Context): String = runCatching {
++        if (BuildConfig.DEBUG) {
++            val prop = System.getProperty("debug.forge.update_url")
++                ?: readSystemProp("debug.forge.update_url")
++            if (!prop.isNullOrBlank()) return prop
++        }
++        DEFAULT_UPDATE_MANIFEST_URL
++    }.getOrDefault(DEFAULT_UPDATE_MANIFEST_URL)
++
++    /** Los `setprop` no se pueden leer con System.getProperty; se leen con esta reflexión. */
++    private fun readSystemProp(key: String): String? = runCatching {
++        val clazz = Class.forName("android.os.SystemProperties")
++        val get = clazz.getMethod("get", String::class.java)
++        (get.invoke(null, key) as? String)?.takeIf { it.isNotBlank() }
++    }.getOrNull()
++
++    // ─────────────────────────── consulta ───────────────────────────
++
++    /** Descarga y parsea `update.json`. Devuelve null si no hay red o el JSON es inválido. */
++    suspend fun fetchLatest(context: Context): AppUpdateInfo? = withContext(Dispatchers.IO) {
++        runCatching {
++            val url = URL(manifestUrl(context))
++            val connection = (url.openConnection() as HttpURLConnection).apply {
++                connectTimeout = 8000
++                readTimeout = 8000
++                requestMethod = "GET"
++                setRequestProperty("Cache-Control", "no-cache")
++                instanceFollowRedirects = true
++            }
++            try {
++                if (connection.responseCode !in 200..299) return@runCatching null
++                val body = connection.inputStream.bufferedReader().use { it.readText() }
++                parse(body)
++            } finally {
++                connection.disconnect()
++            }
++        }.getOrNull()
++    }
++
++    internal fun parse(body: String): AppUpdateInfo? = runCatching {
++        val json = JSONObject(body)
++        val code = json.optInt("versionCode", 0)
++        val apk = json.optString("apkUrl", "")
++        if (code <= 0 || apk.isBlank()) return null
++        val changelog = json.optJSONArray("changelog")?.let { arr ->
++            (0 until arr.length()).mapNotNull { arr.optString(it, "").takeIf(String::isNotBlank) }
++        } ?: emptyList()
++        AppUpdateInfo(
++            versionCode = code,
++            versionName = json.optString("versionName", code.toString()),
++            apkUrl = apk,
++            changelog = changelog,
++            mandatory = json.optBoolean("mandatory", false)
++        )
++    }.getOrNull()
++
++    /** ¿Hay algo más nuevo que lo instalado? */
++    fun isNewer(info: AppUpdateInfo?): Boolean =
++        info != null && info.versionCode > BuildConfig.VERSION_CODE
++
++    /** El usuario dijo "ahora no": no volvemos a molestar con esa misma versión. */
++    fun isSkipped(context: Context, info: AppUpdateInfo): Boolean {
++        val prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
++        return prefs.getInt(PREF_SKIPPED_CODE, 0) >= info.versionCode
++    }
++
++    fun skip(context: Context, info: AppUpdateInfo) {
++        context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
++            .edit()
++            .putInt(PREF_SKIPPED_CODE, info.versionCode)
++            .apply()
++    }
++
++    /**
++     * Chequeo automático con throttle: como máximo una vez cada 6 horas.
++     * Pensado para llamarse desde `LaunchedEffect` al arrancar MainActivity.
++     */
++    suspend fun checkAutomatically(context: Context): AppUpdateInfo? {
++        val prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
++        val last = prefs.getLong(PREF_LAST_CHECK, 0L)
++        val elapsedHours = (System.currentTimeMillis() - last) / (1000L * 60L * 60L)
++        if (last > 0L && elapsedHours < MIN_HOURS_BETWEEN_CHECKS) return null
++
++        val info = fetchLatest(context)
++        prefs.edit().putLong(PREF_LAST_CHECK, System.currentTimeMillis()).apply()
++        val newer = info?.takeIf { isNewer(it) } ?: return null
++        return newer.takeUnless { isSkipped(context, it) }
++    }
++
++    // ─────────────────────────── descarga ───────────────────────────
++
++    /**
++     * Descarga el APK con DownloadManager (sobrevive a que el usuario cierre la app,
++     * muestra progreso en la barra de notificaciones y respeta las políticas modernas)
++     * y devuelve el id de la descarga para poder vigilarla.
++     */
++    fun downloadApk(context: Context, info: AppUpdateInfo): Long? = runCatching {
++        val destinationDir = File(context.filesDir, "updates").apply { mkdirs() }
++        val apkFile = File(destinationDir, "ForgeStudio-${info.versionName}.apk")
++        if (apkFile.exists()) apkFile.delete()
++
++        val request = DownloadManager.Request(Uri.parse(info.apkUrl)).apply {
++            setTitle("ForgeStudio ${info.versionName}")
++            setDescription("Descargando actualización…")
++            setMimeType("application/vnd.android.package-archive")
++            setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
++            setDestinationUri(Uri.fromFile(apkFile))
++            setAllowedOverMetered(true)
++        }
++        val manager = context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
++        manager.enqueue(request)
++    }.getOrNull()
++
++    /**
++     * Lanza el instalador del sistema para el APK descargado.
++     * Devuelve false si todavía no se puede instalar y hay que abrir la pantalla de permisos.
++     */
++    fun canInstallPackages(context: Context): Boolean =
++        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
++            context.packageManager.canRequestPackageInstalls()
++        } else {
++            true
++        }
++
++    fun openInstallPermissionScreen(context: Context) {
++        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
++            runCatching {
++                context.startActivity(
++                    Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES).apply {
++                        data = Uri.parse("package:${context.packageName}")
++                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
++                    }
++                )
++            }
++        }
++    }
++
++    /** Último APK descargado, o null si no hay ninguno en disco. */
++    fun downloadedApk(context: Context): File? =
++        File(context.filesDir, "updates").listFiles()
++            ?.filter { it.extension == "apk" }
++            ?.maxByOrNull { it.lastModified() }
++
++    /** Abre el instalador. Requiere que el usuario haya permitido instalar apps desconocidas. */
++    fun installApk(context: Context, apk: File): Boolean = runCatching {
++        val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", apk)
++        val intent = Intent(Intent.ACTION_VIEW).apply {
++            setDataAndType(uri, "application/vnd.android.package-archive")
++            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
++        }
++        context.startActivity(intent)
++        true
++    }.getOrDefault(false)
++
++    /** Ruta pública de Descargas, útil para mostrar en el diálogo. */
++    val publicDownloadsHint: String
++        get() = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
++            "app/files/updates"
++        } else {
++            Environment.DIRECTORY_DOWNLOADS
++        }
++}
 diff --git a/app/src/main/java/com/example/viewmodel/StudioViewModel.kt b/app/src/main/java/com/example/viewmodel/StudioViewModel.kt
 index 2c898f7..2b02005 100644
 --- a/app/src/main/java/com/example/viewmodel/StudioViewModel.kt
@@ -17113,6 +18296,17 @@ zbg0v87PuVv0f=jW+knaT+~ob1RqdCd{Qv2L81%pOb~pe403~!qSaf7zbY(hYa%Ew3
 zWdJfTGBzzSF)cGNR4_6+FflqbF)J`IIxsLY(FfB2001R)MObuXVRU6WZEs|0W_bWI
 rFfukRF)=MOFjO!yIxsOhG%+hMFgh?WLyW&~00000NkvXXu0mjfjLZVl
 
+diff --git a/app/src/main/res/xml/file_paths.xml b/app/src/main/res/xml/file_paths.xml
+index ea53f6b..9fc9bde 100644
+--- a/app/src/main/res/xml/file_paths.xml
++++ b/app/src/main/res/xml/file_paths.xml
+@@ -1,4 +1,6 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <paths xmlns:android="http://schemas.android.com/apk/res/android">
+     <cache-path name="exported_projects" path="exports/" />
++    <!-- APKs de actualización descargados por UpdateChecker -->
++    <files-path name="updates" path="updates/" />
+ </paths>
 diff --git a/brand/forge-lockup-horizontal.svg b/brand/forge-lockup-horizontal.svg
 new file mode 100644
 index 0000000..3d36840
@@ -17187,3 +18381,23 @@ index 0000000..c839923
 +    </linearGradient>
 +  </defs><path d="M387.64,306.92 L387.64,306.92 Q387.64,332.00 365.92,344.54 L277.72,395.46 Q256.00,408.00 234.28,395.46 L146.08,344.54 Q124.36,332.00 124.36,306.92 L124.36,205.08 Q124.36,180.00 146.08,167.46 L234.28,116.54 Q256.00,104.00 277.72,116.54 L365.92,167.46 Q387.64,180.00 387.64,205.08 Z M256.00,187.00 L270.14,241.85 L325.00,256.00 L270.14,270.14 L256.00,325.00 L241.85,270.14 L187.00,256.00 L241.85,241.85 Z" fill="url(#g)" fill-rule="evenodd"/></svg>
 \ No newline at end of file
+diff --git a/update.json b/update.json
+new file mode 100644
+index 0000000..f529479
+--- /dev/null
++++ b/update.json
+@@ -0,0 +1,14 @@
++{
++  "versionCode": 3,
++  "versionName": "1.2",
++  "apkUrl": "https://github.com/Criptobox/disean-/releases/latest/download/ForgeStudio-debug.apk",
++  "mandatory": false,
++  "changelog": [
++    "240 diseños en la biblioteca (120 nuevos, 10 por categoría)",
++    "Miniaturas reales de cada diseño y detalle con paleta y código",
++    "Agente Bibliotecario: busca diseños a partir de tu idea",
++    "Borrado con confirmación y opción de deshacer",
++    "Nuevo icono de la app y menú con el logo de marca",
++    "Actualizaciones descargables desde la propia app"
++  ]
++}

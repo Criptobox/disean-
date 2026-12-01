@@ -152,3 +152,49 @@ Y si prefieres revisar: `git apply --stat parche-arreglos.patch`.
 | `prototipo/catalogo-240-componentes.json` | Los 240 diseños en JSON (para el índice o una web) |
 | `gen/revision120.html` | Hoja de contactos: los 120 nuevos renderizados (revisión visual) |
 | `PROPUESTA-MEJORAS.md` | Auditoría y plan de mejoras completo |
+
+---
+
+## Fase 4 — Corrección del build + actualizaciones desde la app (v1.2)
+
+### 1. Por qué fallaba el workflow
+
+El run `46587545296` (sha `0759321`) murió en `assembleDebug`, no en la subida. Causa: un
+`replace()` sobre `MainActivity.kt` usando `SnackbarHost` como texto de búsqueda borró también
+el **import de `SnackbarHostState`** (es prefijo del nombre). El resto de símbolos `material3`
+se importan de uno en uno, así que no había ningún otro sitio donde resolverlo → `unresolved
+reference`. Restaurado, y añadido el `import androidx.compose.foundation.Image` que faltaba
+en `StudioNavigationDrawer.kt`.
+
+Verificación añadida al flujo de trabajo: comparar imports contra `git show HEAD:<file>` en cada
+`.kt` tocado. Ahora da **0 imports eliminados**.
+
+### 2. Actualizaciones dentro de la app
+
+| Pieza | Archivo |
+|---|---|
+| Comprobación, descarga y permiso de instalación | `app/src/main/java/com/example/update/UpdateChecker.kt` |
+| Diálogo con progreso y novedades | `app/src/main/java/com/example/ui/components/UpdateDialog.kt` |
+| Pantalla **Ajustes** con "Buscar actualizaciones" | `app/src/main/java/com/example/ui/screens/SettingsScreen.kt` |
+| Conexión en la pantalla principal | `MainActivity.kt` (estado + `LaunchedEffect` + polling del `DownloadManager`) |
+| Rutas para el `FileProvider` | `res/xml/file_paths.xml` → `<files-path name="updates" path="updates/" />` |
+| Contrato de versión | `update.json` en la raíz del repo |
+
+- Comprueba al arrancar con límite de **una vez cada 6 h**; manual desde Ajustes cuando quieras.
+- Descarga con `DownloadManager` a `filesDir/updates/` y abre el instalador con `FileProvider`.
+- Si falta el permiso de "instalar apps desconocidas", lleva a la pantalla del sistema.
+- "Más tarde" guarda la versión omitida; una versión obligatoria no se puede omitir.
+
+### 3. Workflow
+
+- `permissions: contents: write` y nuevo paso que **publica la release** `vX.Y` con el APK en cada
+  push a `main`. `update.json` apunta a `releases/latest/download/ForgeStudio-debug.apk`, URL
+  estable que no hay que mantener.
+- La versión se lee de `build.gradle.kts`; ya está en **versionCode 3 / versionName 1.2**.
+
+### 4. Cómo se ha verificado sin Gradle
+
+Se descargó el compilador de Kotlin 2.1 y se compilaron de verdad los módulos de lógica contra
+stubs mínimos de las APIs de Android: `UpdateChecker.kt` y `LibraryLibrarian.kt` **compilan
+limpios**. `SettingsScreen.kt`/`UpdateDialog.kt` no son compilables así (necesitan Compose), y
+ahí la garantía es el escáner estático + revisión de imports.

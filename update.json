@@ -1,0 +1,14 @@
+{
+  "versionCode": 3,
+  "versionName": "1.2",
+  "apkUrl": "https://github.com/Criptobox/disean-/releases/latest/download/ForgeStudio-debug.apk",
+  "mandatory": false,
+  "changelog": [
+    "240 diseños en la biblioteca (120 nuevos, 10 por categoría)",
+    "Miniaturas reales de cada diseño y detalle con paleta y código",
+    "Agente Bibliotecario: busca diseños a partir de tu idea",
+    "Borrado con confirmación y opción de deshacer",
+    "Nuevo icono de la app y menú con el logo de marca",
+    "Actualizaciones descargables desde la propia app"
+  ]
+}

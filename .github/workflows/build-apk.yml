@@ -2,6 +2,7 @@ name: Build Android APK
 
 on:
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
@@ -11,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
 
     permissions:
-      contents: read
+      contents: write
 
     steps:
       - name: Descargar código del repositorio
@@ -51,12 +52,13 @@ jobs:
           fi
 
       - name: Compilar APK instalable (assembleDebug)
-        run: gradle :app:assembleDebug --no-daemon
+        run: gradle :app:assembleDebug --no-daemon --stacktrace
 
       - name: Renombrar APK de salida
         run: |
           mkdir -p dist-apk
           cp app/build/outputs/apk/debug/app-debug.apk dist-apk/ForgeStudio-debug.apk
+          ls -la dist-apk
 
       - name: Subir APK como artefacto descargable
         uses: actions/upload-artifact@v4
@@ -64,3 +66,34 @@ jobs:
           name: ForgeStudio-APK
           path: dist-apk/ForgeStudio-debug.apk
           retention-days: 30
+
+      # ── Publicación de la release que consume el actualizador in-app ──
+      # La app lee update.json -> apkUrl. Con `releases/latest/download/<archivo>`
+      # la URL es estable entre versiones, así que update.json casi nunca cambia
+      # (solo su versionCode al publicar una versión nueva).
+      - name: Leer versión del proyecto
+        if: github.event_name != 'pull_request'
+        id: version
+        run: |
+          CODE=$(grep -oP 'versionCode\s*=\s*\K[0-9]+' app/build.gradle.kts | head -1)
+          NAME=$(grep -oP 'versionName\s*=\s*"\K[^"]+' app/build.gradle.kts | head -1)
+          echo "code=$CODE" >> "$GITHUB_OUTPUT"
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          echo "Versión detectada: $NAME ($CODE)"
+
+      - name: Publicar release con el APK
+        if: github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.version.outputs.name }}
+          name: ForgeStudio v${{ steps.version.outputs.name }}
+          body: |
+            APK de depuración firmado con el debug.keystore del repo.
+
+            La app lo detecta automáticamente: compara `versionCode` con el de
+            `update.json` y ofrece descargarlo desde dentro.
+          files: dist-apk/ForgeStudio-debug.apk
+          fail_on_unmatched_files: true
+          make_latest: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
