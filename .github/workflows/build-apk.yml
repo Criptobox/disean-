@@ -11,15 +11,16 @@ jobs:
     name: Generar APK (Debug)
     runs-on: ubuntu-latest
 
+    # Necesario para publicar la release desde el propio workflow
     permissions:
       contents: write
 
     steps:
       - name: Descargar código del repositorio
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Configurar JDK 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
@@ -51,52 +52,60 @@ jobs:
               -dname "CN=Android Debug,O=Android,C=US"
           fi
 
+      # La versión se lee ANTES de compilar para poder nombrar el APK con ella
+      - name: Leer versión del proyecto
+        id: version
+        run: |
+          CODE=$(grep -oP 'versionCode\s*=\s*\K[0-9]+' app/build.gradle.kts | head -1)
+          NAME=$(grep -oP 'versionName\s*=\s*"\K[^"]+' app/build.gradle.kts | head -1)
+          if [ -z "$NAME" ]; then echo "No se pudo leer versionName de app/build.gradle.kts"; exit 1; fi
+          echo "code=$CODE" >> "$GITHUB_OUTPUT"
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          echo "Versión a compilar: v$NAME (versionCode $CODE)"
+
       - name: Compilar APK instalable (assembleDebug)
         run: |
           set -o pipefail
-          # Se usa el wrapper si existe (fija la versión exacta); si no, el gradle
-          # instalado por setup-gradle. El log se guarda para extraer el error real.
           if [ -x ./gradlew ]; then GRADLE=./gradlew; else GRADLE=gradle; fi
           $GRADLE :app:assembleDebug --no-daemon --stacktrace --console=plain 2>&1 | tee build.log
 
+      # Si el build falla, esto publica el error real como anotación de GitHub
+      # en vez de dejarlo enterrado entre cientos de líneas de volcado.
       - name: Mostrar el error real si el build falla
         if: failure()
         run: |
-          # Convierte las líneas de error de Gradle/Kotlin en anotaciones de GitHub, que
-          # aparecen en el panel de Annotations en vez de perderse en el volcado.
           grep -aE "^(e: |Caused by:|FAILURE:|\* What went wrong:|> Task .* FAILED|Execution failed|error:|AAPT: error)" build.log \
             | head -40 \
             | while IFS= read -r line; do echo "::error::$line"; done
           echo "--- últimas 30 líneas del log ---"
           tail -30 build.log
 
-      - name: Renombrar APK de salida
+      - name: Renombrar APK de salida (con la versión en el nombre)
         run: |
           mkdir -p dist-apk
-          cp app/build/outputs/apk/debug/app-debug.apk dist-apk/ForgeStudio-debug.apk
+          SRC=app/build/outputs/apk/debug/app-debug.apk
+          # 1) Nombre con la versión: es el que verás al descargarlo.
+          cp "$SRC" "dist-apk/ForgeStudio-v${{ steps.version.outputs.name }}-debug.apk"
+          # 2) Nombre fijo: update.json apunta a
+          #    releases/latest/download/ForgeStudio-debug.apk y esa URL no debe cambiar.
+          cp "$SRC" dist-apk/ForgeStudio-debug.apk
           ls -la dist-apk
+          {
+            echo "### APK generado"
+            echo "- Versión: **v${{ steps.version.outputs.name }}** (versionCode ${{ steps.version.outputs.code }})"
+            echo "- Archivos: \`ForgeStudio-v${{ steps.version.outputs.name }}-debug.apk\` y \`ForgeStudio-debug.apk\`"
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Subir APK como artefacto descargable
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
-          name: ForgeStudio-APK
-          path: dist-apk/ForgeStudio-debug.apk
+          name: ForgeStudio-v${{ steps.version.outputs.name }}-APK
+          path: dist-apk/*.apk
           retention-days: 30
 
-      # ── Publicación de la release que consume el actualizador in-app ──
-      # La app lee update.json -> apkUrl. Con `releases/latest/download/<archivo>`
-      # la URL es estable entre versiones, así que update.json casi nunca cambia
-      # (solo su versionCode al publicar una versión nueva).
-      - name: Leer versión del proyecto
-        if: github.event_name != 'pull_request'
-        id: version
-        run: |
-          CODE=$(grep -oP 'versionCode\s*=\s*\K[0-9]+' app/build.gradle.kts | head -1)
-          NAME=$(grep -oP 'versionName\s*=\s*"\K[^"]+' app/build.gradle.kts | head -1)
-          echo "code=$CODE" >> "$GITHUB_OUTPUT"
-          echo "name=$NAME" >> "$GITHUB_OUTPUT"
-          echo "Versión detectada: $NAME ($CODE)"
-
+      # ── Release que consume el actualizador in-app ──
+      # Con `releases/latest/download/<archivo>` la URL es estable entre versiones,
+      # así que update.json solo cambia su versionCode al publicar una nueva.
       - name: Publicar release con el APK
         if: github.event_name != 'pull_request'
         uses: softprops/action-gh-release@v2
@@ -105,10 +114,11 @@ jobs:
           name: ForgeStudio v${{ steps.version.outputs.name }}
           body: |
             APK de depuración firmado con el debug.keystore del repo.
+            versionCode ${{ steps.version.outputs.code }} · versionName ${{ steps.version.outputs.name }}
 
-            La app lo detecta automáticamente: compara `versionCode` con el de
-            `update.json` y ofrece descargarlo desde dentro.
-          files: dist-apk/ForgeStudio-debug.apk
+            La app lo detecta automáticamente: compara su `versionCode` con el de
+            `update.json` y ofrece descargarlo e instalarlo desde dentro.
+          files: dist-apk/*.apk
           fail_on_unmatched_files: true
           make_latest: true
         env:
