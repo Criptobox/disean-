@@ -493,6 +493,13 @@ fun StudioScreen(
                 .onFailure { onShowMessage(it.localizedMessage ?: "Error al exportar HTML.") }
         }
     }
+    // ZIP con index.html + styles.css + script.js separados, para seguir editando fuera.
+    val exportZipAction: () -> Unit = {
+        if (currentBundle != null) {
+            WebBundleHelper.shareZipBundle(context, currentBundle)
+                .onFailure { onShowMessage(it.localizedMessage ?: "Error al exportar el ZIP.") }
+        }
+    }
 
     val heroAccent = resolveHeroAccent(workspace.pipelineState)
     val currentSteps = remember(workspace.pipelineState) {
@@ -691,6 +698,7 @@ fun StudioScreen(
                                     isSavingCloud = workspace.isSaving,
                                     onSaveProject = onSaveProjectCloud,
                                     onExportHtml = exportAction,
+                                    onExportZip = exportZipAction,
                                     onSaveToLibrary = onSaveSnippetToLibrary,
                                     onCopiedNotice = onShowMessage,
                                     modifier = Modifier.weight(1f)
@@ -856,6 +864,7 @@ fun StudioScreen(
                                 isSavingCloud = workspace.isSaving,
                                 onSaveProject = onSaveProjectCloud,
                                 onExportHtml = exportAction,
+                                onExportZip = exportZipAction,
                                 onSaveToLibrary = onSaveSnippetToLibrary,
                                 onCopiedNotice = onShowMessage,
                                 modifier = Modifier
@@ -877,6 +886,7 @@ fun StudioScreen(
         ) {
             val accent = roleAccentColor(step.role)
             val customRule = when (step.role) {
+                AgentRole.RESEARCHER,
                 AgentRole.ARCHITECT -> agentSettings.customArchitectRules
                 AgentRole.DESIGNER -> agentSettings.customDesignerRules
                 AgentRole.DEVELOPER -> agentSettings.customDevRules
@@ -1246,6 +1256,7 @@ private fun GlobalPipelineProgressPanel(
                     val isFailed = step.status == AgentStageStatus.FAILED
                     val isFocused = selectedRole == step.role
                     val shortLabel = when (step.role) {
+                        AgentRole.RESEARCHER,
                         AgentRole.ARCHITECT -> "Arq."
                         AgentRole.DESIGNER -> "UI"
                         AgentRole.DEVELOPER -> "Código"
@@ -1254,6 +1265,7 @@ private fun GlobalPipelineProgressPanel(
                     }
                     val microTag = when {
                         isRunning -> when (step.role) {
+                            AgentRole.RESEARCHER,
                             AgentRole.ARCHITECT -> "Estructura"
                             AgentRole.DESIGNER -> "Estilo"
                             AgentRole.DEVELOPER -> "Código"
@@ -2105,6 +2117,7 @@ private fun ActiveAgentStageAndPipeline(
             targetState = focusedRole,
             transitionSpec = {
                 val enter = when (targetState) {
+                    AgentRole.RESEARCHER,
                     AgentRole.ARCHITECT -> slideInVertically(tween(340)) { -it / 5 } + fadeIn(tween(300))
                     AgentRole.DESIGNER -> scaleIn(initialScale = 0.88f, animationSpec = tween(360)) + fadeIn(tween(300))
                     AgentRole.DEVELOPER -> slideInHorizontally(tween(320)) { it / 4 } + fadeIn(tween(260))
@@ -2172,6 +2185,7 @@ private fun AgentLaborAnimatedStage(
                     AgentRole.QA_REVIEWER -> 2000
                     AgentRole.CRITIC_JUDGE -> 2400
                     AgentRole.DESIGNER -> 3200
+                    AgentRole.RESEARCHER,
                     AgentRole.ARCHITECT -> 2800
                 },
                 easing = LinearEasing
@@ -2192,6 +2206,7 @@ private fun AgentLaborAnimatedStage(
 
     val speechLine = when {
         isRunning -> when (step.role) {
+            AgentRole.RESEARCHER,
             AgentRole.ARCHITECT -> "Construyendo el muro y la estructura..."
             AgentRole.DESIGNER -> "Pintando la pared con paleta y estilo..."
             AgentRole.DEVELOPER -> "Programando en la laptop frente al muro..."
@@ -2415,6 +2430,70 @@ private fun RoleSpecificLaborScene(
             .clickable(onClick = onInspectAgent)
     ) {
         when (role) {
+            AgentRole.RESEARCHER -> {
+                // Radar de búsqueda: ondas concéntricas con un punto que late
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Box(modifier = Modifier.size(30.dp), contentAlignment = Alignment.Center) {
+                        listOf(1f, 0.66f, 0.36f).forEach { factor ->
+                            Box(
+                                modifier = Modifier
+                                    .size(30.dp * factor)
+                                    .clip(CircleShape)
+                                    .border(
+                                        width = 1.dp,
+                                        color = accent.copy(alpha = 0.18f + 0.22f * (1f - factor)),
+                                        shape = CircleShape
+                                    )
+                            )
+                        }
+                        Box(
+                            modifier = Modifier
+                                .size(7.dp)
+                                .clip(CircleShape)
+                                .background(accent.copy(alpha = 0.9f))
+                        )
+                    }
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Investigador web",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = colors.textPrimary
+                        )
+                        Text(
+                            text = when {
+                                isCompleted -> "Referencias reales listas"
+                                scenePhase > 0.01f -> "Google Search en servidor"
+                                else -> "Se activa al generar"
+                            },
+                            style = MaterialTheme.typography.labelSmall,
+                            color = colors.textSecondary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                    Surface(
+                        color = accent.copy(alpha = 0.18f),
+                        shape = RoundedCornerShape(50),
+                        border = BorderStroke(1.dp, accent.copy(alpha = 0.5f))
+                    ) {
+                        Text(
+                            text = "Web",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = accent,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                        )
+                    }
+                }
+            }
+
             AgentRole.ARCHITECT -> {
                 // Self-assembling wireframe blueprint blocks
                 Row(

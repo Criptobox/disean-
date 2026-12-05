@@ -31,9 +31,11 @@ import androidx.compose.material.icons.filled.CreditCard
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.DesignServices
 import androidx.compose.material.icons.filled.DragIndicator
+import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.FolderCopy
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Groups
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Label
 import androidx.compose.material.icons.filled.LightMode
@@ -46,8 +48,10 @@ import androidx.compose.material.icons.filled.ViewStream
 import androidx.compose.material.icons.filled.WebAsset
 import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material.icons.outlined.DesignServices
+import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.FolderCopy
 import androidx.compose.material.icons.outlined.Groups
+import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Widgets
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Button
@@ -139,6 +143,22 @@ sealed class StudioDestination(
         unselectedIcon = Icons.Outlined.Settings
     )
 
+    data object Runs : StudioDestination(
+        route = "runs",
+        label = "Ejecuciones",
+        subtitle = "Log de cada pasada del equipo",
+        selectedIcon = Icons.Filled.History,
+        unselectedIcon = Icons.Outlined.History
+    )
+
+    data object Trash : StudioDestination(
+        route = "trash",
+        label = "Papelera",
+        subtitle = "Recuperar lo que borraste",
+        selectedIcon = Icons.Filled.DeleteOutline,
+        unselectedIcon = Icons.Outlined.DeleteOutline
+    )
+
     data object Agents : StudioDestination(
         route = "agents",
         label = "Agentes IA",
@@ -158,6 +178,8 @@ sealed class StudioDestination(
         val secondaryDestinations: List<StudioDestination> by lazy {
             listOf(
                 Projects,
+                Trash,
+                Runs,
                 Agents,
                 Settings
             )
@@ -166,7 +188,9 @@ sealed class StudioDestination(
         fun fromRoute(route: String): StudioDestination = when (route) {
             ComponentLibrary.route -> ComponentLibrary
             Projects.route -> Projects
+            Trash.route -> Trash
             Agents.route -> Agents
+            Runs.route -> Runs
             Settings.route -> Settings
             else -> VisualEditor
         }
@@ -180,6 +204,8 @@ fun StudioModalDrawerSheet(
     settings: AgentTeamSettings,
     libraryCount: Int,
     projectsCount: Int,
+    /** Cuántas piezas hay en la papelera: si es 0, el destino no muestra número. */
+    trashCount: Int = 0,
     onSelectDestination: (StudioDestination) -> Unit,
     onNewProject: () -> Unit,
     onCycleThemeMode: () -> Unit,
@@ -210,6 +236,7 @@ fun StudioModalDrawerSheet(
             settings = settings,
             libraryCount = libraryCount,
             projectsCount = projectsCount,
+            trashCount = trashCount,
             componentDefinitions = componentDefinitions,
             onSelectDestination = onSelectDestination,
             onNewProject = onNewProject,
@@ -231,6 +258,7 @@ private fun StudioDrawerContent(
     settings: AgentTeamSettings,
     libraryCount: Int,
     projectsCount: Int,
+    trashCount: Int,
     componentDefinitions: List<ComponentDefinition>,
     onSelectDestination: (StudioDestination) -> Unit,
     onNewProject: () -> Unit,
@@ -412,6 +440,7 @@ private fun StudioDrawerContent(
             StudioDestination.secondaryDestinations.forEach { dest ->
                 val badgeText = when (dest) {
                     StudioDestination.Projects -> if (projectsCount > 0) projectsCount.toString() else null
+                    StudioDestination.Trash -> if (trashCount > 0) trashCount.toString() else null
                     else -> null
                 }
                 DrawerDestinationItem(

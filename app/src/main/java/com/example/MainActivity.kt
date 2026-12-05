@@ -68,7 +68,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.ai.AgentManager
+import com.example.ai.AgentRunRecorder
 import com.example.ai.MultiAgentOrchestrator
+import com.example.ai.ResearchAgent
 import com.example.data.TallerDatabase
 import com.example.data.StudioRepository
 import com.example.firebase.configureAppCheck
@@ -82,6 +84,8 @@ import com.example.ui.components.componentDefinitionIcon
 import com.example.ui.screens.AgentsScreen
 import com.example.ui.screens.LibraryScreen
 import com.example.ui.screens.ProjectsScreen
+import com.example.ui.screens.RunsScreen
+import com.example.ui.screens.TrashScreen
 import com.example.ui.screens.StudioScreen
 import com.example.ui.theme.ForgeOrange
 import com.example.ui.theme.TallerUITheme
@@ -107,10 +111,15 @@ class MainActivity : ComponentActivity() {
                         }
                         val db = TallerDatabase.getInstance(app)
                         val agentManager = AgentManager()
+                        // El grabador del log se crea una sola vez y lo comparten el
+                        // orquestador (escribe) y el ViewModel (lee y borra).
+                        val runRecorder = AgentRunRecorder(db.studioDao())
                         StudioViewModel(
                             repository = StudioRepository(db.studioDao()),
                             agentManager = agentManager,
-                            orchestrator = MultiAgentOrchestrator(agentManager)
+                            orchestrator = MultiAgentOrchestrator(agentManager, runRecorder),
+                            runRecorder = runRecorder,
+                            researchAgent = ResearchAgent()
                         )
                     }
                 }
@@ -222,6 +231,9 @@ fun MainStudioScaffold(viewModel: StudioViewModel) {
     val personalLibraryCount = (libraryState as? StudioUiState.Success)?.data?.size ?: 0
     val totalLibraryCount = StarterLibraryCatalog.totalCount.coerceAtLeast(personalLibraryCount)
     val savedProjectsCount = (projectsState as? StudioUiState.Success)?.data?.size ?: 0
+    // Cuánto hay en la papelera: se ve en el menú para que nadie olvide lo que borró.
+    val trashedState by viewModel.trashedLibraryState.collectAsStateWithLifecycle()
+    val trashCount = (trashedState as? StudioUiState.Success)?.data?.size ?: 0
 
     LaunchedEffect(workspace.statusMessage, workspace.lastDeletedComponent) {
         val msg = workspace.statusMessage
@@ -330,6 +342,7 @@ fun MainStudioScaffold(viewModel: StudioViewModel) {
                     settings = settingsState,
                     libraryCount = totalLibraryCount,
                     projectsCount = savedProjectsCount,
+                    trashCount = trashCount,
                     onSelectDestination = selectDestination,
                     onNewProject = startNewProjectAction,
                     onCycleThemeMode = viewModel::cycleThemeMode,
@@ -491,6 +504,13 @@ fun MainStudioScaffold(viewModel: StudioViewModel) {
                             onDuplicateProject = viewModel::duplicateProject,
                             onDeleteProject = viewModel::deleteProject,
                             onOpenDrawer = openDrawerAction
+                        )
+
+                        StudioDestination.Trash -> TrashScreen(viewModel, Modifier.fillMaxSize())
+
+                        StudioDestination.Runs -> RunsScreen(
+                            viewModel = viewModel,
+                            modifier = Modifier.fillMaxSize()
                         )
 
                         StudioDestination.Agents -> AgentsScreen(

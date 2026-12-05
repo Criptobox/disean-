@@ -7,7 +7,11 @@ import com.example.ai.AgentManager
 import com.example.ai.AgentManagerState
 import com.example.ai.LibraryLibrarian
 import com.example.ai.LibraryMatch
+import com.example.ai.AgentRunRecorder
 import com.example.ai.MultiAgentOrchestrator
+import com.example.model.AgentRun
+import com.example.model.AgentRunEvent
+import com.example.model.RunStatus
 import com.example.data.StudioRepository
 import com.example.model.AgentRole
 import com.example.model.AgentStageStatus
@@ -80,8 +84,55 @@ data class StudioWorkspaceState(
 class StudioViewModel(
     private val repository: StudioRepository,
     private val agentManager: AgentManager,
-    private val orchestrator: MultiAgentOrchestrator
+    private val orchestrator: MultiAgentOrchestrator,
+    /** Log de ejecuciones. Opcional: sin él la app funciona igual, solo no se graba. */
+    private val runRecorder: AgentRunRecorder? = null,
+    /** Investigador web del equipo autónomo (Google Search en servidor). */
+    private val researchAgent: com.example.ai.ResearchAgent? = null
 ) : ViewModel() {
+
+    // ─────────────────── log de ejecuciones (pantalla «Ejecuciones») ─────────
+
+    private val _runs = MutableStateFlow<List<AgentRun>>(emptyList())
+    val runs: StateFlow<List<AgentRun>> = _runs.asStateFlow()
+
+    private val _runDetail = MutableStateFlow<AgentRun?>(null)
+    val runDetail: StateFlow<AgentRun?> = _runDetail.asStateFlow()
+
+    private val _runEvents = MutableStateFlow<List<AgentRunEvent>>(emptyList())
+    val runEvents: StateFlow<List<AgentRunEvent>> = _runEvents.asStateFlow()
+
+    /** Recarga la lista de ejecuciones. Se llama al abrir la pantalla. */
+    fun refreshRuns() {
+        val recorder = runRecorder ?: return
+        viewModelScope.launch {
+            _runs.value = recorder.loadRuns()
+        }
+    }
+
+    /** Abre el detalle de una ejecución y carga sus eventos. */
+    fun openRun(run: AgentRun) {
+        _runDetail.value = run
+        val recorder = runRecorder ?: return
+        viewModelScope.launch {
+            _runEvents.value = recorder.loadEvents(run.id)
+        }
+    }
+
+    fun closeRunDetail() {
+        _runDetail.value = null
+        _runEvents.value = emptyList()
+    }
+
+    /** Borra una ejecución y su log. */
+    fun deleteRun(runId: String) {
+        val recorder = runRecorder ?: return
+        viewModelScope.launch {
+            recorder.deleteRun(runId)
+            _runs.value = recorder.loadRuns()
+            if (_runDetail.value?.id == runId) closeRunDetail()
+        }
+    }
 
     val agentManagerState: StateFlow<AgentManagerState> = agentManager.state
 
@@ -114,6 +165,24 @@ class StudioViewModel(
             started = SharingStarted.WhileSubscribed(5_000L),
             initialValue = StudioUiState.Loading
         )
+
+    /**
+     * Papelera: piezas borradas que aún se pueden recuperar.
+     * Va aparte de `libraryState` para que la biblioteca viva nunca muestre nada borrado,
+     * ni siquiera durante un frame.
+     */
+    val trashedLibraryState: StateFlow<StudioUiState<List<LibraryComponent>>> =
+        repository.observeDeletedLibraryItems()
+            .map<List<LibraryComponent>, StudioUiState<List<LibraryComponent>>> { StudioUiState.Success(it) }
+            .catch { error ->
+                if (error is CancellationException) throw error
+                emit(StudioUiState.Error(error.localizedMessage ?: "No se pudo leer la papelera."))
+            }
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5_000L),
+                initialValue = StudioUiState.Loading
+            )
 
     val settingsState: StateFlow<AgentTeamSettings> = repository.observeAgentSettings()
         .catch { error ->
@@ -669,6 +738,14 @@ class StudioViewModel(
                     consoleLogs = emptyList()
                 )
             }
+            // Arranca el log antes del pipeline. Si no hay grabador, es null y todo sigue igual.
+            val runId = runRecorder?.start(
+                title = currentPrompt.take(60),
+                prompt = currentPrompt,
+                category = selectedCategory.label,
+                modelName = com.example.ai.MODEL_NAME,
+                usedComponentIds = attached.map { it.id }
+            )
             try {
                 val bundle = orchestrator.runAutonomousTeamPipeline(
                     userPrompt = currentPrompt,
@@ -690,7 +767,19 @@ class StudioViewModel(
                     },
                     onBundleReady = { liveBundle ->
                         _workspace.update { it.copy(currentBundle = liveBundle) }
-                    }
+                        runId?.let {
+                            runRecorder?.event(
+                                runId = it,
+                                kind = com.example.model.RunEventKind.BUNDLE_READY,
+                                payload = "HTML ${liveBundle.htmlCode.length} · CSS ${liveBundle.cssCode.length} · JS ${liveBundle.jsCode.length} caracteres"
+                            )
+                        }
+                    },
+                    runId = runId,
+                    // El Investigador se crea aquí, no en el orquestador: así la
+                    // generación de un solo agente (sin equipo) nunca sale a la red.
+                    researchAgent = researchAgent,
+                    allowWebResearch = settings.webResearchEnabled
                 )
                 // Feedback loop: las piezas usadas suben en el ranking la próxima vez.
                 runCatching {
@@ -705,12 +794,25 @@ class StudioViewModel(
                     )
                 }
                 autoSaveConversationProject(bundle)
+                runId?.let {
+                    runRecorder?.finish(
+                        runId = it,
+                        status = RunStatus.COMPLETED,
+                        projectId = _workspace.value.activeProjectId
+                    )
+                    refreshRuns()
+                }
             } catch (e: CancellationException) {
+                // Cancelación del usuario: queda registrada como tal, no como error.
+                runId?.let { runRecorder?.finish(it, RunStatus.CANCELLED) }
                 throw e
             } catch (e: Exception) {
-                agentManager.failActiveAgent(
-                    e.localizedMessage ?: "El equipo de agentes encontró un error."
-                )
+                val message = e.localizedMessage ?: "El equipo de agentes encontró un error."
+                agentManager.failActiveAgent(message)
+                runId?.let {
+                    runRecorder?.finish(it, RunStatus.FAILED, errorMessage = message)
+                    refreshRuns()
+                }
             }
         }
     }
@@ -726,6 +828,15 @@ class StudioViewModel(
 
         activePipelineJob = viewModelScope.launch {
             _workspace.update { it.copy(consoleLogs = emptyList()) }
+            // Cada iteración es su propia ejecución en el log: así se ve qué instrucción
+            // cambió qué, y se puede comparar con la generación original.
+            val runId = runRecorder?.start(
+                title = "Ajuste: ${cleanInstruction.take(50)}",
+                prompt = cleanInstruction,
+                category = bundle.category.label,
+                modelName = com.example.ai.MODEL_NAME,
+                usedComponentIds = _workspace.value.attachedComponents.map { it.id }
+            )
             try {
                 val updatedBundle = orchestrator.iterateExistingBundle(
                     current = bundle,
@@ -734,7 +845,15 @@ class StudioViewModel(
                     settings = settings,
                     onBundleReady = { liveBundle ->
                         _workspace.update { it.copy(currentBundle = liveBundle) }
-                    }
+                        runId?.let {
+                            runRecorder?.event(
+                                runId = it,
+                                kind = com.example.model.RunEventKind.BUNDLE_READY,
+                                payload = "HTML ${liveBundle.htmlCode.length} · CSS ${liveBundle.cssCode.length} · JS ${liveBundle.jsCode.length} caracteres"
+                            )
+                        }
+                    },
+                    runId = runId
                 )
                 _workspace.update {
                     it.copy(
@@ -743,12 +862,20 @@ class StudioViewModel(
                     )
                 }
                 autoSaveConversationProject(updatedBundle)
+                runId?.let {
+                    runRecorder?.finish(it, RunStatus.COMPLETED, projectId = _workspace.value.activeProjectId)
+                    refreshRuns()
+                }
             } catch (e: CancellationException) {
+                runId?.let { runRecorder?.finish(it, RunStatus.CANCELLED) }
                 throw e
             } catch (e: Exception) {
-                agentManager.failActiveAgent(
-                    e.localizedMessage ?: "No se pudo aplicar el cambio."
-                )
+                val message = e.localizedMessage ?: "No se pudo aplicar el cambio."
+                agentManager.failActiveAgent(message)
+                runId?.let {
+                    runRecorder?.finish(it, RunStatus.FAILED, errorMessage = message)
+                    refreshRuns()
+                }
             }
         }
     }
@@ -942,6 +1069,34 @@ class StudioViewModel(
                 }
         }
         return true
+    }
+
+    /** Restaura una pieza concreta de la papelera. */
+    fun restoreTrashedComponent(itemId: String, name: String = "") {
+        viewModelScope.launch {
+            repository.restoreLibraryItem(itemId)
+                .onSuccess {
+                    _workspace.update {
+                        it.copy(statusMessage = "«${name.ifBlank { "Pieza" }}» recuperada de la papelera.")
+                    }
+                }
+                .onFailure { err ->
+                    _workspace.update { it.copy(statusMessage = err.localizedMessage ?: "No se pudo restaurar.") }
+                }
+        }
+    }
+
+    /** Vacía la papelera: borrado real, sin vuelta atrás. */
+    fun emptyTrash() {
+        viewModelScope.launch {
+            repository.purgeDeletedLibraryItems(olderThanDays = 0)
+                .onSuccess {
+                    _workspace.update { it.copy(statusMessage = "Papelera vaciada.") }
+                }
+                .onFailure { err ->
+                    _workspace.update { it.copy(statusMessage = err.localizedMessage ?: "No se pudo vaciar la papelera.") }
+                }
+        }
     }
 
     fun clearDeletedComponentMemory() {

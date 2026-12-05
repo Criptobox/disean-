@@ -1,21 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  TallerUI · primer plano del adaptive icon.
-  Glifo "La pieza": hexágono marfil con una chispa de cuatro puntas calada dentro
-  (la chispa es el hueco: por ahí se ve el fondo naranja). El hexágono es la pieza
-  de la biblioteca; la chispa, el agente que la ensambla.
-  Lienzo 108x108dp; el glifo ocupa 66dp centrados, así que sobrevive a la máscara
-  circular, squircle, gota y a cualquier launcher.
-  Sin degradados a propósito: VectorDrawable no los pinta (el degradado sí está en
-  el SVG maestro y en los PNG del mipmap, que es lo que se ve de verdad).
--->
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp"
-    android:height="108dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
-    <path
-        android:fillColor="#FFF4EA"
-        android:fillType="evenOdd"
-        android:pathData="M49.00 23.89 Q54.00 21.00 59.00 23.89 L77.58 34.61 Q82.58 37.50 82.58 43.27 L82.58 64.72 Q82.58 70.50 77.58 73.39 L59.00 84.11 Q54.00 87.00 49.00 84.11 L30.42 73.39 Q25.42 70.50 25.42 64.72 L25.42 43.27 Q25.42 37.50 30.42 34.61 Z M54.00 33.50 Q57.12 50.88 74.50 54.00 Q57.12 57.12 54.00 74.50 Q50.88 57.12 33.50 54.00 Q50.88 50.88 54.00 33.50 Z" />
-</vector>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:width="66dp"
+        android:height="66dp"
+        android:drawable="@drawable/forgestudio_icon_1796004100707"
+        android:gravity="center" />
+</layer-list>

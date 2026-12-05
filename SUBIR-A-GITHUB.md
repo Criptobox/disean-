@@ -1,76 +1,66 @@
-# Cómo subir esto a GitHub (2 minutos)
+# Subir TallerUI v1.8 a `main` (2 minutos)
 
-El paquete actual es **`tallerui-v1.5-github.zip`** (raíz `tallerui-1.5/`).
-Ese nombre no está escrito a mano en ningún sitio: sale de `app_name` + `versionName`
-del proyecto, así que siempre coincide con lo que hay dentro.
+El paquete es **`tallerui-v1.8-github.zip`** (raíz `tallerui-1.8/`, 170 archivos).
 
-## Opción A — Reemplazar el repo existente (lo más simple)
-
-1. Descarga `tallerui-v1.5-github.zip` y descomprímelo.
-2. Abre GitHub Desktop → tu repo `disean-` → **Repository ▸ Show in Finder/Explorer**.
-3. Copia dentro **todo el contenido** de `tallerui-1.5/` (no la carpeta, su contenido),
-   sobrescribiendo lo que haya. Conserva la carpeta `.git` que ya tenías — el ZIP no la incluye
-   a propósito para no pisar tu historial.
-4. En GitHub Desktop escribe el commit y pulsa **Commit to main** → **Push origin**.
-
-```bash
-# o por terminal, desde tu clon
-cd disean-
-unzip -o ~/Descargas/tallerui-v1.5-github.zip -d /tmp/taller
-cp -R /tmp/taller/tallerui-1.5/. .
-git add -A && git commit -m "TallerUI v1.5: nombre, logo nuevo y 695 diseños"
-git push
-```
-
-> Al reemplazar, ojo con los archivos que **desaparecen** respecto a tu copia anterior:
-> `brand/forge-logo-*.svg`, `brand/forge-lockup-*.svg`, `docs/marca/forge-*` y
-> `docs/parche-arreglos.patch` ya no existen (los sustituyen `tallerui-*`).
-> `git add -A` los borra del repo, que es justo lo que quieres.
-
-## Opción B — Empezar un repo limpio
-
-```bash
-cd tallerui-1.5
-git init
-git add -A
-git commit -m "TallerUI v1.5"
-git branch -M main
-git remote add origin https://github.com/<tu-usuario>/<repo>.git
-git push -u origin main --force   # --force solo si el repo remoto está vacío o lo reemplazas
-```
-
-## Opción C — Solo el diff, sobre tu clon actual
-
-```bash
-cd disean-
-git apply docs/tallerui-arreglos.patch
-git add -A && git commit -m "TallerUI v1.5"
-git push
-```
-> Comprobado con `git apply --check`: aplica limpio.
+> **Cambio importante desde v1.7:** el paquete ya **no** incluye `forgestudio.keystore`
+> ni `google-services.json`, y tampoco parches. La keystore vive aparte, en la carpeta
+> privada de la entrega. Si alguna vez compilas un APK, cópiala de ahí al repo local.
 
 ---
 
-## Lo que **no** incluye el ZIP (a propósito)
+## Opción A — Desde tu clon (lo más rápido, 3 comandos)
 
-- `.git/` → para no sobrescribir tu historial.
-- `.env` → tus claves nunca salen del repo original. Sí va `.env.example`.
-- `build/`, `.gradle/`, `.idea/`, `.kotlin/`, `local.properties`, `*.iml` → artefactos de build.
+```bash
+cd disean-
+unzip -o ~/Descargas/tallerui-v1.8-github.zip -d /tmp/taller
+cp -R /tmp/taller/tallerui-1.8/. .
+git add -A
+git commit -m "TallerUI v1.8: Investigador web, 15 skills, papelera, export ZIP y estilo de proyecto"
+git push origin main
+```
 
-## Antes de subir: 3 cosas que deberías revisar
+`git add -A` borra del repo lo que ya no debe estar (`app/google-services.json`,
+`forgestudio.keystore`) y añade lo nuevo. Es justo lo que quieres.
 
-1. **API key**: revisa que el workflow inyecte `GEMINI_API_KEY` desde *Settings ▸ Secrets*.
-2. **Firma**: `app/build.gradle.kts` usa el keystore del repo (`forgestudio.keystore`, alias
-   `forgestudio`). **No lo cambies al subir**: si cambia la firma, Android obliga a desinstalar
-   para poder actualizar y se pierden proyectos y biblioteca. Para Play Store sí necesitarás un
-   keystore de release propio, y eso es una migración aparte.
-3. **Versión**: ahora es `versionCode 6` / `versionName "1.5"`. Cada vez que subas algo, súbelos:
-   es lo que hace que la app detecte la actualización desde dentro.
+> El commit ya está hecho y verificado en el repo del workspace: **`8f7c2bd`**, 75 archivos,
+> 55 archivos Kotlin, typecheck con Compose en **0 errores**.
 
-## Después de subir
+## Opción B — Con GitHub Desktop
 
-- Abre el proyecto en Android Studio y **compila**. Aquí no se puede (AGP 9.1 + Kotlin 2.4 no
-  compila en este sandbox), pero el typecheck con Compose está en **0 errores** sobre los 44
-  archivos Kotlin, así que un fallo de sintaxis no es lo que te vas a encontrar.
-- Si el build se queja de `Icons.Filled.FavoriteBorder`, es de `material-icons-core`, que ya está
-  en las dependencias.
+1. Descomprime `tallerui-v1.8-github.zip`.
+2. GitHub Desktop → tu repo `disean-` → **Repository ▸ Show in Finder/Explorer**.
+3. Copia dentro **el contenido** de `tallerui-1.8/` (no la carpeta), sobrescribiendo.
+   Conserva tu carpeta `.git`.
+4. **Commit to main** → **Push origin**.
+
+---
+
+## Qué va a cambiar en GitHub
+
+| Archivo | Acción |
+|---|---|
+| `app/src/main/java/com/example/ai/ResearchAgent.kt` | nuevo — agente Investigador |
+| `app/src/main/java/com/example/ai/DesignSkillsCatalog.kt` | nuevo — 15 skills |
+| `app/src/main/java/com/example/ai/LibraryContextBuilder.kt` | nuevo — índice de biblioteca |
+| `app/src/main/java/com/example/ui/screens/TrashScreen.kt` | nuevo — papelera |
+| `app/src/main/java/com/example/ai/AgentRunRecorder.kt`, `model/AgentRunModels.kt`, `ui/screens/RunsScreen.kt` | nuevos — log de ejecuciones (fase 14) |
+| `app/google-services.json` | **se borra** (contenía la API key) |
+| `forgestudio.keystore` | **se borra** (permite firmar APKs que Android acepte como actualización) |
+| `app/build.gradle.kts` | `firebase-ai:18.2.0` explícito, `versionCode 9` / `1.8` |
+| `app/src/main/java/com/example/data/TallerDatabase.kt` | Room v5 + `MIGRATION_4_5` |
+
+## Antes de compilar en otro sitio
+
+Hacen falta dos archivos que **a propósito** no están en el repo:
+
+1. **`app/google-services.json`** — de la consola de Firebase. Sin él la app abre, la
+   biblioteca y el editor funcionan, pero los agentes avisan de que falta configuración
+   (mensaje claro, no un crash).
+2. **`forgestudio.keystore`** — de la carpeta privada de la entrega. Sin ella cada build
+   firmaría distinto y Android pediría desinstalar para actualizar.
+
+## Publicar la actualización para la app
+
+El workflow de GitHub Actions lee `versionCode`/`versionName` de `build.gradle.kts` y
+genera `update.json` solo. Al hacer push de este commit, la app en los móviles debería
+ofrecer la v1.8 en el siguiente arranque.

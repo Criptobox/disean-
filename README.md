@@ -1,13 +1,71 @@
-<!-- Generado por actualizar-zip.sh: TallerUI v1.5 (versionCode 6) -->
+<!-- Generado por actualizar-zip.sh: TallerUI v1.8 (versionCode 9) -->
 <div align="center">
 <img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
 </div>
 
 # TallerUI
 
-> **TallerUI** es un estudio móvil multi-agente: describes lo que quieres, cinco agentes lo
+> **TallerUI** es un estudio móvil multi-agente: describes lo que quieres, seis agentes lo
 > diseñan y lo construyen, y todo sale de una biblioteca de **695 diseños** propios que también
 > puedes explorar a mano. Antes se llamaba ForgeStudio.
+
+## Novedades v1.7 — el equipo investiga y sabe más oficio
+
+El equipo ya no trabaja solo con lo que el modelo recuerda: **sale a mirar**.
+
+- **Investigador** (rol nuevo, primero de la cadena). Antes de planificar, busca en la web
+  cómo es ese producto **hoy**: secciones que espera el usuario, elementos de confianza,
+  referencias reales. Su informe entra en el prompt del Arquitecto, del Diseñador y del
+  Crítico. Funciona con Google Search **del lado del servidor**: la app sigue sin guardar
+  ninguna clave nueva, y si la búsqueda falla o tarda, el proyecto sale igual.
+- **15 skills de diseño** (`DesignSkillsCatalog`) que se activan solas según la categoría y
+  el nivel de detalle: jerarquía tipográfica, contraste AA, móvil primero, estados
+  completos, ritmo de espaciado, microinteracciones, copy real, presupuesto de rendimiento…
+  Al proyecto se le pasan **entre 3 y 6**, no las 15: con pocas y concretas el modelo las
+  cumple; con todas, las ignora. El Crítico las recibe como lista de verificación y penaliza
+  las que se quedaron en el papel. Se ven en **Equipo de Agentes**, con su interruptor.
+- **La biblioteca se usa de verdad**: el Arquitecto recibe un **índice** del catálogo
+  (id, nombre, categoría, etiquetas) en lugar del código de 5 piezas, elige de 3 a 6 ids y el
+  Desarrollador recibe **el código solo de esas**. Más opciones visibles y menos tokens.
+- **El Investigador tiene su propio personaje**: retícula en el visor, lupa en el pecho, azul
+  frío y su tarjeta de radar en el escenario del taller.
+
+Detalle técnico en `docs/CAMBIOS-APLICADOS.md` (Fase 15).
+
+## Novedades v1.6 — log de ejecuciones (reproducir sin gastar tokens)
+
+Cada vez que el equipo de agentes trabaja, queda grabado **paso a paso** en una pantalla nueva,
+**Ejecuciones** (menú lateral):
+
+- El **prompt exacto** que recibió cada agente y su **respuesta cruda**, antes de validar el JSON.
+- Los **fallos de esquema** con el texto completo que devolvió el modelo: ya no hace falta
+  relanzar una generación para saber qué pasó.
+- **Duración por agente**, estado global, y los diseños que eligió el Bibliotecario.
+- Botón para **copiar la traza entera** como texto plano (para pegar en un issue o comparar).
+- Se guarda en el dispositivo, se puede borrar, y se poda sola a los 30 días.
+
+La idea viene del log append-only de DeepSeek Harness, pero implementada en Kotlin y sin
+infraestructura: nada de servidores ni claves nuevas. Detalle en `docs/CAMBIOS-APLICADOS.md`
+(Fase 14).
+
+## Credenciales (leer antes de compilar)
+
+Este repo **no versiona `app/google-services.json`**: contiene la API key de Firebase y el
+repositorio es público. Para que los agentes funcionen necesitas tu propia copia:
+
+1. Firebase Console ▸ Configuración del proyecto ▸ tus apps ▸ descarga `google-services.json`.
+2. Colócalo en `app/google-services.json` (git ya lo ignora).
+3. Compila. Si el archivo falta, la app **compila igual** y solo los agentes avisan de que
+   Firebase no está configurado; biblioteca, editor y exportación funcionan sin él.
+
+En GitHub Actions, define el secreto `GOOGLE_SERVICES_JSON` con el contenido del archivo y
+`RECAPTCHA_SITE_KEY` con la site key de App Check: el workflow los inyecta al compilar.
+
+> **Nota de seguridad:** la API key de Firebase de este proyecto estuvo versionada en commits
+> anteriores. Aunque se ha eliminado del árbol, **sigue en el historial de git**: hay que
+> rotarla en Google Cloud Console (APIs y servicios ▸ Credenciales) y restringir la nueva a
+> las apps Android del proyecto. Un `git filter-repo` limpia el historial, pero la rotación
+> es lo que de verdad cierra el agujero.
 
 ## Novedades v1.4 — el nombre
 

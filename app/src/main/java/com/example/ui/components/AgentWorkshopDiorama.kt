@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import com.example.model.AgentRole
 import com.example.model.AgentStageStatus
 import com.example.ui.theme.ArchitectAmber
+import com.example.ui.theme.ResearcherBlue
 import com.example.ui.theme.CriticCrimson
 import com.example.ui.theme.CriticGold
 import com.example.ui.theme.DesignerViolet
@@ -77,6 +78,7 @@ fun AgentWorkshopDiorama(
         animationSpec = infiniteRepeatable(
             animation = tween(
                 durationMillis = when (role) {
+                    AgentRole.RESEARCHER,
                     AgentRole.ARCHITECT -> 2600
                     AgentRole.DESIGNER -> 2400
                     AgentRole.DEVELOPER -> 1900
@@ -142,6 +144,7 @@ fun AgentWorkshopDiorama(
                 )
 
                 when (role) {
+                    AgentRole.RESEARCHER,
                     AgentRole.ARCHITECT -> drawArchitectWallBack(w, h, floorY, phase, colors.surfaceElevated)
                     AgentRole.DESIGNER -> drawDesignerPaintedWallBack(w, h, floorY, swing, colors.surfaceElevated)
                     AgentRole.DEVELOPER -> drawDeveloperConnectedWallBack(w, h, floorY, phase, colors.surfaceElevated)
@@ -152,6 +155,7 @@ fun AgentWorkshopDiorama(
 
             // Layer 2: Positioned TallerBot (NO generic spinning ring!)
             val botOffsetX = when (role) {
+                AgentRole.RESEARCHER,
                 AgentRole.ARCHITECT -> boxW * 0.08f
                 AgentRole.DESIGNER -> boxW * 0.09f
                 AgentRole.DEVELOPER -> boxW * 0.06f
@@ -185,6 +189,7 @@ fun AgentWorkshopDiorama(
                 val floorY = h * 0.88f
 
                 when (role) {
+                    AgentRole.RESEARCHER,
                     AgentRole.ARCHITECT -> drawArchitectForegroundBrick(w, h, floorY, phase)
                     AgentRole.DESIGNER -> drawDesignerPaintRollerForeground(w, h, floorY, swing)
                     AgentRole.DEVELOPER -> drawDeveloperLaptopForeground(w, h, floorY, phase)

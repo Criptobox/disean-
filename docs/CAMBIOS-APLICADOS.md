@@ -646,3 +646,370 @@ También se limpiaron los ZIP huérfanos de las corridas intermedias (`1.5-githu
 antiguo (`SUBIR-A-GITHUB.md` reescrito; `CAMBIOS-APLICADOS.md` y `PROPUESTA-MEJORAS.md`
 actualizados). `SUBIR-A-GITHUB.md` incluye ahora el aviso de que, al reemplazar sobre el repo
 antiguo, `git add -A` borra los `forge-*` sobrantes — que es lo deseado.
+
+---
+
+## Fase 13 — Clave expuesta: corregida (v1.5)
+
+**Qué estaba expuesto.** `app/google-services.json` estaba versionado en el repo con la API key
+de Firebase en claro:
+
+```
+AIzaSyAog…**HzfKc** *(redactada aquí a propósito)*
+```
+
+El repo es público, así que esa clave ha estado (y sigue estando) en el historial de git. La
+encontró una búsqueda de patrones de credenciales sobre todo el árbol, no una revisión a ojo.
+
+También apareció una segunda credencial en el código fuente, que se colaba más fácilmente:
+la **site key de reCAPTCHA** de App Check, escrita a mano en
+`app/src/main/res/values/firebase_applet_config.xml` (`6LeueDku…`, redactada).
+
+### Cómo se corrigió
+
+**1. Los archivos salieron del repositorio.**
+
+- `app/google-services.json` eliminado.
+- `.gitignore` ampliado: `google-services.json`, `*.jks`, `secrets.properties`, `*.keystore.bak`.
+- La site key de reCAPTCHA tampoco vive ya en el repo: se inyecta con `resValue` desde
+  `RECAPTCHA_SITE_KEY` (variable de entorno o `-PRECAPTCHA_SITE_KEY=…`), y el XML que la
+  contenía se borró.
+
+**2. El build ya no se rompe al clonar sin credenciales.**
+
+Borrar el archivo así, a secas, habría dejado el repo sin poder compilar: el plugin
+`com.google.gms.google-services` estaba aplicado de forma incondicional y su tarea
+`processDebugGoogleServices` falla si no encuentra el JSON. Ahora:
+
+- `app/build.gradle.kts` busca el archivo en tres sitios: `app/google-services.json`,
+  `$GOOGLE_SERVICES_JSON` o el secreto `GOOGLE_SERVICES_JSON_BASE64`.
+- Si no aparece ninguno, **el plugin no se aplica** y se registra un aviso en el log. El bloque
+  `googleServices { … }` también va condicionado, porque su extensión no existiría.
+- `resValue("string", "recaptcha_site_key", …)` sale vacío si no hay variable, y `AppCheckHelper`
+  ya lo trataba como error no fatal.
+
+**3. La app avisa en vez de reventar.**
+
+`FirebaseConfigCheck` (nuevo, `firebase/FirebaseConfigCheck.kt`) comprueba con
+`FirebaseApp.getInstance()` si hay app inicializada, y `MultiAgentOrchestrator` la llama antes
+de crear el primer modelo. Sin esto, el usuario vería
+`Default FirebaseApp is not initialized…`, que no dice nada. Ahora ve:
+
+> «Los agentes necesitan Firebase y este build no lo tiene configurado. Coloca el archivo
+> google-services.json del proyecto en app/ … La biblioteca, el editor y la exportación
+> funcionan igual sin Firebase.»
+
+**4. El CI inyecta las credenciales en tiempo de build.**
+
+El workflow materializa `app/google-services.json` desde el secreto `GOOGLE_SERVICES_JSON` y
+pasa `RECAPTCHA_SITE_KEY`; si el secreto no existe avisa con `::warning::` en vez de fallar. Y
+borra el JSON antes de empaquetar el APK, para que no acabe en el artefacto ni en el release.
+
+**5. Barrera automática en el generador del ZIP.**
+
+`actualizar-zip.sh` ahora **aborta** si el paquete contiene un archivo prohibido
+(`google-services.json`, `.env`, `secrets.properties`) o si algún archivo de texto casa con un
+patrón de credencial: `AIza…` (Google/Firebase), `6Le…` (reCAPTCHA), `sk-…`, `ghp_…` o una
+clave privada PEM. Probado con las dos claves reales de este caso: las detecta.
+
+### Lo que NO se puede arreglar desde aquí (y es lo importante)
+
+**La clave hay que rotarla.** Está en el historial de git (`fe2b293`) y el ZIP anterior la
+contenía; cualquiera que lo haya descargado la tiene. Borrarla del árbol no la invalida:
+
+1. Google Cloud Console ▸ APIs y servicios ▸ Credenciales ▸ la clave `…HzfKc` ▸ **regenerar**.
+2. Restringir la nueva a las apps Android del proyecto (SHA-1 + `applicationId`).
+3. Sustituir el `google-services.json` nuevo en local y en el secreto del CI.
+4. Opcional pero recomendable: `git filter-repo --path app/google-services.json --invert-paths`
+   para limpiar el historial, y forzar el push. Esto reescribe commits: hazlo cuando nadie más
+   esté trabajando sobre el repo.
+
+Con Firebase la clave de Android es *identificadora*, no *autorizadora* (la protección real es
+App Check + las reglas), pero eso no la hace inocua: sin restricción de paquete/SHA-1 se puede
+usar contra tu cuota y tus servicios. Rotarla es el único cierre real.
+
+### Verificación
+
+| Comprobación | Resultado |
+|---|---|
+| Claves en el árbol de trabajo | **Ninguna** (`AIza…`, `6Le…`: 0 coincidencias) |
+| Claves en el paquete generado | **Ninguna** (lo verifica el script y aborta si hubiera) |
+| `google-services.json` dentro del ZIP | No |
+| Typecheck del proyecto con Compose | **0 errores** (45 archivos) |
+| Catálogo tras la corrección | 695 piezas, 0 ids duplicados |
+| Build sin credenciales | Compila; los agentes muestran un mensaje accionable |
+| Build con secreto `GOOGLE_SERVICES_JSON` | Firebase AI Logic operativo |
+
+### Nota sobre el workspace
+
+Al trabajar en esto, el espacio de trabajo se revirtió a un estado anterior y se perdieron los
+catálogos de las generaciones g4-g7 y los renombrados. Se restauró todo desde el ZIP de la
+entrega anterior (que los contenía íntegros) y se volvieron a aplicar los cambios de seguridad.
+Durante la restauración convivieron archivos con el nombre viejo junto a los nuevos
+(`ForgeDatabase.kt` con `TallerDatabase.kt`, `ForgeBotAvatar.kt` con `TallerBotAvatar.kt`), lo
+que producía errores de resolución ambigua; se detectaron con el typecheck y se eliminaron los
+duplicados.
+
+---
+
+## Fase 14 — Log de ejecuciones: reproducir sin gastar tokens (v1.6)
+
+Implementa la idea que se propuso tras revisar DeepSeek Harness: **guardar la secuencia de
+hechos, no solo el resultado**. Cuando un agente se comporta raro, hoy no había forma de saber
+qué prompt recibió; había que relanzar la generación (gastando tokens) y esperar a ver si se
+repetía.
+
+### Qué se añadió
+
+| Pieza | Archivo | Qué hace |
+|---|---|---|
+| Modelos | `model/AgentRunModels.kt` | `AgentRun`, `AgentRunEvent`, `RunEventKind` (11 tipos), `RunStatus` |
+| Persistencia | `data/TallerDatabase.kt` | Tablas `agent_runs` y `agent_run_events` + **migración 3→4** |
+| Grabador | `ai/AgentRunRecorder.kt` | Escribe el log sin frenar el pipeline |
+| Instrumentación | `ai/MultiAgentOrchestrator.kt` | Anota prompt, respuesta, fallo de esquema y duración por agente |
+| Pantalla | `ui/screens/RunsScreen.kt` | Lista de ejecuciones + detalle paso a paso + copiar traza |
+
+### Decisiones de diseño (y por qué)
+
+**El log nunca puede romper una generación.** Todo el grabador va envuelto en `runCatching` y
+escribe en un `CoroutineScope` propio con `Dispatchers.IO`: la API devuelve enseguida y el
+pipeline no espera al disco. Un log que tumba la app sería peor que no tener log.
+
+**Recorta, pero no miente.** Un prompt con la biblioteca adjunta pasa de 20 KB. Se guardan los
+primeros 6 000 caracteres y, aparte, `payloadSizeChars` con el tamaño real. La UI muestra
+«Mostrando 900 de 20 431 caracteres · guardado recortado», así que nadie confunde lo que ve con
+lo que se envió. Probado: 20 000 → 6 000 con `truncated = true`.
+
+**Solo se añaden tablas.** La migración 3→4 crea `agent_runs` y `agent_run_events` con
+`CREATE TABLE IF NOT EXISTS` y un índice; no toca `projects`, `library_items` ni
+`agent_settings`. Una actualización no puede perder proyectos ni biblioteca.
+
+**El grabador es opcional.** `MultiAgentOrchestrator(agentManager, runRecorder = null)` compila y
+funciona igual: si algún día se quiere desactivar el log, se pasa `null` y no hay que tocar el
+pipeline.
+
+**Cada iteración es su propia ejecución.** Un «hazlo más oscuro» queda como ejecución aparte con
+título `Ajuste: …`, así se ve qué instrucción cambió qué y se puede comparar con la original.
+
+**Se poda solo.** `prune(days = 30)` borra ejecuciones viejas y los eventos huérfanos: en un móvil
+el log no debe crecer sin límite.
+
+### Errores encontrados durante el trabajo
+
+1. `AgentRole.QA` y `AgentRole.CRITIC` **no existen**: los roles reales son `QA_REVIEWER` y
+   `CRITIC_JUDGE`. Lo detectó el typecheck, no la lectura.
+2. Dentro de `buildString`, `forEach` resuelve contra el `StringBuilder` y no contra la lista:
+   había que calificar con `this@toPlainTrace`. Error de compilación, corregido.
+3. `StudioExtendedColors` no tiene `background` sino `bg`. Tres usos corregidos.
+
+Los tres los cazó el typecheck con Compose antes de empaquetar, que es exactamente para lo que
+está.
+
+### Verificación
+
+| Comprobación | Resultado |
+|---|---|
+| Typecheck del proyecto con Compose | **0 errores** (48 archivos) |
+| Lógica del log ejecutada de verdad | Recorte 20 000→6 000 ✓ · duración «1m 35s» ✓ · preview sin saltos ✓ |
+| Roundtrip de enums persistidos | 4 estados y 11 tipos de evento ✓ |
+| Migración 3→4 | Solo `CREATE TABLE IF NOT EXISTS` + índice; no altera tablas existentes |
+| Catálogo | 695 piezas, intacto |
+
+### Versión
+
+`versionCode 7` · `versionName 1.6`.
+
+---
+
+## Fase 15 — El equipo investiga y sabe más oficio (v1.7)
+
+Petición: *«llévalo al siguiente nivel: que los agentes, con los recursos de la biblioteca y
+pudiendo navegar y buscar info, armen diseños súper pro y proyectos completos; añade las skills
+mejor valoradas»*. Ante la duda de por dónde tirar, la respuesta fue **«haz lo que mejor creas»**,
+así que se decidió el alcance y se documenta aquí.
+
+### 1. El Investigador: búsqueda real, del lado del servidor
+
+Rol nuevo `AgentRole.RESEARCHER`, **primero de la cadena** (`RESEARCHER → ARCHITECT → DESIGNER →
+DEVELOPER → QA_REVIEWER → CRITIC_JUDGE`). Antes de planificar, hace **una sola** llamada al modelo
+con la herramienta `googleSearch`, y devuelve tres cosas con esquema JSON:
+
+| Campo | Qué es | Límite |
+|---|---|---|
+| `summary` | Estado actual de ese tipo de producto | 2-3 frases |
+| `conventions` | Lo que el usuario espera encontrar (secciones, confianza, tono) | 4-6 |
+| `references` | Marcas o webs reales, **nunca inventadas** | 3-5 |
+
+Las fuentes reales se leen de `groundingMetadata.groundingChunks[].web.uri`, no se las inventa el
+modelo. Ese informe entra en el prompt del **Arquitecto**, del **Diseñador** y del **Crítico**
+(que lo usa para juzgar si el contenido habla del mundo real).
+
+**Por qué no hay claves nuevas:** la búsqueda la ejecuta Gemini con el grounding de Google, usando
+la misma configuración de Firebase AI Logic que ya existía. La app no guarda ninguna clave de
+búsqueda; la llamada sale del servidor. Es la misma decisión de la Fase 13.
+
+**Nunca bloquea.** Timeout propio de 45 s, `runCatching` en todo, y `Research(failed = true)` en
+vez de excepción: si no hay red, el pipeline sigue exactamente igual y el log lo anota como
+`RESEARCH_DONE` con el motivo. Se puede apagar desde **Equipo de Agentes**.
+
+La herramienta **no existe** en `firebase-ai 16.0.0` (la del BOM 35.1.0): verificado con `javap`
+sobre el AAR. Por eso `app/build.gradle.kts` fija `com.google.firebase:firebase-ai:18.2.0`
+explícito, con comentario en el archivo.
+
+### 2. 15 skills de diseño con activación automática
+
+`ai/DesignSkillsCatalog.kt`. Cada skill es una regla de oficio escrita como instrucción ejecutable,
+no como adjetivo:
+
+| Skill | Prioridad | Cuándo se activa |
+|---|---|---|
+| `type_hierarchy` · `contrast_aa` · `mobile_first` · `spacing_rhythm` · `states_complete` · `micro_interactions` · `glass_real` · `color_system` · `depth_layers` · `copy_real` · `a11y_base` · `empty_polish` | 60-100 | Siempre (todas las categorías) |
+| `data_density` | alta | DASHBOARD · TOOL · ECOMMERCE |
+| `conversion_path` | alta | LANDING · ECOMMERCE · PORTFOLIO |
+| `perf_budget` | alta | Solo si el nivel es **Detallado** (`advancedOnly`) |
+
+`selectFor()` devuelve **como mucho 6**, por prioridad, filtrando por categoría, por etiquetas de
+estilo de las piezas adjuntas y por nivel de detalle. La razón de no mandar las 15 es práctica: un
+prompt con quince reglas produce un diseño que cumple cero; con cinco o seis, las cumple.
+
+El **Diseñador** las recibe como instrucciones y el **Crítico** como lista de verificación: si
+declara cumplirlas y el código no las cumple, baja el `judgeScore`. En **Equipo de Agentes** se
+ven todas con su prioridad.
+
+### 3. La biblioteca entra por índice, no por volcado
+
+Antes: 5 piezas × ~2 500 caracteres de HTML+CSS+JS ≈ 12 000 caracteres en cada prompt del
+Arquitecto, y el Arquitecto solo veía esas cinco.
+
+Ahora (`ai/LibraryContextBuilder.kt`): un **índice** de hasta 220 líneas con id, nombre, categoría
+y etiquetas —cabe casi todo el catálogo— más la instrucción de elegir entre 3 y 6 ids. El
+Arquitecto los devuelve en `libraryIds` (campo nuevo del esquema), se resuelven contra el catálogo
+real y **solo esas piezas** viajan con su código completo al Desarrollador. Más opciones a la
+vista, muchos menos tokens.
+
+### 4. El Investigador tiene personaje
+
+No se reutilizó el avatar del Arquitecto: `TallerBotMood.RESEARCHER_ACTIVE`, azul lupa
+(`ResearcherBlue`, `#38BDF8`), **retícula** en el visor, **lupa** como emblema del pecho y su
+propia tarjeta de radar en el escenario del taller, con textos propios («Google Search en
+servidor», «Referencias reales listas», «Sin red: sigo sin ella»).
+
+### Errores cometidos y corregidos en esta fase
+
+1. Un reemplazo textual demasiado amplio (`AgentRole.ARCHITECT ->` en todo el archivo) convirtió
+   varias ramas de `when` en pares inválidos (`RESEARCHER, ARCHITECT` dentro de un `when` con
+   condiciones). Se resolvió volviendo a la base limpia de v1.6 y tocando cada bloque por número de
+   línea, no por texto global.
+2. `GenerationDetailMode` no tiene `FAST`: el modo ligero es `CONCISE`. Una referencia a `FAST` en
+   el catálogo de skills rompía la compilación.
+3. La tarjeta del Investigador se escribió dentro de `RoleSpecificLaborScene`, que no recibe `step`
+   sino `isCompleted`/`scenePhase`. Corregido usando los parámetros reales.
+4. El workspace se revirtió a un estado antiguo y dejó 16 archivos por debajo de v1.6 (incluido un
+   `ForgeBotAvatar.kt` inexistente en el paquete, que chocaba con `TallerBotAvatar.kt`). Se
+   restauró todo desde el ZIP de v1.6 antes de seguir; el ZIP de la entrega anterior vuelve a ser
+   la fuente fiable.
+
+### Verificación
+
+| Comprobación | Resultado |
+|---|---|
+| Typecheck del proyecto con Compose | **0 errores** (51 archivos) |
+| Skills ejecutadas en JVM | 6 para LANDING · prioridad descendente · sin duplicados · CONCISE excluye `advancedOnly` · categorías ajenas no se cuelan |
+| Skills en un caso real | Bloque de prompt de 2 414 caracteres con las reglas numeradas |
+| Índice de biblioteca con 300 piezas | **226 líneas**, sin volcar código, con ids, acotado |
+| Fragmentos | Solo de las piezas elegidas (3 pedidas → 3 incluidas) |
+| API de búsqueda | Verificada en el AAR 18.2.0: `Tool.googleSearch`, `GroundingMetadata`, `WebGroundingChunk` |
+| Catálogo | 695 piezas, intacto |
+
+Nota de honestidad: el typecheck pasó con el código actual, pero un rechequeo posterior se quedó
+sin memoria en la máquina (2 GB) y no volvió a completarse; no hubo cambios de código entre ambos.
+
+### Versión
+
+`versionCode 8` · `versionName 1.7`.
+
+---
+
+## Fase 16 — Sacar el trabajo de la app y no perder lo borrado (v1.8)
+
+Cierre del bloque «Nivel 1» de `IDEAS-MEJORAS.md`: cuatro mejoras de alto impacto y coste
+bajo, elegidas porque son de uso diario y no tocan el motor de generación.
+
+### 1. Exportar proyecto a ZIP
+
+`WebBundleHelper.shareZipBundle()`. El botón «ZIP» del banco de trabajo genera
+`index.html` + `styles.css` + `script.js` + `README.md`.
+
+La decisión que importa: **el HTML único que ya existía se mantiene** y no se sustituye.
+Sirven para cosas distintas — el HTML único se manda a alguien para que vea el resultado; el
+ZIP se abre en VS Code para seguir trabajando. Para eso los tres archivos tienen que estar
+separados de verdad, así que el documento se reescribe: `<style>` pasa a
+`<link href="styles.css">` y `<script>` a `<script src="script.js" defer></script>`.
+
+Sin dependencias: `java.util.zip` de la stdlib. Se escribe en `cacheDir` y se comparte con el
+`FileProvider` que ya estaba, así que no hace falta ningún permiso nuevo.
+
+### 2. Papelera de la biblioteca
+
+El borrado **ya era recuperable** desde la Fase 3 (`deletedAtMillis`, `restoreLibraryItemById`,
+`purgeDeletedBefore`), pero solo se podía deshacer desde el aviso que sale durante unos
+segundos. Pasado ese rato, la pieza quedaba invisible y sin forma de volver: ocupando sitio y
+sin que nadie pudiera hacer nada.
+
+`TrashScreen.kt` cierra el agujero:
+
+- Lista de lo borrado con categoría, botón **Recuperar** por pieza y **Vaciar** con
+  confirmación (porque ya no hay vuelta atrás).
+- **Contador en el menú lateral**, para que no se olvide lo que hay dentro.
+- `trashedLibraryState` en el ViewModel va **aparte** de `libraryState` a propósito: la
+  biblioteca viva nunca debe mostrar algo borrado, ni durante un frame.
+
+Decisión de producto: **no se purga por tiempo**. La base lo permite a los 30 días, pero si
+alguien entra a la papelera es porque se le pasó el plazo mental, no el técnico. Borrar lo
+decide la persona.
+
+### 3. Estilo visual del proyecto
+
+Los 8 estilos del catálogo existían como piezas sueltas (`DesignStyleCatalog`, `g3-*`): una
+tarjeta brutalista y un hero editorial con vidas independientes. Elegir «el estilo del
+proyecto» era imposible.
+
+Ahora `ProjectVisualStyle` (9 valores, incluido `AUTO`) es un ajuste del equipo. Su
+`directive` entra en el prompt del **Arquitecto**, del **Diseñador** y del **Desarrollador**,
+y su `libraryTag` se suma a las etiquetas que activan skills y piezas afines. `AUTO` deja el
+comportamiento anterior intacto.
+
+### 4. Los ajustes nuevos, persistidos (Room v5)
+
+Encontré esto revisando lo de la Fase 15: `webResearchEnabled` vivía solo en memoria. Se
+guardaba al pulsar «Guardar», sí, pero `AgentTeamSettingsEntity` no tenía la columna, así que
+al reabrir la app volvía al valor por defecto. Lo mismo habría pasado con el estilo.
+
+- `version 5` + `MIGRATION_4_5`: dos `ALTER TABLE ... ADD COLUMN` con `DEFAULT` sensato
+  (`webResearchEnabled = 1`, `visualStyle = 'AUTO'`), de modo que actualizar no cambia el
+  comportamiento de nadie.
+- Mapeo completo en `StudioRepository` (lectura y escritura).
+
+### Verificación
+
+| Comprobación | Resultado |
+|---|---|
+| Typecheck del proyecto con Compose | **0 errores** (52 archivos) |
+| Reescribido del HTML para el ZIP, ejecutado en JVM | 7/7: hay `<link>` y `<script src>`, no queda CSS/JS embebido, el body se conserva |
+| ZIP escrito y releído con `ZipFile` | 3 archivos presentes e idénticos |
+| Migración 4→5 sobre SQLite real | Añade las 2 columnas con su default y **conserva** los ajustes previos (CSS, idioma) |
+| Insert nuevo tras migrar | Entra con los valores por defecto, sin error de `NOT NULL` |
+
+### Errores cometidos y corregidos en esta fase
+
+1. Inserté el bloque de la papelera **dentro** de la cadena de `libraryState`, partiéndola en
+   dos (`Flow<List<…>>` donde se esperaba `StateFlow<StudioUiState<…>>`). El typecheck lo dio
+   con el mensaje exacto; se recolocó por encima de `settingsState`.
+2. El badge de la papelera lo puse en `StudioDrawerContent`, que tiene su propia firma; faltaba
+   pasarle `trashCount`. Añadido el parámetro y el paso desde la hoja del menú.
+3. Un reemplazo de `onExportHtml = exportAction` afectó a dos llamadas distintas y creó una
+   línea duplicada; corregido comprobando el resultado antes de compilar.
+
+### Versión
+
+`versionCode 9` · `versionName 1.8` · Room **v5**.

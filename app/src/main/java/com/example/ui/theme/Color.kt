@@ -36,6 +36,9 @@ val DesignerViolet = Color(0xFFC084FC)
 val DeveloperCyan = Color(0xFF38BDF8)
 val QaEmerald = Color(0xFF34D399)
 val CriticCrimson = Color(0xFFF43F5E)
+
+/** Investigador: azul lupa, frío y de alta legibilidad sobre el fondo carbón. */
+val ResearcherBlue = Color(0xFF38BDF8)
 val CriticGold = Color(0xFFF59E0B)
 val ErrorCoral = Color(0xFFF87171)
 

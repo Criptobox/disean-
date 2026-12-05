@@ -78,6 +78,8 @@ class StudioRepository(private val dao: StudioDao) {
                 customDevRules = entity.customDevRules,
                 customQaRules = entity.customQaRules,
                 customCriticRules = entity.customCriticRules,
+                webResearchEnabled = entity.webResearchEnabled,
+                visualStyle = entity.visualStyle,
                 updatedAtMillis = entity.updatedAtMillis
             )
         }
@@ -285,6 +287,8 @@ class StudioRepository(private val dao: StudioDao) {
                 customDevRules = settings.customDevRules.take(1500),
                 customQaRules = settings.customQaRules.take(1500),
                 customCriticRules = settings.customCriticRules.take(1500),
+                webResearchEnabled = settings.webResearchEnabled,
+                visualStyle = settings.parsedVisualStyle().name,
                 updatedAtMillis = System.currentTimeMillis()
             )
             dao.upsertAgentSettings(entity)

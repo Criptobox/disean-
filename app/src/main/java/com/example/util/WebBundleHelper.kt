@@ -5,6 +5,10 @@ import android.content.Intent
 import androidx.core.content.FileProvider
 import com.example.model.GeneratedWebBundle
 import com.example.model.ProjectCategory
+import java.io.BufferedOutputStream
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
+import java.io.FileOutputStream
 import java.io.File
 
 object WebBundleHelper {
@@ -166,6 +170,84 @@ object WebBundleHelper {
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
             val chooser = Intent.createChooser(sendIntent, "Exportar ${bundle.title}")
+            chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            context.startActivity(chooser)
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    /**
+     * Exporta el proyecto como ZIP con los tres archivos SEPARADOS (index.html, styles.css,
+     * script.js) más un README corto.
+     *
+     * Por qué separado y no el HTML único que ya compartimos: el HTML único es para
+     * enseñar el resultado; el ZIP es para seguir trabajando. Quien lo abra en VS Code
+     * quiere tres archivos que pueda editar, no uno de 40 KB con todo dentro.
+     *
+     * Sin dependencias: `java.util.zip` de la stdlib. Se escribe en cacheDir y se comparte
+     * con FileProvider, igual que el HTML, así que no hace falta ningún permiso nuevo.
+     */
+    fun shareZipBundle(context: Context, bundle: GeneratedWebBundle): Result<Unit> {
+        return try {
+            val exportDir = File(context.cacheDir, "exports").apply { mkdirs() }
+            val base = bundle.title
+                .lowercase()
+                .replace(Regex("[^a-z0-9]+"), "_")
+                .trim('_')
+                .ifBlank { "tallerui_web" }
+            val zipFile = File(exportDir, "$base.zip")
+
+            val htmlDoc = assembleFullHtmlDocument(
+                title = bundle.title,
+                htmlBody = bundle.htmlCode,
+                cssCode = bundle.cssCode,
+                jsCode = bundle.jsCode
+            )
+            // En el ZIP el CSS y el JS van fuera: index.html los referencia.
+            val indexHtml = htmlDoc
+                .replace(Regex("(?is)<style>.*?</style>"), "<link rel=\"stylesheet\" href=\"styles.css\">")
+                .replace(Regex("(?is)<script>.*?</script>"), "<script src=\"script.js\" defer></script>")
+
+            val readme = buildString {
+                appendLine("# ${bundle.title}")
+                appendLine()
+                appendLine("Proyecto generado con TallerUI.")
+                appendLine()
+                appendLine("## Cómo verlo")
+                appendLine("Abre `index.html` en el navegador. No necesita servidor ni instalar nada.")
+                appendLine()
+                appendLine("## Archivos")
+                appendLine("- `index.html` — estructura y contenido")
+                appendLine("- `styles.css` — estilos (${bundle.cssCode.length} caracteres)")
+                appendLine("- `script.js` — interacción (${bundle.jsCode.length} caracteres)")
+            }
+
+            ZipOutputStream(BufferedOutputStream(FileOutputStream(zipFile))).use { zip ->
+                fun add(nombre: String, contenido: String) {
+                    zip.putNextEntry(ZipEntry(nombre))
+                    zip.write(contenido.toByteArray(Charsets.UTF_8))
+                    zip.closeEntry()
+                }
+                add("index.html", indexHtml)
+                add("styles.css", bundle.cssCode)
+                add("script.js", bundle.jsCode.ifBlank { "// Sin JavaScript adicional\n" })
+                add("README.md", readme)
+            }
+
+            val uri = FileProvider.getUriForFile(
+                context,
+                "${context.packageName}.fileprovider",
+                zipFile
+            )
+            val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                type = "application/zip"
+                putExtra(Intent.EXTRA_STREAM, uri)
+                putExtra(Intent.EXTRA_SUBJECT, bundle.title)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            val chooser = Intent.createChooser(sendIntent, "Exportar ${bundle.title} (.zip)")
             chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             context.startActivity(chooser)
             Result.success(Unit)

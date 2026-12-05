@@ -66,6 +66,7 @@ import com.example.model.GeneratedWebBundle
 import com.example.model.PipelineState
 import com.example.model.ViewportMode
 import com.example.ui.theme.ArchitectAmber
+import com.example.ui.theme.ResearcherBlue
 import com.example.ui.theme.CriticCrimson
 import com.example.ui.theme.DesignerViolet
 import com.example.ui.theme.DeveloperCyan
@@ -112,6 +113,7 @@ fun LiveIdePreviewContainer(
 
     val (statusLabel, statusColor, isLivePulse) = when (pipelineState) {
         is PipelineState.Running -> when (pipelineState.activeRole) {
+            AgentRole.RESEARCHER -> Triple("Investigando...", ResearcherBlue, true)
             AgentRole.ARCHITECT -> Triple("Arquitecto...", ArchitectAmber, true)
             AgentRole.DESIGNER -> Triple("UI/UX...", DesignerViolet, true)
             AgentRole.DEVELOPER -> Triple(
@@ -366,6 +368,7 @@ fun LiveIdePreviewContainer(
                 if (bundle == null) {
                     val standbyTitle = when (pipelineState) {
                         is PipelineState.Running -> when (pipelineState.activeRole) {
+                            AgentRole.RESEARCHER -> "Investigador buscando referencias reales..."
                             AgentRole.ARCHITECT -> "Arquitecto diseñando estructura..."
                             AgentRole.DESIGNER -> "UI/UX creando paleta y estilos..."
                             AgentRole.DEVELOPER -> "Código generando HTML, CSS y JS..."

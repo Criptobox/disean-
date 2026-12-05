@@ -36,6 +36,7 @@ class AgentManager {
         get() = _state.value.activeAgent
 
     fun nextAgentFor(role: AgentRole): AgentRole? = when (role) {
+        AgentRole.RESEARCHER -> AgentRole.ARCHITECT
         AgentRole.ARCHITECT -> AgentRole.DESIGNER
         AgentRole.DESIGNER -> AgentRole.DEVELOPER
         AgentRole.DEVELOPER -> AgentRole.QA_REVIEWER

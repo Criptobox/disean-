@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Entity
+import androidx.room.Index
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.PrimaryKey
@@ -66,7 +67,56 @@ data class AgentTeamSettingsEntity(
     val customDevRules: String,
     val customQaRules: String,
     val customCriticRules: String = "",
+    /** v5: interruptor del Investigador web (Google Search en servidor). */
+    val webResearchEnabled: Boolean = true,
+    /** v5: dirección de arte del proyecto (ProjectVisualStyle.name). */
+    val visualStyle: String = "AUTO",
     val updatedAtMillis: Long
+)
+
+
+/**
+ * Cabecera de una ejecución del equipo de agentes.
+ *
+ * Se guarda aquí —y no solo en memoria— porque el log se consulta días después:
+ * «¿por qué falló la generación de ayer?» necesita sobrevivir a cerrar la app.
+ */
+@Entity(tableName = "agent_runs")
+data class AgentRunEntity(
+    @PrimaryKey val id: String,
+    val title: String,
+    val prompt: String,
+    val category: String,
+    val modelName: String,
+    val startedAtMillis: Long,
+    val finishedAtMillis: Long,
+    val status: String,
+    val errorMessage: String,
+    val projectId: String,
+    /** Ids separados por coma: Room no guarda listas sin converter. */
+    val usedComponentIds: String,
+    val eventCount: Int
+)
+
+/**
+ * Un evento del log. Append-only: solo se insertan, nunca se actualizan (salvo
+ * cerrar la ejecución en la cabecera). `sequence` ordena dentro de la ejecución.
+ */
+@Entity(
+    tableName = "agent_run_events",
+    indices = [Index("runId")]
+)
+data class AgentRunEventEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0L,
+    val runId: String,
+    val sequence: Int,
+    val kind: String,
+    val agentRole: String,
+    val timestampMillis: Long,
+    val durationMillis: Long,
+    val payload: String,
+    val payloadSizeChars: Int,
+    val truncated: Boolean
 )
 
 @Dao
@@ -131,6 +181,56 @@ interface StudioDao {
     @Query("UPDATE library_items SET usageCount = usageCount + 1 WHERE id IN (:itemIds)")
     suspend fun incrementUsageCount(itemIds: List<String>)
 
+
+    // ─────────────────────── log de ejecuciones ───────────────────────
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertAgentRun(run: AgentRunEntity)
+
+    @Query("UPDATE agent_runs SET status = :status, finishedAtMillis = :finishedAt, errorMessage = :errorMessage, projectId = :projectId, eventCount = (SELECT COUNT(*) FROM agent_run_events WHERE runId = :runId) WHERE id = :runId")
+    suspend fun finishAgentRun(
+        runId: String,
+        status: String,
+        finishedAt: Long,
+        errorMessage: String,
+        projectId: String
+    )
+
+    @Query("SELECT * FROM agent_runs ORDER BY startedAtMillis DESC LIMIT :limit")
+    fun observeAgentRuns(limit: Int = 100): Flow<List<AgentRunEntity>>
+
+    /** Lectura puntual (no Flow) para recargar la lista a petición. */
+    @Query("SELECT * FROM agent_runs ORDER BY startedAtMillis DESC LIMIT :limit")
+    suspend fun observeAgentRunsOnce(limit: Int): List<AgentRunEntity>
+
+    @Query("SELECT * FROM agent_runs WHERE id = :runId LIMIT 1")
+    suspend fun getAgentRun(runId: String): AgentRunEntity?
+
+    @Query("DELETE FROM agent_runs WHERE id = :runId")
+    suspend fun deleteAgentRunById(runId: String)
+
+    @Insert
+    suspend fun insertAgentRunEvent(event: AgentRunEventEntity): Long
+
+    @Query("SELECT * FROM agent_run_events WHERE runId = :runId ORDER BY sequence ASC")
+    suspend fun getAgentRunEvents(runId: String): List<AgentRunEventEntity>
+
+    @Query("SELECT * FROM agent_run_events WHERE runId = :runId ORDER BY sequence ASC")
+    fun observeAgentRunEvents(runId: String): Flow<List<AgentRunEventEntity>>
+
+    @Query("DELETE FROM agent_run_events WHERE runId = :runId")
+    suspend fun deleteAgentRunEvents(runId: String)
+
+    /** Poda: el log no debe crecer para siempre en el móvil. */
+    @Query("DELETE FROM agent_runs WHERE startedAtMillis < :cutoffMillis")
+    suspend fun purgeAgentRunsBefore(cutoffMillis: Long)
+
+    @Query("DELETE FROM agent_run_events WHERE runId NOT IN (SELECT id FROM agent_runs)")
+    suspend fun purgeOrphanRunEvents()
+
+    @Query("SELECT COUNT(*) FROM agent_run_events WHERE runId = :runId")
+    suspend fun countAgentRunEvents(runId: String): Int
+
     @Query("SELECT * FROM agent_settings WHERE id = 'default' LIMIT 1")
     fun observeAgentSettings(): Flow<AgentTeamSettingsEntity?>
 
@@ -142,9 +242,11 @@ interface StudioDao {
     entities = [
         WebProjectEntity::class,
         LibraryComponentEntity::class,
-        AgentTeamSettingsEntity::class
+        AgentTeamSettingsEntity::class,
+        AgentRunEntity::class,
+        AgentRunEventEntity::class
     ],
-    version = 3,
+    version = 5,
     exportSchema = false
 )
 abstract class TallerDatabase : RoomDatabase() {
@@ -180,6 +282,70 @@ abstract class TallerDatabase : RoomDatabase() {
         }
 
         /**
+         * v3 -> v4: log de ejecuciones del equipo de agentes (append-only).
+         * Solo añade tablas; no toca nada de lo que ya existía, así que una
+         * actualización no puede perder proyectos ni biblioteca.
+         */
+        private val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS agent_runs (
+                        id TEXT NOT NULL PRIMARY KEY,
+                        title TEXT NOT NULL,
+                        prompt TEXT NOT NULL,
+                        category TEXT NOT NULL,
+                        modelName TEXT NOT NULL,
+                        startedAtMillis INTEGER NOT NULL,
+                        finishedAtMillis INTEGER NOT NULL,
+                        status TEXT NOT NULL,
+                        errorMessage TEXT NOT NULL,
+                        projectId TEXT NOT NULL,
+                        usedComponentIds TEXT NOT NULL,
+                        eventCount INTEGER NOT NULL
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS agent_run_events (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        runId TEXT NOT NULL,
+                        sequence INTEGER NOT NULL,
+                        kind TEXT NOT NULL,
+                        agentRole TEXT NOT NULL,
+                        timestampMillis INTEGER NOT NULL,
+                        durationMillis INTEGER NOT NULL,
+                        payload TEXT NOT NULL,
+                        payloadSizeChars INTEGER NOT NULL,
+                        truncated INTEGER NOT NULL
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS index_agent_run_events_runId " +
+                        "ON agent_run_events (runId)"
+                )
+            }
+        }
+
+        /**
+         * v4 -> v5: dos ajustes nuevos del equipo, ambos con valor por defecto sensato
+         * (investigar sí, estilo automático), así que una actualización no cambia el
+         * comportamiento de nadie hasta que la persona lo toque.
+         */
+        private val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "ALTER TABLE agent_settings ADD COLUMN webResearchEnabled INTEGER NOT NULL DEFAULT 1"
+                )
+                db.execSQL(
+                    "ALTER TABLE agent_settings ADD COLUMN visualStyle TEXT NOT NULL DEFAULT 'AUTO'"
+                )
+            }
+        }
+
+        /**
          * La base cambió de nombre al renombrar la app (forgestudio_db -> tallerui_db).
          * Android no mueve el archivo solo, así que antes de abrirla se copia tal cual.
          * Copiar —en vez de migrar— funciona porque el esquema no cambia: solo la ruta.
@@ -208,7 +374,7 @@ abstract class TallerDatabase : RoomDatabase() {
                     TallerDatabase::class.java,
                     "tallerui_db"
                 )
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
                     .build()
                     .also { INSTANCE = it }
             }

@@ -26,22 +26,38 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.withTimeout
 import org.json.JSONObject
+import com.example.firebase.FirebaseConfigCheck
+import com.example.model.RunEventKind
+import com.example.model.RunStatus
 
 private const val TAG = "MultiAgentOrchestrator"
-private const val MODEL_NAME = "gemini-3.8-flash"
+/** Nombre del modelo, expuesto para que el log de ejecuciones lo registre. */
+const val MODEL_NAME = "gemini-3.8-flash"
 private const val AGENT_TIMEOUT_MS = 60_000L
 
 class MultiAgentOrchestrator(
-    private val agentManager: AgentManager = AgentManager()
+    private val agentManager: AgentManager = AgentManager(),
+    /**
+     * Log de ejecuciones. Es opcional a propósito: si no se pasa (tests, previews),
+     * el pipeline funciona igual y simplemente no se graba nada.
+     */
+    private val runRecorder: AgentRunRecorder? = null
 ) {
 
     private val architectModel by lazy {
+        // Falla con un mensaje útil si el build no trae Firebase configurado.
+        FirebaseConfigCheck.requireReady()
         val schema = Schema.obj(
             properties = mapOf(
                 "projectTitle" to Schema.string("Título corto y profesional del proyecto (máx 60 chars)"),
                 "architectureSummary" to Schema.string("Resumen técnico claro de estructura, secciones y flujo interactivo"),
                 "sections" to Schema.array(Schema.string(), "Lista ordenada de secciones o módulos de la página/web app"),
-                "interactiveFlows" to Schema.array(Schema.string(), "Funciones interactivas clave implementadas en JavaScript")
+                "interactiveFlows" to Schema.array(Schema.string(), "Funciones interactivas clave implementadas en JavaScript"),
+                "libraryIds" to Schema.array(
+                    Schema.string(),
+                    "Ids EXACTOS de la biblioteca (3-6) que este proyecto debe adaptar. " +
+                        "Deben existir en el índice recibido; no inventes ninguno."
+                )
             )
         )
         Firebase.ai.generativeModel(
@@ -259,7 +275,13 @@ class MultiAgentOrchestrator(
         /** Catálogo completo disponible: si el usuario no adjuntó nada, el Bibliotecario elige. */
         libraryCatalog: List<LibraryComponent> = emptyList(),
         onBundleReady: (GeneratedWebBundle) -> Unit = {},
-        onLibrarianPicked: (List<LibraryComponent>) -> Unit = {}
+        onLibrarianPicked: (List<LibraryComponent>) -> Unit = {},
+        /** Si se pasa, el pipeline se graba en el log de ejecuciones. */
+        runId: String? = null,
+        /** Investigador web (Google Search en servidor). Si es null, no se investiga. */
+        researchAgent: ResearchAgent? = null,
+        /** Interruptor del equipo: permite apagar la búsqueda sin tocar el pipeline. */
+        allowWebResearch: Boolean = true
     ): GeneratedWebBundle {
         // 0. BIBLIOTECARIO: si el usuario no adjuntó nada, busca por él (0 tokens, BM25 local).
         val autoPicked = if (attachedComponents.isEmpty() && libraryCatalog.isNotEmpty()) {
@@ -270,6 +292,17 @@ class MultiAgentOrchestrator(
         } else {
             emptyList()
         }
+        if (autoPicked.isNotEmpty()) {
+            runId?.let {
+                runRecorder?.event(
+                    runId = it,
+                    kind = RunEventKind.LIBRARIAN_PICKED,
+                    payload = autoPicked.joinToString("\n") { c ->
+                        "${c.name} · ${c.parsedCategory().label} · ${c.variantTag}"
+                    }
+                )
+            }
+        }
         // El Bibliotecario trabaja sobre el catálogo estático; añadimos lo ya adjunto
         // para que su índice lo conozca (así nunca propone algo que el usuario ya quitó).
         val effectiveComponents = if (attachedComponents.isEmpty()) autoPicked else attachedComponents
@@ -279,16 +312,57 @@ class MultiAgentOrchestrator(
             )
         }
 
-        val libraryContext = if (effectiveComponents.isEmpty()) {
-            "Ninguno adjuntado."
-        } else {
-            effectiveComponents.joinToString("\n\n") { comp ->
-                "Componente: ${comp.name} (${comp.parsedCategory().label})\n" +
-                    "Descripción: ${comp.description}\n" +
-                    "HTML:\n${comp.htmlSnippet.take(1500)}\n" +
-                    "CSS:\n${comp.cssSnippet.take(1000)}\n" +
-                    "JS:\n${comp.jsSnippet.take(1000)}"
+        // ── 0-ter. INVESTIGADOR: qué es este producto HOY en la web real ──
+        // Una sola llamada con Google Search del lado del servidor (sin claves nuevas
+        // en el dispositivo). Si falla o tarda, el pipeline sigue exactamente igual.
+        var research = ResearchAgent.Research()
+        if (allowWebResearch && researchAgent != null) {
+            agentManager.startFullPipeline(
+                initialAgent = AgentRole.RESEARCHER,
+                taskTag = "Investigando el sector",
+                summary = "Buscando convenciones y referencias reales..."
+            )
+            val researchStart = System.currentTimeMillis()
+            research = researchAgent.investigate(
+                userPrompt = userPrompt,
+                categoryLabel = category.label,
+                language = settings.contentLanguage
+            )
+            runId?.let { rid ->
+                runRecorder?.event(
+                    runId = rid,
+                    role = AgentRole.RESEARCHER,
+                    kind = RunEventKind.RESEARCH_DONE,
+                    payload = research.toPlainSummary(),
+                    durationMillis = System.currentTimeMillis() - researchStart
+                )
             }
+        }
+
+        // Skills que aplican a ESTE proyecto: 4-6, nunca las 15 (si se mandan todas
+        // el modelo las ignora; con pocas y concretas, las cumple).
+        val designSkills = DesignSkillsCatalog.selectFor(
+            category = category,
+            detailMode = detailMode,
+            libraryTags = LibraryContextBuilder.variantTagsOf(effectiveComponents) +
+                listOfNotNull(settings.parsedVisualStyle().libraryTag.takeIf { it.isNotBlank() })
+        )
+        val skillsBlock = DesignSkillsCatalog.buildPromptBlock(designSkills)
+
+        // Índice compacto del catálogo en lugar del código de 5 piezas: el Arquitecto
+        // ve cientos de opciones (id + nombre + categoría + tags) y pide las que quiera.
+        val libraryIndex = when {
+            libraryCatalog.isNotEmpty() ->
+                LibraryContextBuilder.buildIndex(libraryCatalog, categoryHint = category.label)
+            effectiveComponents.isNotEmpty() ->
+                LibraryContextBuilder.buildIndex(effectiveComponents, categoryHint = category.label)
+            else -> "La biblioteca no está disponible."
+        }
+        val libraryContext = if (effectiveComponents.isEmpty()) {
+            "Ninguna pieza seleccionada todavía: elige por id del índice."
+        } else {
+            "Piezas ya elegidas para este proyecto (úsalas sí o sí): " +
+                effectiveComponents.joinToString(", ") { "${it.id} (${it.name})" }
         }
 
         val uploadedFilesContext = buildUploadedFilesTextContext(attachedFiles)
@@ -309,15 +383,42 @@ class MultiAgentOrchestrator(
             Idioma de contenido: ${settings.contentLanguage}
             Estrategia CSS preferida: ${settings.parsedCssStrategy().promptDirective}
             Reglas personalizadas del Arquitecto: ${settings.customArchitectRules.ifBlank { "Ninguna" }}
-            Componentes de biblioteca disponibles para reutilizar:
+            Estilo visual del proyecto: ${settings.parsedVisualStyle().label} — ${settings.parsedVisualStyle().directive}
             $libraryContext
             $uploadedFilesContext
+
+            ${research.toPromptBlock()}
+
+            CATÁLOGO DE LA BIBLIOTECA (índice real de TallerUI):
+            $libraryIndex
+
+            Cómo usar el catálogo: elige entre 3 y 6 ids que encajen con la petición y
+            devuélvelos en el campo "libraryIds". No inventes ids: deben existir en el índice.
         """.trimIndent()
 
-        val archJson = executeStructuredCall("Arquitecto") {
+        runId?.let {
+            runRecorder?.event(
+                runId = it, kind = RunEventKind.PROMPT_SENT, role = AgentRole.ARCHITECT,
+                payload = archPrompt
+            )
+        }
+        val archJson = executeStructuredCall("Arquitecto", runId, AgentRole.ARCHITECT) {
             architectModel.generateContent(buildMultimodalContent(archPrompt, uploadedBitmaps)).text
         }
         val projectTitle = archJson.optString("projectTitle", "Proyecto Web Taller").ifBlank { "Proyecto Web Taller" }
+        // El Arquitecto eligió del índice; aquí pasamos a código real solo sus elecciones.
+        val porId = (libraryCatalog + attachedComponents + effectiveComponents)
+            .distinctBy { it.id }
+            .associateBy { it.id }
+        val chosenIds = archJson.optJSONArray("libraryIds")?.let { arr ->
+            (0 until arr.length()).mapNotNull { arr.optString(it)?.trim() }.filter { it.isNotBlank() }
+        }.orEmpty()
+        val chosenComponents = chosenIds.mapNotNull { porId[it] }.take(6)
+        val chosenSnippets = if (chosenComponents.isEmpty()) {
+            "El Arquitecto no eligió piezas: usa el sistema visual propio."
+        } else {
+            LibraryContextBuilder.buildFullSnippets(chosenComponents)
+        }
         val archSummary = archJson.optString("architectureSummary", "Estructura web modular")
         val sections = archJson.optJSONArray("sections")?.let { arr ->
             (0 until arr.length()).joinToString(", ") { arr.optString(it) }
@@ -343,16 +444,19 @@ class MultiAgentOrchestrator(
         )
         val designStart = System.currentTimeMillis()
         val designPrompt = """
+            $skillsBlock
+            ${research.toPromptBlock()}
             Proyecto: $projectTitle (${category.label} — ${category.hint})
             Enfoque visual esperado: ${category.architectGuidance}
             Plan del Arquitecto: $fullArchSummary
             Tema visual preferido: ${settings.parsedThemeMode().label}
+            Estilo visual del proyecto: ${settings.parsedVisualStyle().label} — ${settings.parsedVisualStyle().directive}
             Estrategia CSS: ${settings.parsedCssStrategy().label}
             Accesibilidad: ${settings.parsedA11y().label}
             Reglas personalizadas del Diseñador: ${settings.customDesignerRules.ifBlank { "Ninguna" }}
         """.trimIndent()
 
-        val designJson = executeStructuredCall("Diseñador UI/UX") {
+        val designJson = executeStructuredCall("Diseñador UI/UX", runId, AgentRole.DESIGNER) {
             designerModel.generateContent(buildMultimodalContent(designPrompt, uploadedBitmaps)).text
         }
         val designTokensSummary = buildString {
@@ -384,8 +488,10 @@ class MultiAgentOrchestrator(
             Sistema Visual UI/UX: $designTokensSummary
             Estrategia CSS: ${settings.parsedCssStrategy().promptDirective}
             Reglas personalizadas del Desarrollador: ${settings.customDevRules.ifBlank { "Ninguna" }}
-            Componentes de biblioteca a integrar/adaptar si aplica:
-            $libraryContext
+            Estilo visual del proyecto: ${settings.parsedVisualStyle().label} — ${settings.parsedVisualStyle().directive}
+            $skillsBlock
+            Piezas de la biblioteca elegidas por el Arquitecto (adáptalas, no las pegues tal cual):
+            $chosenSnippets
             $uploadedFilesContext
 
             Requisitos técnicos obligatorios:
@@ -499,7 +605,7 @@ class MultiAgentOrchestrator(
             Si encuentras fallos de sintaxis, selectores rotos o problemas de ancho en 375px, devuélvelos corregidos con hasFixes=true.
         """.trimIndent()
 
-        val qaJson = executeStructuredCall("Revisor QA") {
+        val qaJson = executeStructuredCall("Revisor QA", runId, AgentRole.QA_REVIEWER) {
             qaModel.generateContent(qaPrompt).text
         }
         val hasFixes = qaJson.optBoolean("hasFixes", false)
@@ -532,6 +638,12 @@ class MultiAgentOrchestrator(
             Informe técnico de QA ($qaScore/100): $qaReport
             Reglas personalizadas del Crítico Juez: ${settings.customCriticRules.ifBlank { "Ninguna" }}
 
+            ${research.toPromptBlock()}
+
+            Skills de diseño que el equipo declaró cumplir. Comprueba en el código si de
+            verdad se cumplen y penaliza en judgeScore las que se hayan quedado en el papel:
+            $skillsBlock
+
             HTML:
             ${htmlCode.take(15000)}
 
@@ -544,7 +656,7 @@ class MultiAgentOrchestrator(
             Emite tu veredicto imparcial (verdict, judgeScore, strengths, critiques, judgeVerdictSummary, shouldPolish).
         """.trimIndent()
 
-        var criticJson = executeStructuredCall("Crítico Juez") {
+        var criticJson = executeStructuredCall("Crítico Juez", runId, AgentRole.CRITIC_JUDGE) {
             criticJudgeModel.generateContent(criticPrompt).text
         }
         var verdict = criticJson.optString("verdict", "APROBADO").ifBlank { "APROBADO" }
@@ -580,7 +692,7 @@ class MultiAgentOrchestrator(
                 Aplica exactamente esas mejoras conservando toda la funcionalidad. Devuelve htmlCode, cssCode y jsCode actualizados.
             """.trimIndent()
             runCatching {
-                executeStructuredCall("Pulido post-juez") {
+                executeStructuredCall("Pulido post-juez", runId, AgentRole.DEVELOPER) {
                     developerModel.generateContent(polishPrompt).text
                 }
             }.onSuccess { polishedJson ->
@@ -636,7 +748,9 @@ class MultiAgentOrchestrator(
         refinementInstruction: String,
         attachedFiles: List<AttachedFile> = emptyList(),
         settings: AgentTeamSettings,
-        onBundleReady: (GeneratedWebBundle) -> Unit = {}
+        onBundleReady: (GeneratedWebBundle) -> Unit = {},
+        /** Si se pasa, la iteración también se graba en el log. */
+        runId: String? = null
     ): GeneratedWebBundle {
         agentManager.startIterationPipeline(current)
         val devStart = System.currentTimeMillis()
@@ -662,6 +776,13 @@ class MultiAgentOrchestrator(
 
             Devuelve las versiones completas y actualizadas de htmlCode, cssCode y jsCode.
         """.trimIndent()
+
+        runId?.let {
+            runRecorder?.event(
+                runId = it, kind = RunEventKind.PROMPT_SENT, role = AgentRole.DEVELOPER,
+                payload = prompt
+            )
+        }
 
         val accumulated = StringBuilder()
         var lastPartialEmitMs = 0L
@@ -732,7 +853,7 @@ class MultiAgentOrchestrator(
         )
 
         val qaStart = System.currentTimeMillis()
-        val qaJson = executeStructuredCall("Revisor QA") {
+        val qaJson = executeStructuredCall("Revisor QA", runId, AgentRole.QA_REVIEWER) {
             qaModel.generateContent(
                 "Audita rápidamente los cambios solicitados ('$refinementInstruction'):\nHTML:\n${htmlCode.take(16000)}\nCSS:\n${cssCode.take(10000)}\nJS:\n${jsCode.take(10000)}"
             ).text
@@ -759,7 +880,7 @@ class MultiAgentOrchestrator(
             completedTaskTag = "Validación QA OK"
         )
         val criticStart = System.currentTimeMillis()
-        val criticJson = executeStructuredCall("Crítico Juez") {
+        val criticJson = executeStructuredCall("Crítico Juez", runId, AgentRole.CRITIC_JUDGE) {
             criticJudgeModel.generateContent(
                 "Evalúa el ajuste '$refinementInstruction' en '${current.title}':\nQA: $qaScore/100\nHTML:\n${htmlCode.take(14000)}\nCSS:\n${cssCode.take(9000)}"
             ).text
@@ -804,24 +925,81 @@ class MultiAgentOrchestrator(
         else -> "Aprobado"
     }
 
+    /**
+     * Ejecuta una llamada que debe devolver JSON y la deja registrada en el log.
+     *
+     * El prompt no se pasa aquí: lo anota quien construye la petición (tiene el texto
+     * y el rol). Aquí se anotan el resultado y, sobre todo, los errores — que es donde
+     * el log vale su peso: una respuesta que no casa con el esquema se guarda entera
+     * y recortada, así se puede ver qué devolvió el modelo sin volver a gastar tokens.
+     */
     private suspend fun executeStructuredCall(
         agentLabel: String,
+        runId: String? = null,
+        role: AgentRole? = null,
         block: suspend () -> String?
     ): JSONObject {
+        val started = System.currentTimeMillis()
         return try {
             val rawText = withTimeout(AGENT_TIMEOUT_MS) { block() }
+            val elapsed = System.currentTimeMillis() - started
             if (rawText.isNullOrBlank()) {
+                runId?.let {
+                    runRecorder?.event(
+                        runId = it, kind = RunEventKind.SCHEMA_FAILED, role = role,
+                        payload = "El agente $agentLabel devolvió una respuesta vacía.",
+                        durationMillis = elapsed
+                    )
+                }
                 throw IllegalStateException("El agente $agentLabel devolvió una respuesta vacía.")
             }
-            JSONObject(rawText)
+            // Se intenta parsear ANTES de anotar la respuesta: si falla, se registra
+            // como fallo de esquema con el texto crudo, que es lo que hace útil el log.
+            val parsed = try {
+                JSONObject(rawText)
+            } catch (parseError: Exception) {
+                runId?.let {
+                    runRecorder?.event(
+                        runId = it, kind = RunEventKind.SCHEMA_FAILED, role = role,
+                        payload = "JSON inválido de $agentLabel: ${parseError.message}\n\n$rawText",
+                        durationMillis = elapsed
+                    )
+                }
+                throw IllegalStateException("El agente $agentLabel no devolvió un JSON válido.")
+            }
+            runId?.let {
+                runRecorder?.event(
+                    runId = it, kind = RunEventKind.RESPONSE_RECEIVED, role = role,
+                    payload = rawText, durationMillis = elapsed
+                )
+                runRecorder?.event(
+                    runId = it, kind = RunEventKind.AGENT_COMPLETED, role = role,
+                    payload = "$agentLabel completó su paso", durationMillis = elapsed
+                )
+            }
+            parsed
         } catch (e: TimeoutCancellationException) {
             Log.e(TAG, "$agentLabel timed out", e)
-            throw IllegalStateException("El agente $agentLabel superó los 60 segundos. Intenta de nuevo.")
+            val msg = "El agente $agentLabel superó los 60 segundos. Intenta de nuevo."
+            runId?.let {
+                runRecorder?.event(
+                    runId = it, kind = RunEventKind.AGENT_FAILED, role = role,
+                    payload = msg, durationMillis = System.currentTimeMillis() - started
+                )
+            }
+            throw IllegalStateException(msg)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             Log.e(TAG, "$agentLabel failed", e)
-            throw IllegalStateException(e.localizedMessage ?: "Fallo en el agente $agentLabel.")
+            val msg = e.localizedMessage ?: "Fallo en el agente $agentLabel."
+            runId?.let {
+                runRecorder?.event(
+                    runId = it, kind = RunEventKind.AGENT_FAILED, role = role,
+                    payload = "$msg\n${e::class.simpleName}", durationMillis = System.currentTimeMillis() - started
+                )
+            }
+            throw IllegalStateException(msg)
         }
     }
 

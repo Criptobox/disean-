@@ -9,6 +9,8 @@ Ordenadas por relación entre lo que aportan y lo que cuestan.
 
 ## Nivel 1 — Alto impacto, coste bajo. Empezaría por aquí.
 
+> Estado: 1.2, 1.3 y 1.4 están hechas (v1.8). Queda la 1.1, que es solo UI de la biblioteca.
+
 ### 1.1 · Buscar por estilo en la biblioteca (ya casi está)
 
 `variantTag` ya entra en `matchesQuery`, así que escribir *"glass"* o *"neón"* filtra. Lo que
@@ -18,7 +20,7 @@ Editorial, Orgánico, Retro, Terminal) junto a los filtros de categoría.
 - Coste: bajo. Solo UI en `LibraryScreen`.
 - Ganancia: los 8 estilos nuevos pasan de ser texto escondido a ser navegables.
 
-### 1.2 · Papelera de la biblioteca
+### 1.2 · Papelera de la biblioteca — ✅ hecho en v1.8
 
 La mitad está hecha y sin usar: `observeDeletedLibraryItems()`, `restoreLibraryItemById()` y
 `purgeDeletedBefore()` existen en `StudioRepository` y **nadie los llama**. Hoy "Deshacer" solo
@@ -28,7 +30,7 @@ funciona en el snackbar del momento; pasada la app, lo borrado queda invisible p
 - Coste: bajo. Tres pantallas ya tienen el patrón (`ProjectsScreen` es el modelo).
 - Ganancia: el borrado deja de dar miedo. Requisito que pediste desde el principio.
 
-### 1.3 · Aplicar un estilo a todo un proyecto
+### 1.3 · Aplicar un estilo a todo un proyecto — ✅ hecho en v1.8
 
 Los diseños ya declaran `variantTag`. Falta un selector "estilo del proyecto" que, al generar,
 inyecte el estilo en el prompt del equipo de agentes (`MultiAgentOrchestrator`) y en los
@@ -37,7 +39,7 @@ tokens de color. Con eso, "hazme una landing" pasa a "hazme una landing en Neón
 - Coste: bajo-medio. Un enum + un parámetro más en el prompt del arquitecto.
 - Ganancia: los estilos dejan de ser piezas sueltas y pasan a definir el resultado completo.
 
-### 1.4 · Exportar proyecto a ZIP / compartir
+### 1.4 · Exportar proyecto a ZIP / compartir — ✅ hecho en v1.8
 
 No hay ninguna acción de exportación en el `StudioViewModel` (busqué `export`/`share`: cero).
 `WebBundleHelper.shareHtmlBundle()` está escrito pero solo cubre compartir HTML.

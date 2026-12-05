@@ -15,3 +15,18 @@
 .cxx
 local.properties
 .env
+
+# Credenciales: NUNCA versionar (la API key de Firebase quedó expuesta una vez)
+google-services.json
+app/google-services.json
+*.jks
+# La keystore de firma NO va al repo: con ella se pueden firmar APKs que Android
+# acepte como actualización de esta app. Viaja aparte (carpeta privada del proyecto).
+*.keystore
+*.keystore.bak
+secrets.properties
+
+# Parches generados: son artefactos de entrega, no fuente. Además un diff del repo
+# puede arrastrar credenciales que se quitaron del árbol.
+docs/*.patch
+*.patch

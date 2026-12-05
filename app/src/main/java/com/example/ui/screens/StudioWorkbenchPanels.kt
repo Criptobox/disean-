@@ -27,6 +27,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BookmarkAdd
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.DesktopWindows
+import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.PhoneAndroid
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Save
@@ -103,6 +104,7 @@ fun CodeWorkbenchPane(
     isSavingCloud: Boolean,
     onSaveProject: () -> Unit,
     onExportHtml: () -> Unit,
+    onExportZip: () -> Unit,
     onSaveToLibrary: (String, LibraryCategory, String) -> Unit,
     onCopiedNotice: (String) -> Unit,
     modifier: Modifier = Modifier
@@ -164,6 +166,17 @@ fun CodeWorkbenchPane(
                 Icon(Icons.Filled.Share, contentDescription = null, tint = QaEmerald, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(6.dp))
                 Text("Exportar", color = QaEmerald)
+            }
+
+            OutlinedButton(
+                onClick = onExportZip,
+                shape = RoundedCornerShape(50),
+                border = BorderStroke(1.dp, QaEmerald.copy(alpha = 0.55f)),
+                modifier = Modifier.testTag("export_zip_button")
+            ) {
+                Icon(Icons.Filled.Folder, contentDescription = null, tint = QaEmerald, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.width(6.dp))
+                Text("ZIP", color = QaEmerald)
             }
         }
 

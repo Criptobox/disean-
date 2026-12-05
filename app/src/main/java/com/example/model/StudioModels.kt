@@ -104,6 +104,12 @@ enum class AgentRole(
     val subtitle: String,
     val responsibility: String
 ) {
+    RESEARCHER(
+        title = "Investigador",
+        subtitle = "Referencias & Tendencias",
+        responsibility = "Busca en la web cómo es ese producto hoy: convenciones del sector, " +
+            "referencias reales y qué espera el usuario. Es opcional y nunca bloquea al equipo."
+    ),
     ARCHITECT(
         title = "Arquitecto",
         subtitle = "Estructura & Flujos",
@@ -240,6 +246,71 @@ data class LibraryComponent(
     )
 }
 
+/**
+ * Estilo visual de todo el proyecto.
+ *
+ * Antes los 8 estilos del catálogo eran piezas sueltas: una tarjeta "Brutalista" y otra
+ * "Editorial" con vidas separadas. Esto los convierte en una dirección de arte para el
+ * proyecto entero, que es como se elige de verdad.
+ */
+enum class ProjectVisualStyle(
+    val label: String,
+    val directive: String,
+    /** Etiqueta del catálogo que refuerza este estilo (activa skills y piezas afines). */
+    val libraryTag: String
+) {
+    AUTO("Automático", "Decide tú el estilo visual que mejor encaje con la petición y la categoría.", ""),
+    EDITORIAL(
+        "Editorial",
+        "Estilo editorial de revista: serif con carácter en titulares, retícula estricta, mucho aire, " +
+            "filetes finos y entradillas legibles. Nada de sombras ni degradados.",
+        "Editorial"
+    ),
+    BRUTALIST(
+        "Brutalista",
+        "Brutalismo web: bordes gruesos de 2-3 px en negro, tipografía enorme y condensada, colores " +
+            "planos saturados, cero redondeos y cero sombras difusas.",
+        "Brutalista"
+    ),
+    GLASS(
+        "Cristal",
+        "Cristal real: superficies translúcidas con backdrop-filter blur y saturate, borde interior " +
+            "claro de 1 px, sombra suave amplia. El fondo tiene que tener algo detrás que se vea a " +
+            "través, o el efecto no existe.",
+        "Glass"
+    ),
+    NEON(
+        "Neón",
+        "Estética neón sobre fondo casi negro: acentos cian y magenta, resplandor contenido, " +
+            "contraste alto. El texto normal se queda en blanco para que se lea.",
+        "Neón"
+    ),
+    RETRO(
+        "Retro",
+        "Retro setentero: paleta cálida de mostaza, teja y crema, serif redondeado, formas suaves " +
+            "y textura discreta de grano.",
+        "Retro"
+    ),
+    ORGANIC(
+        "Orgánico",
+        "Orgánico y natural: curvas generosas, manchas de color, tipografía humanista, espacios " +
+            "irregulares que respiran. Nada de ángulos rectos duros.",
+        "Orgánico"
+    ),
+    PASTEL(
+        "Pastel",
+        "Pastel suave: fondos crema y rosados, contraste de texto AA garantizado, bordes redondeados " +
+            "y sombras muy tenues.",
+        "Pastel"
+    ),
+    TERMINAL(
+        "Terminal",
+        "Interfaz de terminal: monoespaciada en todo, fondo oscuro, acentos verde fósforo, bordes " +
+            "de 1 px y cero animaciones decorativas.",
+        "Terminal"
+    )
+}
+
 data class AgentTeamSettings(
     val id: String = "default",
     val cssStrategy: String = CssStrategy.PURE_CSS.name,
@@ -251,6 +322,10 @@ data class AgentTeamSettings(
     val customDevRules: String = "",
     val customQaRules: String = "",
     val customCriticRules: String = "",
+    /** Si el Investigador sale a la web antes de que el Arquitecto planifique. */
+    val webResearchEnabled: Boolean = true,
+    /** Dirección de arte del proyecto (AUTO = que decidan los agentes). */
+    val visualStyle: String = ProjectVisualStyle.AUTO.name,
     val updatedAtMillis: Long = 0L
 ) {
     fun parsedCssStrategy(): CssStrategy =
@@ -261,6 +336,9 @@ data class AgentTeamSettings(
 
     fun parsedA11y(): A11yStrictness =
         enumValues<A11yStrictness>().firstOrNull { it.name == accessibilityStrictness } ?: A11yStrictness.STRICT
+
+    fun parsedVisualStyle(): ProjectVisualStyle =
+        enumValues<ProjectVisualStyle>().firstOrNull { it.name == visualStyle } ?: ProjectVisualStyle.AUTO
 }
 
 data class AgentStepProgress(
@@ -276,6 +354,7 @@ data class AgentStepProgress(
         status == AgentStageStatus.WAITING -> "En espera"
         status == AgentStageStatus.FAILED -> "Con error"
         status == AgentStageStatus.COMPLETED -> when (role) {
+            AgentRole.RESEARCHER,
             AgentRole.ARCHITECT -> "Estructura lista"
             AgentRole.DESIGNER -> "Estilo UI listo"
             AgentRole.DEVELOPER -> "Código compilado"
@@ -283,6 +362,7 @@ data class AgentStepProgress(
             AgentRole.CRITIC_JUDGE -> "Veredicto listo"
         }
         else -> when (role) {
+            AgentRole.RESEARCHER,
             AgentRole.ARCHITECT -> "Generando Estructura"
             AgentRole.DESIGNER -> "Diseñando UI/UX"
             AgentRole.DEVELOPER -> "Escribiendo Código"

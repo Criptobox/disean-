@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import com.example.model.AgentRole
 import com.example.model.AgentStageStatus
 import com.example.ui.theme.ArchitectAmber
+import com.example.ui.theme.ResearcherBlue
 import com.example.ui.theme.CriticCrimson
 import com.example.ui.theme.CriticGold
 import com.example.ui.theme.DesignerViolet
@@ -54,6 +55,7 @@ import kotlin.math.sin
 
 enum class TallerBotMood {
     IDLE,
+    RESEARCHER_ACTIVE,
     ARCHITECT_ACTIVE,
     DESIGNER_ACTIVE,
     DEVELOPER_ACTIVE,
@@ -72,6 +74,7 @@ fun resolveBotMood(role: AgentRole, status: AgentStageStatus): TallerBotMood = w
 }
 
 fun roleMood(role: AgentRole): TallerBotMood = when (role) {
+    AgentRole.RESEARCHER -> TallerBotMood.RESEARCHER_ACTIVE
     AgentRole.ARCHITECT -> TallerBotMood.ARCHITECT_ACTIVE
     AgentRole.DESIGNER -> TallerBotMood.DESIGNER_ACTIVE
     AgentRole.DEVELOPER -> TallerBotMood.DEVELOPER_ACTIVE
@@ -80,6 +83,7 @@ fun roleMood(role: AgentRole): TallerBotMood = when (role) {
 }
 
 fun roleAccentColor(role: AgentRole): Color = when (role) {
+    AgentRole.RESEARCHER -> ResearcherBlue
     AgentRole.ARCHITECT -> ArchitectAmber
     AgentRole.DESIGNER -> DesignerViolet
     AgentRole.DEVELOPER -> DeveloperCyan
@@ -511,6 +515,22 @@ fun TallerBotAvatar(
         val coreCenter = Offset(bodyCx, torsoTop + torsoH * 0.52f)
         val coreR = w * 0.048f
         when (effectiveRole) {
+            AgentRole.RESEARCHER -> {
+                // Lente de aumento: cristal + mango
+                drawCircle(
+                    color = accent.copy(alpha = 0.9f),
+                    radius = coreR * 0.85f,
+                    center = coreCenter.copy(y = coreCenter.y - coreR * 0.15f),
+                    style = Stroke(width = coreR * 0.34f)
+                )
+                drawLine(
+                    color = accent.copy(alpha = 0.9f),
+                    start = Offset(coreCenter.x + coreR * 0.6f, coreCenter.y + coreR * 0.55f),
+                    end = Offset(coreCenter.x + coreR * 1.25f, coreCenter.y + coreR * 1.2f),
+                    strokeWidth = coreR * 0.34f,
+                    cap = StrokeCap.Round
+                )
+            }
             AgentRole.QA_REVIEWER -> {
                 val shield = Path().apply {
                     moveTo(coreCenter.x, coreCenter.y - coreR * 1.25f)
@@ -819,6 +839,7 @@ private fun DrawScope.drawVisorExpression(
         // Role-styled calm ready eyes (subtle so each waiting avatar still looks distinct!)
         val eyeAlpha = 0.68f
         when (role) {
+            AgentRole.RESEARCHER,
             AgentRole.ARCHITECT -> {
                 val eW = visorW * 0.14f
                 val eH = visorH * 0.16f
@@ -856,6 +877,27 @@ private fun DrawScope.drawVisorExpression(
     }
 
     when (role) {
+        AgentRole.RESEARCHER -> {
+            // Retícula de búsqueda: cruz fina y órbita
+            drawLine(
+                color = accent.copy(alpha = 0.3f),
+                start = Offset(visorLeft + visorW * 0.5f, visorTop + visorH * 0.1f),
+                end = Offset(visorLeft + visorW * 0.5f, visorTop + visorH * 0.9f),
+                strokeWidth = 1f
+            )
+            drawLine(
+                color = accent.copy(alpha = 0.3f),
+                start = Offset(visorLeft + visorW * 0.1f, visorTop + visorH * 0.5f),
+                end = Offset(visorLeft + visorW * 0.9f, visorTop + visorH * 0.5f),
+                strokeWidth = 1f
+            )
+            drawCircle(
+                color = accent.copy(alpha = 0.22f),
+                radius = visorH * 0.34f,
+                center = Offset(visorLeft + visorW * 0.5f, visorTop + visorH * 0.5f),
+                style = Stroke(width = 1f)
+            )
+        }
         AgentRole.ARCHITECT -> {
             drawLine(
                 color = accent.copy(alpha = 0.25f),

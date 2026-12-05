@@ -4,6 +4,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -23,12 +24,15 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
@@ -47,10 +51,12 @@ import com.example.model.A11yStrictness
 import com.example.model.AgentRole
 import com.example.model.AgentTeamSettings
 import com.example.model.CssStrategy
+import com.example.model.ProjectVisualStyle
 import com.example.model.ThemeModePreference
 import com.example.ui.components.TallerBotAvatar
 import com.example.ui.components.roleAccentColor
 import com.example.ui.components.roleMood
+import com.example.ai.DesignSkillsCatalog
 import com.example.ui.theme.ForgeOrange
 import com.example.ui.theme.StudioTheme
 
@@ -70,6 +76,8 @@ fun AgentsScreen(
     var devRules by remember(settings) { mutableStateOf(settings.customDevRules) }
     var qaRules by remember(settings) { mutableStateOf(settings.customQaRules) }
     var criticRules by remember(settings) { mutableStateOf(settings.customCriticRules) }
+    var webResearch by remember(settings) { mutableStateOf(settings.webResearchEnabled) }
+    var visualStyle by remember(settings) { mutableStateOf(settings.parsedVisualStyle()) }
 
     LaunchedEffect(settings) {
         cssStrategy = settings.parsedCssStrategy()
@@ -81,6 +89,8 @@ fun AgentsScreen(
         devRules = settings.customDevRules
         qaRules = settings.customQaRules
         criticRules = settings.customCriticRules
+        webResearch = settings.webResearchEnabled
+        visualStyle = settings.parsedVisualStyle()
     }
 
     val colors = StudioTheme.colors
@@ -135,6 +145,29 @@ fun AgentsScreen(
                 modifier = Modifier.padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
+                Text("Estilo visual del proyecto", style = MaterialTheme.typography.titleSmall, color = colors.accentLabel)
+                Text(
+                    text = visualStyle.directive,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.textSecondary
+                )
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    ProjectVisualStyle.entries.forEach { style ->
+                        FilterChip(
+                            selected = visualStyle == style,
+                            onClick = { visualStyle = style },
+                            label = { Text(style.label) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = colors.accentContainer,
+                                selectedLabelColor = colors.accentLabel
+                            )
+                        )
+                    }
+                }
+
                 Text("Estrategia CSS por defecto", style = MaterialTheme.typography.titleSmall, color = colors.accentLabel)
                 Row(
                     modifier = Modifier.horizontalScroll(rememberScrollState()),
@@ -168,7 +201,79 @@ fun AgentsScreen(
                     }
                 }
 
-                Text("Rigor de Accesibilidad (QA)", style = MaterialTheme.typography.titleSmall, color = colors.accentLabel)
+                HorizontalDivider(color = colors.border)
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text(
+                            "Investigador web",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = colors.accentLabel
+                        )
+                        Text(
+                            "Antes de planificar, el equipo busca en Google cómo es ese producto hoy: " +
+                                "secciones típicas, datos de confianza y referencias reales. " +
+                                "La búsqueda ocurre en el servidor; la app no guarda ninguna clave. " +
+                                "Añade unos segundos a la generación.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.textSecondary
+                        )
+                    }
+                    Switch(
+                        checked = webResearch,
+                        onCheckedChange = { webResearch = it },
+                        colors = SwitchDefaults.colors(checkedTrackColor = ForgeOrange)
+                    )
+                }
+
+                Text("Skills de diseño activas", style = MaterialTheme.typography.titleSmall, color = colors.accentLabel)
+
+                Text(
+                    "Se activan solas según la categoría del proyecto y el nivel de detalle. " +
+                        "El Diseñador las recibe como instrucciones y el Crítico verifica que se cumplan en el código.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.textSecondary
+                )
+                DesignSkillsCatalog.all
+                    .sortedByDescending { it.priority }
+                    .chunked(2)
+                    .forEach { fila ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            fila.forEach { skill ->
+                                Surface(
+                                    color = colors.surfaceElevated,
+                                    shape = RoundedCornerShape(12.dp),
+                                    border = BorderStroke(1.dp, colors.border),
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Column(modifier = Modifier.padding(10.dp)) {
+                                        Text(
+                                            skill.name,
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = colors.textPrimary
+                                        )
+                                        Text(
+                                            "P${skill.priority}" +
+                                                if (skill.advancedOnly) " · solo Detallado" else "",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = colors.textSecondary
+                                        )
+                                    }
+                                }
+                            }
+                            if (fila.size == 1) Box(modifier = Modifier.weight(1f))
+                        }
+                    }
+
+                Text("Skills de diseño activas", style = MaterialTheme.typography.titleSmall, color = colors.accentLabel)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     A11yStrictness.entries.forEach { strict ->
                         FilterChip(
@@ -238,7 +343,9 @@ fun AgentsScreen(
                         customDesignerRules = designRules,
                         customDevRules = devRules,
                         customQaRules = qaRules,
-                        customCriticRules = criticRules
+                        customCriticRules = criticRules,
+                        webResearchEnabled = webResearch,
+                        visualStyle = visualStyle.name
                     )
                 )
             },
