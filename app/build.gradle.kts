@@ -1,10 +1,11 @@
-import com.google.gms.googleservices.GoogleServicesPlugin.MissingGoogleServicesStrategy
+import java.util.Base64
 
 plugins {
   alias(libs.plugins.android.application)
   alias(libs.plugins.kotlin.compose)
   alias(libs.plugins.google.devtools.ksp)
   alias(libs.plugins.secrets)
+    alias(libs.plugins.google.services) apply false
   // El plugin de google-services se aplica CONDICIONALMENTE más abajo:
   // depende de un archivo que no vive en el repo (ver más abajo).
 }
@@ -34,7 +35,7 @@ val googleServicesFile: File? = run {
     if (!b64.isNullOrBlank()) {
         val tmp = layout.buildDirectory.file("google-services.json").get().asFile
         tmp.parentFile.mkdirs()
-        tmp.writeText(String(java.util.Base64.getDecoder().decode(b64)))
+                tmp.writeText(String(Base64.getDecoder().decode(b64)))
         return@run tmp
     }
     null
@@ -57,7 +58,7 @@ android {
     applicationId = "com.aistudio.forgestudio.krmqvx"
     minSdk = 24
     targetSdk = 36
-    versionCode = 9
+            versionCode = 10
     versionName = "1.8"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -124,6 +125,7 @@ android {
   buildFeatures {
     compose = true
     buildConfig = true
+    resValues = true
   }
   testOptions { unitTests { isIncludeAndroidResources = true } }
   dependenciesInfo {
@@ -138,17 +140,13 @@ secrets {
   propertiesFileName = ".env"
   defaultPropertiesFileName = ".env.example"
   ignoreList.add("FIREBASE_APPCHECK_DEBUG_TOKEN")
+    ignoreList.add("RECAPTCHA_SITE_KEY")
 }
 
-// Si el plugin no se aplicó (no hay google-services.json), su extensión no existe y
-// tocar `googleServices {}` rompería la configuración. Por eso va condicionado.
-if (googleServicesFile != null) {
-    configure<com.google.gms.googleservices.GoogleServicesExtension> {
-        missingGoogleServicesStrategy =
-            com.google.gms.googleservices.GoogleServicesPlugin.MissingGoogleServicesStrategy.WARN
-    }
-}
-
+// El plugin solo se aplica si existe google-services.json (mas arriba), asi que
+// no se configura su extension aqui: el tipo GoogleServicesExtension no esta en
+// el classpath del script y romperia la compilacion. Con el archivo presente,
+// el plugin usa sus valores por defecto.
 // Some unused dependencies are commented out below instead of being removed.
 // This makes it easy to add them back in the future if needed.
 dependencies {
