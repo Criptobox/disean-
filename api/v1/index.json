@@ -1,0 +1,35 @@
+{
+  "version": "1",
+  "generated": "2026-12-07",
+  "total": 695,
+  "categories": [
+    "TYPOGRAPHY",
+    "LOGIN",
+    "BUTTONS",
+    "BOTTOM_BARS",
+    "AVATARS",
+    "CARDS",
+    "HERO",
+    "NAVIGATION",
+    "FORMS",
+    "LAYOUT",
+    "DASHBOARD",
+    "WIDGET_JS",
+    "APP_SCREENS"
+  ],
+  "countsByCategory": {
+    "TYPOGRAPHY": 51,
+    "LOGIN": 50,
+    "BUTTONS": 54,
+    "BOTTOM_BARS": 51,
+    "AVATARS": 77,
+    "CARDS": 60,
+    "HERO": 54,
+    "NAVIGATION": 54,
+    "FORMS": 54,
+    "LAYOUT": 53,
+    "DASHBOARD": 57,
+    "WIDGET_JS": 60,
+    "APP_SCREENS": 20
+  }
+}
