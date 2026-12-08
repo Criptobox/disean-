@@ -1,10 +1,12 @@
 import com.google.gms.googleservices.GoogleServicesPlugin.MissingGoogleServicesStrategy
+import java.util.Base64
 
 plugins {
   alias(libs.plugins.android.application)
   alias(libs.plugins.kotlin.compose)
   alias(libs.plugins.google.devtools.ksp)
   alias(libs.plugins.secrets)
+    alias(libs.plugins.google.services) apply false
   // El plugin de google-services se aplica CONDICIONALMENTE más abajo:
   // depende de un archivo que no vive en el repo (ver más abajo).
 }
@@ -34,7 +36,7 @@ val googleServicesFile: File? = run {
     if (!b64.isNullOrBlank()) {
         val tmp = layout.buildDirectory.file("google-services.json").get().asFile
         tmp.parentFile.mkdirs()
-        tmp.writeText(String(java.util.Base64.getDecoder().decode(b64)))
+                tmp.writeText(String(Base64.getDecoder().decode(b64)))
         return@run tmp
     }
     null
@@ -57,7 +59,7 @@ android {
     applicationId = "com.aistudio.forgestudio.krmqvx"
     minSdk = 24
     targetSdk = 36
-    versionCode = 9
+            versionCode = 10
     versionName = "1.8"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
