@@ -140,6 +140,7 @@ secrets {
   propertiesFileName = ".env"
   defaultPropertiesFileName = ".env.example"
   ignoreList.add("FIREBASE_APPCHECK_DEBUG_TOKEN")
+    ignoreList.add("RECAPTCHA_SITE_KEY")
 }
 
 // El plugin solo se aplica si existe google-services.json (mas arriba), asi que
