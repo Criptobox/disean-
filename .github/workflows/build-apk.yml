@@ -2,16 +2,17 @@ name: Build Android APK
 
 on:
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build-apk:
     name: Generar APK (Debug)
     runs-on: ubuntu-latest
-
-    permissions:
-      contents: read
 
     steps:
       - name: Descargar código del repositorio
@@ -34,6 +35,25 @@ jobs:
             yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
           fi
 
+      - name: Restaurar google-services.json (si existe el secreto)
+        env:
+          GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON_BASE64" ]; then
+            echo "$GOOGLE_SERVICES_JSON_BASE64" | base64 -d > app/google-services.json
+            echo "google-services.json restaurado desde GOOGLE_SERVICES_JSON_BASE64"
+          elif [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            if echo "$GOOGLE_SERVICES_JSON" | base64 -d > app/google-services.json 2>/dev/null; then
+              echo "google-services.json restaurado desde GOOGLE_SERVICES_JSON (base64)"
+            else
+              printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
+              echo "google-services.json restaurado desde GOOGLE_SERVICES_JSON (texto)"
+            fi
+          else
+            echo "Sin secreto de google-services.json; la compilación continúa sin Firebase"
+          fi
+
       - name: Restaurar debug.keystore para firmar el APK
         run: |
           if [ ! -f debug.keystore ] && [ -f debug.keystore.base64 ]; then
@@ -50,17 +70,69 @@ jobs:
               -dname "CN=Android Debug,O=Android,C=US"
           fi
 
-      - name: Compilar APK instalable (assembleDebug)
-        run: gradle :app:assembleDebug --no-daemon
+      - name: Leer versión desde build.gradle.kts
+        id: version
+        run: |
+          CODE=$(grep -oP 'versionCode\s*=\s*\K[0-9]+' app/build.gradle.kts | head -n 1)
+          NAME=$(grep -oP 'versionName\s*=\s*"\K[^"]+' app/build.gradle.kts | head -n 1)
+          echo "code=$CODE" >> "$GITHUB_OUTPUT"
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          echo "Versión: $NAME (code $CODE)"
 
-      - name: Renombrar APK de salida
+      - name: Compilar APK instalable (assembleDebug)
+        run: |
+          set -o pipefail
+          gradle :app:assembleDebug --no-daemon --stacktrace 2>&1 | tee build.log
+
+      - name: Mostrar error real si falla la compilación
+        if: failure()
+        run: |
+          echo "=== ERROR DE COMPILACIÓN (extraído de build.log) ==="
+          grep -iE 'error|failed|exception|What went wrong|Could not|Unresolved reference' build.log | head -n 100 || true
+          echo "=== FIN DEL ERROR ==="
+
+      - name: Preparar APK y update.json
         run: |
           mkdir -p dist-apk
-          cp app/build/outputs/apk/debug/app-debug.apk dist-apk/ForgeStudio-debug.apk
+          APK_NAME="TallerUI-v${{ steps.version.outputs.name }}.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "dist-apk/$APK_NAME"
+          cat > dist-apk/update.json <<EOF
+          {
+            "versionCode": ${{ steps.version.outputs.code }},
+            "versionName": "${{ steps.version.outputs.name }}",
+            "apkUrl": "https://github.com/${{ github.repository }}/releases/latest/download/$APK_NAME",
+            "changelog": "TallerUI v${{ steps.version.outputs.name }}: corrección de la compilación y publicación de la versión 1.8.",
+            "mandatory": false
+          }
+          EOF
+          echo "APK: $APK_NAME"
+          cat dist-apk/update.json
 
       - name: Subir APK como artefacto descargable
         uses: actions/upload-artifact@v4
         with:
-          name: ForgeStudio-APK
-          path: dist-apk/ForgeStudio-debug.apk
+          name: TallerUI-v${{ steps.version.outputs.name }}
+          path: |
+            dist-apk/*.apk
+            dist-apk/update.json
           retention-days: 30
+
+      - name: Publicar release
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.version.outputs.name }}
+          name: TallerUI v${{ steps.version.outputs.name }}
+          body: |
+            ## TallerUI v${{ steps.version.outputs.name }}
+            APK de depuración firmado con el debug.keystore del repo.
+            - versionCode: ${{ steps.version.outputs.code }}
+            - versionName: ${{ steps.version.outputs.name }}
+            - update.json incluido para el comprobador de actualizaciones de la app.
+          files: |
+            dist-apk/*.apk
+            dist-apk/update.json
+          fail_on_unmatched_files: true
+          make_latest: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
