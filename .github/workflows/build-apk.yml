@@ -63,7 +63,10 @@ jobs:
             echo "::error::Falta el secreto de Actions DEBUG_KEYSTORE_BASE64. La compilacion no genera un keystore nuevo."
             exit 1
           fi
+          echo "Longitud del secreto: ${#DEBUG_KEYSTORE_BASE64}"
+          echo -n $DEBUG_KEYSTORE_BASE64 | sha256sum
           echo $DEBUG_KEYSTORE_BASE64 | base64 -d > debug.keystore
+          keytool -list -keystore debug.keystore -storepass android -alias androiddebugkey
           cp debug.keystore app/debug.keystore
           mkdir -p $HOME/.android
           cp debug.keystore $HOME/.android/debug.keystore
