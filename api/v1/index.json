@@ -110,12 +110,12 @@
       "tipografias": 14,
       "animaciones": 56,
       "plantillas": 30
-    },
-    "templates": {
-      "total": 30,
-      "pantallasCompletas": 20,
-      "compuestas": 10
-    },
-    "organizacionModelo": "tinta"
-  }
+    }
+  },
+  "templates": {
+    "total": 30,
+    "pantallasCompletas": 20,
+    "compuestas": 10
+  },
+  "organizacionModelo": "tinta"
 }
