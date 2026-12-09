@@ -556,7 +556,26 @@ class MultiAgentOrchestrator(
             throw e
         } catch (e: Exception) {
             Log.e(TAG, "Developer agent failed", e)
+            val fallback = try {
+            aiRouter.generate(AiRequest("Desarrollador", AgentRole.DEVELOPER, devPrompt, firebaseCall = { developerModel.generateContent(buildMultimodalContent(devPrompt, uploadedBitmaps)).text }))
+        } catch (ce: CancellationException) {
+            throw ce
+        } catch (fe: Exception) {
+            Log.e(TAG, "Router fallback failed", fe)
+            null
+        }
+        if (fallback != null) {
+            devAccumulated.setLength(0)
+            devAccumulated.append(fallback.text)
+            runId?.let {
+                runRecorder?.event(runId = it, kind = RunEventKind.PROVIDER_USED, role = AgentRole.DEVELOPER, payload = "${fallback.providerId} · ${fallback.model}")
+                if (fallback.switchedProvider) {
+                    runRecorder?.event(runId = it, kind = RunEventKind.PROVIDER_FALLBACK, role = AgentRole.DEVELOPER, payload = fallback.attempts.joinToString(" → ") { attempt -> "${attempt.providerId}/${attempt.model} (${attempt.status})" })
+                }
+            }
+        } else {
             throw IllegalStateException(e.localizedMessage ?: "Error en el Agente Desarrollador.")
+        }
         }
 
         val devJsonText = devAccumulated.toString()
@@ -830,7 +849,26 @@ class MultiAgentOrchestrator(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
+            val fallback = try {
+            aiRouter.generate(AiRequest("Desarrollador", AgentRole.DEVELOPER, prompt, firebaseCall = { developerModel.generateContent(buildMultimodalContent(prompt, uploadedBitmaps)).text }))
+        } catch (ce: CancellationException) {
+            throw ce
+        } catch (fe: Exception) {
+            Log.e(TAG, "Router fallback failed", fe)
+            null
+        }
+        if (fallback != null) {
+            accumulated.setLength(0)
+            accumulated.append(fallback.text)
+            runId?.let {
+                runRecorder?.event(runId = it, kind = RunEventKind.PROVIDER_USED, role = AgentRole.DEVELOPER, payload = "${fallback.providerId} · ${fallback.model}")
+                if (fallback.switchedProvider) {
+                    runRecorder?.event(runId = it, kind = RunEventKind.PROVIDER_FALLBACK, role = AgentRole.DEVELOPER, payload = fallback.attempts.joinToString(" → ") { attempt -> "${attempt.providerId}/${attempt.model} (${attempt.status})" })
+                }
+            }
+        } else {
             throw IllegalStateException(e.localizedMessage ?: "No se pudo actualizar el código.")
+        }
         }
 
         val devJson = JSONObject(accumulated.toString())
