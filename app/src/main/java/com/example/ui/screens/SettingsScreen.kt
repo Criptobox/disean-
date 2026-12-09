@@ -39,12 +39,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.BuildConfig
-import com.example.model.StarterLibraryCatalog
 import com.example.ui.theme.DesignerViolet
 import com.example.ui.theme.DeveloperCyan
 import com.example.ui.theme.ForgeOrange
 import com.example.ui.theme.QaEmerald
 import com.example.ui.theme.StudioTheme
+import com.example.model.StarterLibraryCatalog
 import com.example.update.AppUpdateInfo
 
 /** Estados de la tarjeta de actualización dentro de Ajustes. */
@@ -59,7 +59,7 @@ enum class SettingsUpdateState { IDLE, CHECKING, UP_TO_DATE, AVAILABLE, ERROR }
 fun SettingsScreen(
     updateState: SettingsUpdateState,
     availableUpdate: AppUpdateInfo?,
-    lastError: String?,
+    lastError: String? = null,
     onCheckUpdates: () -> Unit,
     onDownloadUpdate: (AppUpdateInfo) -> Unit,
     onOpenDrawer: (() -> Unit)? = null,
@@ -96,7 +96,7 @@ fun SettingsScreen(
             }
         }
 
-        // — Tarjeta de actualizaciones —
+        // ── Tarjeta de actualizaciones ──
         Surface(
             color = colors.surface,
             shape = RoundedCornerShape(20.dp),
@@ -163,46 +163,48 @@ fun SettingsScreen(
                         tint = colors.textMuted,
                         icon = Icons.Filled.Refresh
                     )
-                    SettingsUpdateState.AVAILABLE -> availableUpdate?.let { info ->
-                        Surface(
-                            color = colors.surfaceElevated,
-                            shape = RoundedCornerShape(14.dp),
-                            border = BorderStroke(1.dp, ForgeOrange.copy(alpha = 0.45f)),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Column(
-                                modifier = Modifier.padding(12.dp),
-                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                    SettingsUpdateState.AVAILABLE -> {
+                        availableUpdate?.let { info ->
+                            Surface(
+                                color = colors.surfaceElevated,
+                                shape = RoundedCornerShape(14.dp),
+                                border = BorderStroke(1.dp, ForgeOrange.copy(alpha = 0.45f)),
+                                modifier = Modifier.fillMaxWidth()
                             ) {
-                                Text(
-                                    text = "Disponible la v${info.versionName}",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = colors.textPrimary
-                                )
-                                info.changelog.take(5).forEach { line ->
+                                Column(
+                                    modifier = Modifier.padding(12.dp),
+                                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
                                     Text(
-                                        text = "• $line",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = colors.textSecondary
+                                        text = "Disponible la v${info.versionName}",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        fontWeight = FontWeight.Bold,
+                                        color = colors.textPrimary
                                     )
+                                    info.changelog.take(5).forEach { line ->
+                                        Text(
+                                            text = "· $line",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = colors.textSecondary
+                                        )
+                                    }
                                 }
                             }
-                        }
-                        Button(
-                            onClick = { onDownloadUpdate(info) },
-                            shape = RoundedCornerShape(50),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = ForgeOrange,
-                                contentColor = Color.White
-                            ),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .testTag("settings_download_update")
-                        ) {
-                            Icon(Icons.Filled.CloudDownload, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(8.dp))
-                            Text("Descargar e instalar", fontWeight = FontWeight.Bold)
+                            Button(
+                                onClick = { onDownloadUpdate(info) },
+                                shape = RoundedCornerShape(50),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = ForgeOrange,
+                                    contentColor = Color.White
+                                ),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("settings_download_update")
+                            ) {
+                                Icon(Icons.Filled.CloudDownload, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(Modifier.width(8.dp))
+                                Text("Descargar e instalar", fontWeight = FontWeight.Bold)
+                            }
                         }
                     }
                     SettingsUpdateState.IDLE -> Unit
@@ -236,7 +238,7 @@ fun SettingsScreen(
 
         RouterSettingsSection()
 
-        // — Información del build —
+        // ── Información del build ──
         Surface(
             color = colors.surface,
             shape = RoundedCornerShape(20.dp),
@@ -253,7 +255,7 @@ fun SettingsScreen(
                     fontWeight = FontWeight.Bold,
                     color = colors.textPrimary
                 )
-                InfoLine("Versión", "v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
+                InfoLine("Versión", "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
                 InfoLine("Canal", if (BuildConfig.DEBUG) "Depuración (APK de GitHub)" else "Producción")
                 InfoLine("Aplicación", BuildConfig.APPLICATION_ID)
                 InfoLine("Biblioteca", "${StarterLibraryCatalog.totalCount} diseños · ${com.example.model.LibraryCategory.entries.size} categorías", DesignerViolet)
