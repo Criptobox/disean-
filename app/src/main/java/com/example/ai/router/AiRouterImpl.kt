@@ -21,6 +21,9 @@ import kotlinx.coroutines.withTimeout
  *   la nota de traspaso de [AiHandoff] para que el modelo de relevo sepa en
  *   que punto quedo el trabajo.
  * - Cada respuesta con exito suma un uso en [RouterSettingsStore].
+ * - Si en Claves se probo un proveedor, el router usa el primer modelo que
+ *   respondio en esa prueba ([RouterSettingsStore.workingModelFor]) en vez
+ *   del modelo de la cadena, y la URL base que el usuario edito en Claves.
  */
 class AiRouterImpl(
     private val settings: RouterSettingsStore,
@@ -41,6 +44,9 @@ class AiRouterImpl(
                 )
                 continue
             }
+            // Solo se cargan los modelos que funcionan: si el proveedor se
+            // probo en Claves, se usa el primer modelo que respondio.
+            val effectiveModel = settings.workingModelFor(entry.providerId) ?: entry.model
             val attemptPrompt = if (index == 0) {
                 request.prompt
             } else {
@@ -56,7 +62,7 @@ class AiRouterImpl(
                     if (apiKey.isNullOrBlank()) {
                         attempts += AiAttempt(
                             entry.providerId,
-                            entry.model,
+                            effectiveModel,
                             AiAttemptStatus.SKIPPED_NO_KEY,
                             "Sin clave configurada en Ajustes",
                         )
@@ -64,11 +70,12 @@ class AiRouterImpl(
                     }
                     openAiClient.chatCompletion(
                         provider = provider,
-                        model = entry.model,
+                        model = effectiveModel,
                         apiKey = apiKey,
                         systemInstruction = request.systemInstruction
                             ?: AiHandoff.systemInstructionFor(request.role),
                         prompt = attemptPrompt,
+                        baseUrlOverride = settings.getBaseUrl(provider),
                     )
                 } else {
                     throw IllegalStateException("Proveedor ${entry.providerId} sin cliente")
@@ -77,11 +84,11 @@ class AiRouterImpl(
                     throw IllegalStateException("Respuesta vacia de ${entry.providerId}")
                 }
                 settings.recordUsage(entry.providerId)
-                attempts += AiAttempt(entry.providerId, entry.model, AiAttemptStatus.SUCCEEDED)
+                attempts += AiAttempt(entry.providerId, effectiveModel, AiAttemptStatus.SUCCEEDED)
                 return AiResponse(
                     text = text,
                     providerId = entry.providerId,
-                    model = entry.model,
+                    model = effectiveModel,
                     attempts = attempts,
                     switchedProvider = index > 0,
                 )
@@ -89,7 +96,7 @@ class AiRouterImpl(
                 if (e is TimeoutCancellationException) {
                     val attempt = AiAttempt(
                         entry.providerId,
-                        entry.model,
+                        effectiveModel,
                         AiAttemptStatus.FAILED,
                         "Tiempo de espera agotado en ${entry.providerId}",
                     )
@@ -101,7 +108,7 @@ class AiRouterImpl(
             } catch (e: Exception) {
                 val attempt = AiAttempt(
                     entry.providerId,
-                    entry.model,
+                    effectiveModel,
                     AiAttemptStatus.FAILED,
                     (e.message ?: e.javaClass.simpleName).take(200),
                 )
