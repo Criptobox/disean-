@@ -37,158 +37,131 @@ class AiRouterImpl(
             val provider = ProviderRegistry.byId(entry.providerId)
             if (provider == null) {
                 attempts += AiAttempt(
-                    providerId = entry.providerId,
-                    model = entry.model,
-                    status = AiAttemptStatus.SKIPPED_NO_KEY,
-                    error = "Proveedor desconocido en la cadena",
+                    entry.providerId,
+                    entry.model,
+                    AiAttemptStatus.SKIPPED_NO_PROVIDER,
+                    "Proveedor desconocido",
                 )
                 continue
             }
             // Solo se cargan los modelos que funcionan: si el proveedor se
             // probo en Claves, se usa el primer modelo que respondio.
             val effectiveModel = settings.workingModelFor(entry.providerId) ?: entry.model
-            val response = if (entry.providerId == ProviderRegistry.GEMINI.id) {
-                try {
-                    val text = withTimeout(FIREBASE_TIMEOUT_MS) {
-                        request.firebaseCall(request.prompt)
-                    }
-                    AiAttempt(
-                        providerId = entry.providerId,
-                        model = entry.model,
-                        status = AiAttemptStatus.SUCCESS,
-                        response = text,
-                    )
-                } catch (e: TimeoutCancellationException) {
-                    AiAttempt(
-                        providerId = entry.providerId,
-                        model = entry.model,
-                        status = AiAttemptStatus.TIMEOUT,
-                        error = "Gemini (Firebase) tardo mas de ${FIREBASE_TIMEOUT_MS / 1000}s",
-                    )
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    AiAttempt(
-                        providerId = entry.providerId,
-                        model = entry.model,
-                        status = AiAttemptStatus.FAILED,
-                        error = e.message ?: "Error de Gemini (Firebase)",
-                    )
-                }
+            val attemptPrompt = if (index == 0) {
+                request.prompt
             } else {
-                val apiKey = settings.getKey(entry.providerId)
-                if (apiKey.isNullOrBlank()) {
-                    attempts += AiAttempt(
-                        providerId = entry.providerId,
-                        model = effectiveModel,
-                        status = AiAttemptStatus.SKIPPED_NO_KEY,
-                        error = "Sin clave configurada para ${provider.name}",
-                    )
-                    if (index == 0) {
-                        val handoff = AiHandoff.build(request.prompt, null)
-                        lastFailure = attempts.last()
+                AiHandoff.note(lastFailure, request.priorWorkSummary) + "\n\n" + request.prompt
+            }
+            try {
+                val text: String? = if (entry.providerId == ProviderRegistry.GEMINI.id) {
+                    val firebaseCall = request.firebaseCall
+                        ?: throw IllegalStateException("Sin llamada a Firebase para Gemini")
+                    withTimeout(FIREBASE_TIMEOUT_MS) { firebaseCall() }
+                } else if (provider.openAiCompatible) {
+                    val apiKey = settings.getKey(entry.providerId)
+                    if (apiKey.isNullOrBlank()) {
                         attempts += AiAttempt(
-                            providerId = entry.providerId,
-                            model = effectiveModel,
-                            status = AiAttemptStatus.SKIPPED_NO_KEY,
-                            error = "Handoff: $handoff",
+                            entry.providerId,
+                            effectiveModel,
+                            AiAttemptStatus.SKIPPED_NO_KEY,
+                            "Sin clave configurada en Ajustes",
                         )
+                        continue
                     }
-                    continue
-                }
-                try {
-                    val handoffNote = if (lastFailure != null) {
-                        AiHandoff.build(request.prompt, lastFailure)
-                    } else {
-                        null
-                    }
-                    val effectivePrompt = if (handoffNote != null) {
-                        "$handoffNote\n\n${request.prompt}"
-                    } else {
-                        request.prompt
-                    }
-                    val text = openAiClient.chatCompletion(
-                        provider,
-                        effectiveModel,
-                        apiKey,
-                        request.systemInstruction,
-                        effectivePrompt,
+                    openAiClient.chatCompletion(
+                        provider = provider,
+                        model = effectiveModel,
+                        apiKey = apiKey,
+                        systemInstruction = request.systemInstruction
+                            ?: AiHandoff.systemInstructionFor(request.role),
+                        prompt = attemptPrompt,
                         baseUrlOverride = settings.getBaseUrl(provider),
                     )
-                    AiAttempt(
-                        providerId = entry.providerId,
-                        model = effectiveModel,
-                        status = AiAttemptStatus.SUCCESS,
-                        response = text,
-                    )
-                } catch (e: OpenAiCompatibleClient.ChatException.Retryable) {
-                    AiAttempt(
-                        providerId = entry.providerId,
-                        model = effectiveModel,
-                        status = AiAttemptStatus.RETRYABLE,
-                        error = "${entry.providerId}:$effectiveModel devolvio ${e.message}",
-                    )
-                } catch (e: OpenAiCompatibleClient.ChatException.Fatal) {
-                    AiAttempt(
-                        providerId = entry.providerId,
-                        model = effectiveModel,
-                        status = AiAttemptStatus.FAILED,
-                        error = "${entry.providerId}:$effectiveModel devolvio HTTP ${e.message}",
-                    )
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    AiAttempt(
-                        providerId = entry.providerId,
-                        model = effectiveModel,
-                        status = AiAttemptStatus.RETRYABLE,
-                        error = "${entry.providerId}:$effectiveModel fallo: ${e.message}",
-                    )
+                } else {
+                    throw IllegalStateException("Proveedor ${entry.providerId} sin cliente")
                 }
-            }
-            attempts += response
-            if (response.status == AiAttemptStatus.SUCCESS) {
+                if (text.isNullOrBlank()) {
+                    throw IllegalStateException("Respuesta vacia de ${entry.providerId}")
+                }
                 settings.recordUsage(entry.providerId)
+                attempts += AiAttempt(entry.providerId, effectiveModel, AiAttemptStatus.SUCCEEDED)
                 return AiResponse(
-                    text = response.response.orEmpty(),
+                    text = text,
                     providerId = entry.providerId,
-                    model = response.model,
+                    model = effectiveModel,
                     attempts = attempts,
+                    switchedProvider = index > 0,
                 )
+            } catch (e: CancellationException) {
+                if (e is TimeoutCancellationException) {
+                    val attempt = AiAttempt(
+                        entry.providerId,
+                        effectiveModel,
+                        AiAttemptStatus.FAILED,
+                        "Tiempo de espera agotado en ${entry.providerId}",
+                    )
+                    attempts += attempt
+                    lastFailure = attempt
+                } else {
+                    throw e
+                }
+            } catch (e: Exception) {
+                val attempt = AiAttempt(
+                    entry.providerId,
+                    effectiveModel,
+                    AiAttemptStatus.FAILED,
+                    (e.message ?: e.javaClass.simpleName).take(200),
+                )
+                attempts += attempt
+                lastFailure = attempt
             }
-            lastFailure = response
         }
-        return AiResponse(
-            text = "",
-            providerId = null,
-            model = null,
-            attempts = attempts,
-            error = "Ningun proveedor de la cadena pudo responder. Revisa las claves en Ajustes > Router.",
+        throw IllegalStateException(
+            "Ningun proveedor de la cadena pudo responder" +
+                (lastFailure?.let { ": ${it.detail}" } ?: ""),
         )
     }
 
+    /**
+     * Streaming del agente Desarrollador: el flujo de Firebase se emite tal
+     * cual llega para no perder el progreso en vivo. Si ese flujo falla, el
+     * orquestador descarta lo parcial y reintenta con [generate], que si
+     * tiene fallback entre proveedores. Sin flujo de Firebase, se emite de
+     * una vez el texto de [generate].
+     */
     override fun stream(request: AiRequest): Flow<String> = flow {
-        val response = generate(request)
-        if (response.text.isNotBlank()) {
-            emit(response.text)
-        } else if (response.error != null) {
-            throw IllegalStateException(response.error)
+        val firebaseStream = request.firebaseStream
+        if (firebaseStream == null) {
+            emit(generate(request).text)
+            return@flow
         }
+        firebaseStream().collect { chunk -> emit(chunk) }
+        settings.recordUsage(ProviderRegistry.GEMINI.id)
     }
 
     companion object {
+        /** El mismo limite que el orquestador aplicaba a cada llamada a Gemini. */
         private const val FIREBASE_TIMEOUT_MS = 60_000L
     }
 }
 
-/** Fabrica del router para la app y para Ajustes. */
+/** Factorias para no repartir por la app la construccion del router. */
 object AiRouterFactory {
-    fun create(context: Context): AiRouter {
-        val settings = RouterSettingsStore(context)
-        return AiRouterImpl(settings)
+    fun create(context: Context?): AiRouter = AiRouterImpl(RouterSettingsStore(context))
+
+    fun createSettings(context: Context?): RouterSettingsStore = RouterSettingsStore(context)
+
+    /**
+     * Router por defecto con el contexto de la app de Firebase, que ya esta
+     * inicializado. Sin Firebase (por ejemplo, en pruebas), el router sigue
+     * funcionando con los ajustes en memoria.
+     */
+    fun createDefault(): AiRouter {
+        val context = try {
+            FirebaseApp.getInstance().applicationContext
+        } catch (e: Exception) {
+            null
+        }
+        return create(context)
     }
-
-    fun createSettings(context: Context): RouterSettingsStore = RouterSettingsStore(context)
-
-    fun createDefault(): AiRouter = AiRouterImpl(RouterSettingsStore(null))
 }
