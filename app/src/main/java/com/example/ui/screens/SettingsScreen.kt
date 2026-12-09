@@ -153,16 +153,19 @@ fun SettingsScreen(
                             color = colors.textSecondary
                         )
                     }
+                    
                     SettingsUpdateState.UP_TO_DATE -> InfoRow(
                         text = "Tienes la última versión",
                         tint = QaEmerald,
                         icon = Icons.Filled.CheckCircle
                     )
+                    
                     SettingsUpdateState.ERROR -> InfoRow(
                         text = lastError ?: "No se pudo comprobar. Revisa tu conexión.",
                         tint = colors.textMuted,
                         icon = Icons.Filled.Refresh
                     )
+                    
                     SettingsUpdateState.AVAILABLE -> {
                         availableUpdate?.let { info ->
                             Surface(
@@ -207,6 +210,7 @@ fun SettingsScreen(
                             }
                         }
                     }
+                    
                     SettingsUpdateState.IDLE -> Unit
                 }
 
