@@ -48,15 +48,15 @@ class OpenAiCompatibleClient(
         prompt: String,
         baseUrlOverride: String? = null,
     ): String = withContext(Dispatchers.IO) {
-        try {
+        val first = runCatching {
             callOnce(provider, model, apiKey, systemInstruction, prompt, withJsonFormat = true, baseUrlOverride = baseUrlOverride)
-        } catch (e: ChatException.Fatal) {
-            val msg = e.message.orEmpty()
-            if (msg.contains("HTTP 400")) {
-                Log.w(TAG, "Reintentando ${provider.id} sin response_format")
+        }
+        first.getOrElse { error ->
+            val fatal = error as? ChatException.Fatal
+            if (fatal != null && fatal.message.orEmpty().contains("HTTP 400")) {
                 callOnce(provider, model, apiKey, systemInstruction, prompt, withJsonFormat = false, baseUrlOverride = baseUrlOverride)
             } else {
-                throw e
+                throw error
             }
         }
     }
@@ -127,45 +127,43 @@ class OpenAiCompatibleClient(
         withJsonFormat: Boolean,
         baseUrlOverride: String? = null,
     ): String {
-        val url = "${effectiveBaseUrl(provider, baseUrlOverride)}/chat/completions"
-        val payload = JSONObject().apply {
+        val body = JSONObject().apply {
             put("model", model)
             put("temperature", 0.2)
-            put("messages", org.json.JSONArray().apply {
-                put(JSONObject().apply {
-                    put("role", "system")
-                    put("content", systemInstruction)
-                })
-                put(JSONObject().apply {
-                    put("role", "user")
-                    put("content", prompt)
-                })
-            })
+            put(
+                "messages",
+                org.json.JSONArray().apply {
+                    put(JSONObject().apply { put("role", "system"); put("content", systemInstruction) })
+                    put(JSONObject().apply { put("role", "user"); put("content", prompt) })
+                },
+            )
             if (withJsonFormat) {
                 put("response_format", JSONObject().apply { put("type", "json_object") })
             }
         }
-        val body = payload.toString().toRequestBody("application/json".toMediaType())
         val request = Request.Builder()
-            .url(url)
+            .url("${effectiveBaseUrl(provider, baseUrlOverride)}/chat/completions")
             .header("Authorization", "Bearer $apiKey")
-            .header("Content-Type", "application/json")
-            .post(body)
+            .header("Accept", "application/json")
+            .post(body.toString().toRequestBody("application/json; charset=utf-8".toMediaType()))
             .build()
         httpClient.newCall(request).execute().use { response ->
+            val raw = response.body?.string().orEmpty()
             if (!response.isSuccessful) {
-                if (response.code == 429 || response.code in 500..599) {
-                    throw ChatException.Retryable("HTTP ${response.code} de ${provider.id}: ${response.message}")
+                val detail = "HTTP ${response.code} de ${provider.id}".take(200)
+                when (response.code) {
+                    429 -> throw ChatException.Retryable("$detail: limite de peticiones (rate limit)")
+                    in 500..599 -> throw ChatException.Retryable("$detail: error del servidor")
+                    else -> throw ChatException.Fatal(detail)
                 }
-                throw ChatException.Fatal("HTTP ${response.code} de ${provider.id}: ${response.message}")
             }
-            val text = response.body?.string().orEmpty()
-            val content = JSONObject(text)
-                .optJSONArray("choices")
-                ?.optJSONObject(0)
-                ?.optJSONObject("message")
-                ?.optString("content")
-                .orEmpty()
+            val content = runCatching {
+                JSONObject(raw)
+                    .getJSONArray("choices")
+                    .getJSONObject(0)
+                    .getJSONObject("message")
+                    .optString("content", "")
+            }.getOrDefault("")
             if (content.isBlank()) throw ChatException.Retryable("Respuesta vacia de ${provider.id}")
             return content
         }
