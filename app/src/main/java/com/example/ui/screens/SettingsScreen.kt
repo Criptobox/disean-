@@ -36,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.BuildConfig
 import com.example.ui.theme.DesignerViolet
@@ -152,19 +153,19 @@ fun SettingsScreen(
                             color = colors.textSecondary
                         )
                     }
-
+                    
                     SettingsUpdateState.UP_TO_DATE -> InfoRow(
                         text = "Tienes la última versión",
                         tint = QaEmerald,
                         icon = Icons.Filled.CheckCircle
                     )
-
+                    
                     SettingsUpdateState.ERROR -> InfoRow(
                         text = lastError ?: "No se pudo comprobar. Revisa tu conexión.",
                         tint = colors.textMuted,
                         icon = Icons.Filled.Refresh
                     )
-
+                    
                     SettingsUpdateState.AVAILABLE -> {
                         availableUpdate?.let { info ->
                             Surface(
@@ -185,7 +186,7 @@ fun SettingsScreen(
                                     )
                                     info.changelog.take(5).forEach { line ->
                                         Text(
-                                            text = "·  $line",
+                                            text = "· $line",
                                             style = MaterialTheme.typography.labelSmall,
                                             color = colors.textSecondary
                                         )
@@ -209,7 +210,7 @@ fun SettingsScreen(
                             }
                         }
                     }
-
+                    
                     SettingsUpdateState.IDLE -> Unit
                 }
 
@@ -239,6 +240,8 @@ fun SettingsScreen(
             }
         }
 
+        RouterSettingsSection()
+
         // ── Información del build ──
         Surface(
             color = colors.surface,
@@ -264,6 +267,14 @@ fun SettingsScreen(
             }
         }
 
+        Spacer(Modifier.height(24.dp))
+        Text(
+            text = "Hecho a mano en el taller · TallerUI",
+            style = MaterialTheme.typography.labelSmall,
+            color = colors.textMuted,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth()
+        )
         Spacer(Modifier.height(8.dp))
     }
 }

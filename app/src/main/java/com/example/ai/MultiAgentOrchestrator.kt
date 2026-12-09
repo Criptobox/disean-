@@ -29,6 +29,10 @@ import org.json.JSONObject
 import com.example.firebase.FirebaseConfigCheck
 import com.example.model.RunEventKind
 import com.example.model.RunStatus
+import com.example.ai.router.AiRequest
+import com.example.ai.router.AiResponse
+import com.example.ai.router.AiRouter
+import com.example.ai.router.AiRouterFactory
 
 private const val TAG = "MultiAgentOrchestrator"
 /** Nombre del modelo, expuesto para que el log de ejecuciones lo registre. */
@@ -43,6 +47,9 @@ class MultiAgentOrchestrator(
      */
     private val runRecorder: AgentRunRecorder? = null
 ) {
+    // Router multi-proveedor: Gemini primero; Groq, Cerebras, Mistral y GLM de relevo.
+    private val aiRouter: AiRouter by lazy { AiRouterFactory.createDefault() }
+    // Modelos
 
     private val architectModel by lazy {
         // Falla con un mensaje útil si el build no trae Firebase configurado.
@@ -239,7 +246,7 @@ class MultiAgentOrchestrator(
             Devuelve exactamente 3 esquemas variados entre sí, con colores hexadecimales válidos #RRGGBB y alto contraste legible.
         """.trimIndent()
 
-        val json = executeStructuredCall("Generador de Color IA") {
+        val json = executeStructuredCall("Generador de Color IA", role = AgentRole.DESIGNER, prompt = prompt) {
             colorSchemeModel.generateContent(prompt).text
         }
         val array = json.optJSONArray("schemes")
@@ -402,7 +409,7 @@ class MultiAgentOrchestrator(
                 payload = archPrompt
             )
         }
-        val archJson = executeStructuredCall("Arquitecto", runId, AgentRole.ARCHITECT) {
+        val archJson = executeStructuredCall("Arquitecto", runId, AgentRole.ARCHITECT, prompt = archPrompt) {
             architectModel.generateContent(buildMultimodalContent(archPrompt, uploadedBitmaps)).text
         }
         val projectTitle = archJson.optString("projectTitle", "Proyecto Web Taller").ifBlank { "Proyecto Web Taller" }
@@ -456,7 +463,7 @@ class MultiAgentOrchestrator(
             Reglas personalizadas del Diseñador: ${settings.customDesignerRules.ifBlank { "Ninguna" }}
         """.trimIndent()
 
-        val designJson = executeStructuredCall("Diseñador UI/UX", runId, AgentRole.DESIGNER) {
+        val designJson = executeStructuredCall("Diseñador UI/UX", runId, AgentRole.DESIGNER, prompt = designPrompt) {
             designerModel.generateContent(buildMultimodalContent(designPrompt, uploadedBitmaps)).text
         }
         val designTokensSummary = buildString {
@@ -549,7 +556,26 @@ class MultiAgentOrchestrator(
             throw e
         } catch (e: Exception) {
             Log.e(TAG, "Developer agent failed", e)
+            val fallback = try {
+            aiRouter.generate(AiRequest("Desarrollador", AgentRole.DEVELOPER, devPrompt, firebaseCall = { developerModel.generateContent(buildMultimodalContent(devPrompt, uploadedBitmaps)).text }))
+        } catch (ce: CancellationException) {
+            throw ce
+        } catch (fe: Exception) {
+            Log.e(TAG, "Router fallback failed", fe)
+            null
+        }
+        if (fallback != null) {
+            devAccumulated.setLength(0)
+            devAccumulated.append(fallback.text)
+            runId?.let {
+                runRecorder?.event(runId = it, kind = RunEventKind.PROVIDER_USED, role = AgentRole.DEVELOPER, payload = "${fallback.providerId} · ${fallback.model}")
+                if (fallback.switchedProvider) {
+                    runRecorder?.event(runId = it, kind = RunEventKind.PROVIDER_FALLBACK, role = AgentRole.DEVELOPER, payload = fallback.attempts.joinToString(" → ") { attempt -> "${attempt.providerId}/${attempt.model} (${attempt.status})" })
+                }
+            }
+        } else {
             throw IllegalStateException(e.localizedMessage ?: "Error en el Agente Desarrollador.")
+        }
         }
 
         val devJsonText = devAccumulated.toString()
@@ -605,7 +631,7 @@ class MultiAgentOrchestrator(
             Si encuentras fallos de sintaxis, selectores rotos o problemas de ancho en 375px, devuélvelos corregidos con hasFixes=true.
         """.trimIndent()
 
-        val qaJson = executeStructuredCall("Revisor QA", runId, AgentRole.QA_REVIEWER) {
+        val qaJson = executeStructuredCall("Revisor QA", runId, AgentRole.QA_REVIEWER, prompt = qaPrompt) {
             qaModel.generateContent(qaPrompt).text
         }
         val hasFixes = qaJson.optBoolean("hasFixes", false)
@@ -656,7 +682,7 @@ class MultiAgentOrchestrator(
             Emite tu veredicto imparcial (verdict, judgeScore, strengths, critiques, judgeVerdictSummary, shouldPolish).
         """.trimIndent()
 
-        var criticJson = executeStructuredCall("Crítico Juez", runId, AgentRole.CRITIC_JUDGE) {
+        var criticJson = executeStructuredCall("Crítico Juez", runId, AgentRole.CRITIC_JUDGE, prompt = criticPrompt) {
             criticJudgeModel.generateContent(criticPrompt).text
         }
         var verdict = criticJson.optString("verdict", "APROBADO").ifBlank { "APROBADO" }
@@ -692,7 +718,7 @@ class MultiAgentOrchestrator(
                 Aplica exactamente esas mejoras conservando toda la funcionalidad. Devuelve htmlCode, cssCode y jsCode actualizados.
             """.trimIndent()
             runCatching {
-                executeStructuredCall("Pulido post-juez", runId, AgentRole.DEVELOPER) {
+                executeStructuredCall("Pulido post-juez", runId, AgentRole.DEVELOPER, prompt = polishPrompt) {
                     developerModel.generateContent(polishPrompt).text
                 }
             }.onSuccess { polishedJson ->
@@ -823,7 +849,26 @@ class MultiAgentOrchestrator(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
+            val fallback = try {
+            aiRouter.generate(AiRequest("Desarrollador", AgentRole.DEVELOPER, prompt, firebaseCall = { developerModel.generateContent(buildMultimodalContent(prompt, uploadedBitmaps)).text }))
+        } catch (ce: CancellationException) {
+            throw ce
+        } catch (fe: Exception) {
+            Log.e(TAG, "Router fallback failed", fe)
+            null
+        }
+        if (fallback != null) {
+            accumulated.setLength(0)
+            accumulated.append(fallback.text)
+            runId?.let {
+                runRecorder?.event(runId = it, kind = RunEventKind.PROVIDER_USED, role = AgentRole.DEVELOPER, payload = "${fallback.providerId} · ${fallback.model}")
+                if (fallback.switchedProvider) {
+                    runRecorder?.event(runId = it, kind = RunEventKind.PROVIDER_FALLBACK, role = AgentRole.DEVELOPER, payload = fallback.attempts.joinToString(" → ") { attempt -> "${attempt.providerId}/${attempt.model} (${attempt.status})" })
+                }
+            }
+        } else {
             throw IllegalStateException(e.localizedMessage ?: "No se pudo actualizar el código.")
+        }
         }
 
         val devJson = JSONObject(accumulated.toString())
@@ -853,9 +898,10 @@ class MultiAgentOrchestrator(
         )
 
         val qaStart = System.currentTimeMillis()
-        val qaJson = executeStructuredCall("Revisor QA", runId, AgentRole.QA_REVIEWER) {
+        val qaIteratePrompt = "Audita rápidamente los cambios solicitados ('$refinementInstruction'):\nHTML:\n${htmlCode.take(16000)}\nCSS:\n${cssCode.take(10000)}\nJS:\n${jsCode.take(10000)}"
+        val qaJson = executeStructuredCall("Revisor QA", runId, AgentRole.QA_REVIEWER, prompt = qaIteratePrompt) {
             qaModel.generateContent(
-                "Audita rápidamente los cambios solicitados ('$refinementInstruction'):\nHTML:\n${htmlCode.take(16000)}\nCSS:\n${cssCode.take(10000)}\nJS:\n${jsCode.take(10000)}"
+                qaIteratePrompt
             ).text
         }
         if (qaJson.optBoolean("hasFixes", false)) {
@@ -880,9 +926,10 @@ class MultiAgentOrchestrator(
             completedTaskTag = "Validación QA OK"
         )
         val criticStart = System.currentTimeMillis()
-        val criticJson = executeStructuredCall("Crítico Juez", runId, AgentRole.CRITIC_JUDGE) {
+        val criticIteratePrompt = "Evalúa el ajuste '$refinementInstruction' en '${current.title}':\nQA: $qaScore/100\nHTML:\n${htmlCode.take(14000)}\nCSS:\n${cssCode.take(9000)}"
+        val criticJson = executeStructuredCall("Crítico Juez", runId, AgentRole.CRITIC_JUDGE, prompt = criticIteratePrompt) {
             criticJudgeModel.generateContent(
-                "Evalúa el ajuste '$refinementInstruction' en '${current.title}':\nQA: $qaScore/100\nHTML:\n${htmlCode.take(14000)}\nCSS:\n${cssCode.take(9000)}"
+                criticIteratePrompt
             ).text
         }
         val verdict = criticJson.optString("verdict", "APROBADO").ifBlank { "APROBADO" }
@@ -928,8 +975,10 @@ class MultiAgentOrchestrator(
     /**
      * Ejecuta una llamada que debe devolver JSON y la deja registrada en el log.
      *
-     * El prompt no se pasa aquí: lo anota quien construye la petición (tiene el texto
-     * y el rol). Aquí se anotan el resultado y, sobre todo, los errores — que es donde
+     * Cuando quien llama pasa el prompt y el rol, la llamada va por el router
+ * multi-proveedor (Gemini primero; Groq, Cerebras, Mistral y GLM de relevo).
+ * El prompt lo anota quien construye la petición (tiene el texto y el rol). Aquí
+     * se anotan el resultado y, sobre todo, los errores — que es donde
      * el log vale su peso: una respuesta que no casa con el esquema se guarda entera
      * y recortada, así se puede ver qué devolvió el modelo sin volver a gastar tokens.
      */
@@ -937,11 +986,23 @@ class MultiAgentOrchestrator(
         agentLabel: String,
         runId: String? = null,
         role: AgentRole? = null,
+        prompt: String? = null,
         block: suspend () -> String?
     ): JSONObject {
         val started = System.currentTimeMillis()
         return try {
-            val rawText = withTimeout(AGENT_TIMEOUT_MS) { block() }
+            val rawText = if (prompt != null && role != null) {
+            val response = aiRouter.generate(AiRequest(agentLabel, role, prompt, firebaseCall = block))
+            runId?.let {
+                runRecorder?.event(runId = it, kind = RunEventKind.PROVIDER_USED, role = role, payload = "${response.providerId} · ${response.model}", durationMillis = System.currentTimeMillis() - started)
+                if (response.switchedProvider) {
+                    runRecorder?.event(runId = it, kind = RunEventKind.PROVIDER_FALLBACK, role = role, payload = response.attempts.joinToString(" → ") { attempt -> "${attempt.providerId}/${attempt.model} (${attempt.status})" })
+                }
+            }
+            response.text
+        } else {
+            withTimeout(AGENT_TIMEOUT_MS) { block() }
+        }
             val elapsed = System.currentTimeMillis() - started
             if (rawText.isNullOrBlank()) {
                 runId?.let {
