@@ -38,186 +38,191 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.example.model.StarterLibraryCatalog
-import com.example.ui.theme.StudioTheme
 import com.example.BuildConfig
+import com.example.model.StarterLibraryCatalog
+import com.example.ui.theme.DesignerViolet
+import com.example.ui.theme.DeveloperCyan
+import com.example.ui.theme.ForgeOrange
+import com.example.ui.theme.QaEmerald
+import com.example.ui.theme.StudioTheme
+import com.example.update.AppUpdateInfo
 
-enum class SettingsUpdateState {
-    IDLE, CHECKING, UP_TO_DATE, AVAILABLE, ERROR
-}
+/** Estados de la tarjeta de actualización dentro de Ajustes. */
+enum class SettingsUpdateState { IDLE, CHECKING, UP_TO_DATE, AVAILABLE, ERROR }
 
 /**
- * Ajustes: gestión de actualizaciones.
- *
- * A diferencia del resto de la app, esta pantalla sí tiene una dependencia externa
- * (GitHub): descarga el APK y pide instalarlo. Aquí se documenta el flujo entero,
- * porque es el único punto de la app en el que un fallo de red es visible.
- *
- * Contratos que se cumplen aquí:
- *  - **Nunca se instala nada sin que el usuario pulse "Descargar e instalar"**,
- *    y el APK no se descarga si no hay wifi (así no se gasta el plan de datos).
- *  - **El archivo descargado se verifica antes de abrirlo**: el instalador del
- *    sistema lo comprueba con su firma (keystore) y lo rechaza si no coincide.
- *  - **Si la comprobación falla, se muestra el error tal cual** y el usuario
- *    decide si reintentarlo. No hay reintentos silenciosos.
+ * Pantalla de Ajustes. De momento su función principal es el control de
+ * actualizaciones: comprobar a mano, ver la versión instalada y descargar
+ * la nueva sin salir de la app.
  */
 @Composable
 fun SettingsScreen(
     updateState: SettingsUpdateState,
-    availableUpdate: com.example.update.AppUpdateInfo?,
-    lastError: String? = null,
+    availableUpdate: AppUpdateInfo?,
+    lastError: String?,
     onCheckUpdates: () -> Unit,
-    onDownloadUpdate: (com.example.update.AppUpdateInfo) -> Unit,
+    onDownloadUpdate: (AppUpdateInfo) -> Unit,
     onOpenDrawer: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val colors = StudioTheme.colors
+
     Column(
         modifier = modifier
             .fillMaxSize()
             .background(colors.bg)
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp, vertical = 20.dp),
+            .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
             if (onOpenDrawer != null) {
-                IconButton(onClick = onOpenDrawer, modifier = Modifier.testTag("settings_open_drawer")) {
-                    Icon(Icons.Default.Menu, contentDescription = "Abrir menú")
+                IconButton(onClick = onOpenDrawer) {
+                    Icon(Icons.Filled.Menu, contentDescription = "Menú", tint = colors.textPrimary)
                 }
-                Spacer(modifier = Modifier.width(8.dp))
             }
-            Text(
-                text = "Ajustes",
-                style = MaterialTheme.typography.headlineSmall,
-                color = colors.textPrimary,
-                modifier = Modifier.weight(1f)
-            )
+            Column {
+                Text(
+                    text = "Ajustes",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = colors.textPrimary
+                )
+                Text(
+                    text = "Versión y preferencias de la app",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = colors.textSecondary
+                )
+            }
         }
 
-        // ── Tarjeta de actualizaciones ──
+        // — Tarjeta de actualizaciones —
         Surface(
-            modifier = Modifier.fillMaxWidth(),
             color = colors.surface,
-            shape = RoundedCornerShape(16.dp),
-            border = BorderStroke(1.dp, colors.border)
+            shape = RoundedCornerShape(20.dp),
+            border = BorderStroke(1.dp, colors.border),
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("settings_update_card")
         ) {
-            Column(modifier = Modifier.padding(16.dp)) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.Default.SystemUpdate,
-                        contentDescription = null,
-                        tint = colors.textPrimary,
-                        modifier = Modifier.size(22.dp)
-                    )
-                    Spacer(modifier = Modifier.width(10.dp))
+                    Box(
+                        modifier = Modifier
+                            .size(40.dp)
+                            .background(ForgeOrange.copy(alpha = 0.14f), RoundedCornerShape(12.dp)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            Icons.Filled.SystemUpdate,
+                            contentDescription = null,
+                            tint = ForgeOrange,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                    Spacer(Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = "Actualizaciones",
-                            style = MaterialTheme.typography.titleMedium,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
                             color = colors.textPrimary
                         )
                         Text(
                             text = "Instalada: v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
                             style = MaterialTheme.typography.labelSmall,
-                            color = colors.textMuted
+                            color = colors.textSecondary
                         )
-                    }
-                    Button(
-                        onClick = onCheckUpdates,
-                        enabled = updateState != SettingsUpdateState.CHECKING,
-                        modifier = Modifier.testTag("settings_check_updates")
-                    ) {
-                        if (updateState == SettingsUpdateState.CHECKING) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(18.dp),
-                                strokeWidth = 2.dp
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                        } else {
-                            Icon(Icons.Default.Refresh, contentDescription = null)
-                            Spacer(modifier = Modifier.width(6.dp))
-                        }
-                        Text("Comprobar")
                     }
                 }
 
-                Spacer(modifier = Modifier.height(12.dp))
                 when (updateState) {
-                    SettingsUpdateState.IDLE -> {
+                    SettingsUpdateState.CHECKING -> Row(verticalAlignment = Alignment.CenterVertically) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(16.dp),
+                            color = ForgeOrange,
+                            strokeWidth = 2.dp
+                        )
+                        Spacer(Modifier.width(8.dp))
                         Text(
-                            text = "Pulsa «Comprobar» para ver si hay una versión nueva en GitHub.",
-                            style = MaterialTheme.typography.bodyMedium,
+                            text = "Buscando actualizaciones…",
+                            style = MaterialTheme.typography.bodySmall,
                             color = colors.textSecondary
                         )
                     }
-                    SettingsUpdateState.CHECKING -> {
-                        Text(
-                            text = "Comprobando en GitHub…",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = colors.textSecondary
-                        )
-                    }
-                    SettingsUpdateState.UP_TO_DATE -> {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                imageVector = Icons.Default.CheckCircle,
-                                contentDescription = null,
-                                tint = Color(0xFF4CAF50),
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = "Ya tienes la última versión.",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = colors.textSecondary
-                            )
-                        }
-                    }
-                    SettingsUpdateState.AVAILABLE -> {
-                        val update = availableUpdate
-                        if (update != null) {
-                            Surface(
-                                color = colors.surfaceElevated,
-                                shape = RoundedCornerShape(12.dp),
-                                border = BorderStroke(1.dp, colors.border)
+                    SettingsUpdateState.UP_TO_DATE -> InfoRow(
+                        text = "Tienes la última versión",
+                        tint = QaEmerald,
+                        icon = Icons.Filled.CheckCircle
+                    )
+                    SettingsUpdateState.ERROR -> InfoRow(
+                        text = lastError ?: "No se pudo comprobar. Revisa tu conexión.",
+                        tint = colors.textMuted,
+                        icon = Icons.Filled.Refresh
+                    )
+                    SettingsUpdateState.AVAILABLE -> availableUpdate?.let { info ->
+                        Surface(
+                            color = colors.surfaceElevated,
+                            shape = RoundedCornerShape(14.dp),
+                            border = BorderStroke(1.dp, ForgeOrange.copy(alpha = 0.45f)),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(12.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
-                                Column(modifier = Modifier.padding(12.dp)) {
+                                Text(
+                                    text = "Disponible la v${info.versionName}",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = colors.textPrimary
+                                )
+                                info.changelog.take(5).forEach { line ->
                                     Text(
-                                        text = "Nueva versión ${update.versionName} disponible",
-                                        style = MaterialTheme.typography.titleSmall,
-                                        color = colors.textPrimary
+                                        text = "• $line",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = colors.textSecondary
                                     )
-                                    if (update.changelog.isNotEmpty()) {
-                                        Spacer(modifier = Modifier.height(6.dp))
-                                        Text(
-                                            text = update.changelog.joinToString("\n") { "• $it" },
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = colors.textSecondary
-                                        )
-                                    }
-                                    Spacer(modifier = Modifier.height(10.dp))
-                                    Button(
-                                        onClick = { onDownloadUpdate(update) },
-                                        modifier = Modifier.testTag("settings_download_update")
-                                    ) {
-                                        Icon(Icons.Default.CloudDownload, contentDescription = null)
-                                        Spacer(modifier = Modifier.width(8.dp))
-                                        Text("Descargar e instalar")
-                                    }
                                 }
                             }
                         }
+                        Button(
+                            onClick = { onDownloadUpdate(info) },
+                            shape = RoundedCornerShape(50),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = ForgeOrange,
+                                contentColor = Color.White
+                            ),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("settings_download_update")
+                        ) {
+                            Icon(Icons.Filled.CloudDownload, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text("Descargar e instalar", fontWeight = FontWeight.Bold)
+                        }
                     }
-                    SettingsUpdateState.ERROR -> {
-                        Text(
-                            text = lastError ?: "No se pudo comprobar. Revisa tu conexión e inténtalo de nuevo.",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = colors.textSecondary
-                        )
+                    SettingsUpdateState.IDLE -> Unit
+                }
+
+                if (updateState != SettingsUpdateState.CHECKING && updateState != SettingsUpdateState.AVAILABLE) {
+                    Button(
+                        onClick = onCheckUpdates,
+                        shape = RoundedCornerShape(50),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = colors.surfaceHighest,
+                            contentColor = colors.textPrimary
+                        ),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("settings_check_updates")
+                    ) {
+                        Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text("Buscar actualizaciones", fontWeight = FontWeight.SemiBold)
                     }
                 }
 
@@ -231,31 +236,32 @@ fun SettingsScreen(
 
         RouterSettingsSection()
 
-        // ── Información del build ──
+        // — Información del build —
         Surface(
-            modifier = Modifier.fillMaxWidth(),
             color = colors.surface,
-            shape = RoundedCornerShape(16.dp),
-            border = BorderStroke(1.dp, colors.border)
+            shape = RoundedCornerShape(20.dp),
+            border = BorderStroke(1.dp, colors.border),
+            modifier = Modifier.fillMaxWidth()
         ) {
-            Column(modifier = Modifier.padding(16.dp)) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
                 Text(
-                    text = "Información del build",
-                    style = MaterialTheme.typography.titleMedium,
+                    text = "Información",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
                     color = colors.textPrimary
                 )
-                Spacer(modifier = Modifier.height(10.dp))
                 InfoLine("Versión", "v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
+                InfoLine("Canal", if (BuildConfig.DEBUG) "Depuración (APK de GitHub)" else "Producción")
                 InfoLine("Aplicación", BuildConfig.APPLICATION_ID)
-                InfoLine("Actualizaciones", "Desde GitHub Releases (criptobox/disean-)")
-                InfoLine("Motor de IA", "Firebase AI (Gemini) — sin API key en la app")
-                InfoLine("Biblioteca local", "${StarterLibraryCatalog.totalCount} diseños")
-                InfoLine("Motor de búsqueda", "Google Search (en servidor, nunca desde el teléfono)")
+                InfoLine("Biblioteca", "${StarterLibraryCatalog.totalCount} diseños · ${com.example.model.LibraryCategory.entries.size} categorías", DesignerViolet)
+                InfoLine("Exportación", "Web + APK", DeveloperCyan)
             }
         }
 
-        Spacer(modifier = Modifier.height(24.dp))
-
+        Spacer(Modifier.height(24.dp))
         Text(
             text = "Hecho a mano en el taller · TallerUI",
             style = MaterialTheme.typography.labelSmall,
@@ -263,45 +269,45 @@ fun SettingsScreen(
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth()
         )
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(Modifier.height(8.dp))
     }
 }
 
 @Composable
-private fun InfoLine(label: String, value: String) {
+private fun InfoRow(
+    text: String,
+    tint: Color,
+    icon: androidx.compose.ui.graphics.vector.ImageVector
+) {
     val colors = StudioTheme.colors
-    Column(modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(16.dp))
+        Spacer(Modifier.width(7.dp))
         Text(
-            text = label,
-            style = MaterialTheme.typography.labelSmall,
+            text = text,
+            style = MaterialTheme.typography.bodySmall,
             color = colors.textSecondary
         )
-        Text(
-            text = value,
-            style = MaterialTheme.typography.bodyMedium,
-            color = colors.textPrimary
-        )
     }
 }
 
 @Composable
-private fun InfoRow(label: String, value: String) {
+private fun InfoLine(label: String, value: String, valueColor: Color? = null) {
     val colors = StudioTheme.colors
     Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
+        modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Text(
             text = label,
-            style = MaterialTheme.typography.bodyMedium,
-            color = colors.textSecondary,
-            fontWeight = FontWeight.Medium
+            style = MaterialTheme.typography.labelMedium,
+            color = colors.textMuted
         )
         Text(
             text = value,
-            style = MaterialTheme.typography.bodyMedium,
-            color = colors.textPrimary,
-            fontWeight = FontWeight.Medium
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = valueColor ?: colors.textPrimary
         )
     }
 }
