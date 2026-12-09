@@ -33,13 +33,34 @@
     "APP_SCREENS": 20
   },
   "files": [
-    { "path": "api/v1/designs.json", "count": 695 },
-    { "path": "api/v1/palettes.json", "count": 586 },
-    { "path": "api/v1/styles.json", "count": 9 },
-    { "path": "api/v1/typographies.json", "count": 14 },
-    { "path": "api/v1/animations.json", "count": 2 },
-    { "path": "api/v1/templates.json", "count": 30 },
-    { "path": "api/v1/providers.json", "count": 5 }
+    {
+      "path": "api/v1/designs.json",
+      "count": 695
+    },
+    {
+      "path": "api/v1/palettes.json",
+      "count": 586
+    },
+    {
+      "path": "api/v1/styles.json",
+      "count": 9
+    },
+    {
+      "path": "api/v1/typographies.json",
+      "count": 14
+    },
+    {
+      "path": "api/v1/animations.json",
+      "count": 2
+    },
+    {
+      "path": "api/v1/templates.json",
+      "count": 30
+    },
+    {
+      "path": "api/v1/providers.json",
+      "count": 5
+    }
   ],
   "counts": {
     "bySubcategory": {
@@ -68,19 +89,19 @@
       "shadow": 194
     },
     "byCategory": {
-      "TYPOGRAPHY": 51,
-      "LOGIN": 50,
-      "BUTTONS": 54,
-      "BOTTOM_BARS": 51,
+      "APP_SCREENS": 20,
       "AVATARS": 77,
+      "BOTTOM_BARS": 51,
+      "BUTTONS": 54,
       "CARDS": 60,
-      "HERO": 54,
-      "NAVIGATION": 54,
-      "FORMS": 54,
-      "LAYOUT": 53,
       "DASHBOARD": 57,
-      "WIDGET_JS": 60,
-      "APP_SCREENS": 20
+      "FORMS": 54,
+      "HERO": 54,
+      "LAYOUT": 53,
+      "LOGIN": 50,
+      "NAVIGATION": 54,
+      "TYPOGRAPHY": 51,
+      "WIDGET_JS": 60
     },
     "byCollection": {
       "bibliotecaOriginal": 695,
