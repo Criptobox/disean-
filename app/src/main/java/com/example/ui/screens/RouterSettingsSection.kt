@@ -65,13 +65,13 @@ fun RouterSettingsSection() {
             Text(
                 text = "Proveedores de IA",
                 style = MaterialTheme.typography.titleMedium,
-                color = colors.text,
+                color = colors.textPrimary,
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = "Varios proveedores gratuitos detras de una sola interfaz. Si uno falla o se limita, el router pasa al siguiente de la cadena.",
                 style = MaterialTheme.typography.bodyMedium,
-                color = colors.mutedText,
+                color = colors.textSecondary,
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
@@ -81,7 +81,7 @@ fun RouterSettingsSection() {
                     "Aviso: el Keystore no esta disponible en este dispositivo; las claves se guardan sin cifrar en el telefono."
                 },
                 style = MaterialTheme.typography.bodySmall,
-                color = colors.mutedText,
+                color = colors.textMuted,
             )
             Spacer(modifier = Modifier.height(12.dp))
             chain.forEachIndexed { index, entry ->
@@ -90,17 +90,17 @@ fun RouterSettingsSection() {
                     Text(
                         text = "${index + 1}. ${provider.name}",
                         style = MaterialTheme.typography.titleSmall,
-                        color = colors.text,
+                        color = colors.textPrimary,
                     )
                     Text(
                         text = provider.freeTierNote,
                         style = MaterialTheme.typography.bodySmall,
-                        color = colors.mutedText,
+                        color = colors.textMuted,
                     )
                     Text(
                         text = "Modelo: ${entry.model} · Usos: ${usage[provider.id] ?: 0}",
                         style = MaterialTheme.typography.bodySmall,
-                        color = colors.mutedText,
+                        color = colors.textMuted,
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     if (provider.needsUserKey) {
@@ -142,7 +142,7 @@ fun RouterSettingsSection() {
                         Text(
                             text = "Sin clave: usa el Firebase AI ya configurado en la app.",
                             style = MaterialTheme.typography.bodySmall,
-                            color = colors.mutedText,
+                            color = colors.textMuted,
                         )
                     }
                     Spacer(modifier = Modifier.height(8.dp))
