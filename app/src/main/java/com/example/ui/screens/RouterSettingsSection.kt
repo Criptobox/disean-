@@ -267,7 +267,7 @@ fun RouterSettingsSection() {
             style = MaterialTheme.typography.bodyMedium,
         )
         if (settings.keysEncrypted) {
-            Text("Claves cifradas en el dispositivo", color = colors.success, style = MaterialTheme.typography.bodySmall)
+            Text("Claves cifradas en el dispositivo", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall)
         }
 
         OutlinedTextField(
@@ -340,7 +340,7 @@ fun RouterSettingsSection() {
                             Text(provider.name, color = colors.textPrimary, style = MaterialTheme.typography.titleMedium)
                             Text(
                                 estadoTexto(provider),
-                                color = if (listo) colors.success else colors.textSecondary,
+                                color = if (listo) MaterialTheme.colorScheme.primary else colors.textSecondary,
                                 style = MaterialTheme.typography.bodySmall,
                             )
                         }
@@ -410,7 +410,7 @@ fun RouterSettingsSection() {
                                 }) { Text("Eliminar") }
                             }
                             if (savedKeys[provider.id] == true) {
-                                Text("Clave guardada", color = colors.success, style = MaterialTheme.typography.bodySmall)
+                                Text("Clave guardada", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall)
                             }
                         } else {
                             Text(
