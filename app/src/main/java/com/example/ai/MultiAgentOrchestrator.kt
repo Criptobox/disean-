@@ -29,6 +29,10 @@ import org.json.JSONObject
 import com.example.firebase.FirebaseConfigCheck
 import com.example.model.RunEventKind
 import com.example.model.RunStatus
+import com.example.ai.router.AiRequest
+import com.example.ai.router.AiResponse
+import com.example.ai.router.AiRouter
+import com.example.ai.router.AiRouterFactory
 
 private const val TAG = "MultiAgentOrchestrator"
 /** Nombre del modelo, expuesto para que el log de ejecuciones lo registre. */
@@ -43,6 +47,9 @@ class MultiAgentOrchestrator(
      */
     private val runRecorder: AgentRunRecorder? = null
 ) {
+    // Router multi-proveedor: Gemini primero; Groq, Cerebras, Mistral y GLM de relevo.
+    private val aiRouter: AiRouter by lazy { AiRouterFactory.createDefault() }
+    // Modelos
 
     private val architectModel by lazy {
         // Falla con un mensaje útil si el build no trae Firebase configurado.
