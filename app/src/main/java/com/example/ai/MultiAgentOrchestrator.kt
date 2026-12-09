@@ -935,8 +935,10 @@ class MultiAgentOrchestrator(
     /**
      * Ejecuta una llamada que debe devolver JSON y la deja registrada en el log.
      *
-     * El prompt no se pasa aquí: lo anota quien construye la petición (tiene el texto
-     * y el rol). Aquí se anotan el resultado y, sobre todo, los errores — que es donde
+     * Cuando quien llama pasa el prompt y el rol, la llamada va por el router
+ * multi-proveedor (Gemini primero; Groq, Cerebras, Mistral y GLM de relevo).
+ * El prompt lo anota quien construye la petición (tiene el texto y el rol). Aquí
+     * se anotan el resultado y, sobre todo, los errores — que es donde
      * el log vale su peso: una respuesta que no casa con el esquema se guarda entera
      * y recortada, así se puede ver qué devolvió el modelo sin volver a gastar tokens.
      */
@@ -944,11 +946,23 @@ class MultiAgentOrchestrator(
         agentLabel: String,
         runId: String? = null,
         role: AgentRole? = null,
+        prompt: String? = null,
         block: suspend () -> String?
     ): JSONObject {
         val started = System.currentTimeMillis()
         return try {
-            val rawText = withTimeout(AGENT_TIMEOUT_MS) { block() }
+            val rawText = if (prompt != null && role != null) {
+            val response = aiRouter.generate(AiRequest(agentLabel, role, prompt, firebaseCall = block))
+            runId?.let {
+                runRecorder?.event(runId = it, kind = RunEventKind.PROVIDER_USED, role = role, payload = "${response.providerId} · ${response.model}", durationMillis = System.currentTimeMillis() - started)
+                if (response.switchedProvider) {
+                    runRecorder?.event(runId = it, kind = RunEventKind.PROVIDER_FALLBACK, role = role, payload = response.attempts.joinToString(" → ") { attempt -> "${attempt.providerId}/${attempt.model} (${attempt.status})" })
+                }
+            }
+            response.text
+        } else {
+            withTimeout(AGENT_TIMEOUT_MS) { block() }
+        }
             val elapsed = System.currentTimeMillis() - started
             if (rawText.isNullOrBlank()) {
                 runId?.let {
