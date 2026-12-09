@@ -246,7 +246,7 @@ class MultiAgentOrchestrator(
             Devuelve exactamente 3 esquemas variados entre sí, con colores hexadecimales válidos #RRGGBB y alto contraste legible.
         """.trimIndent()
 
-        val json = executeStructuredCall("Generador de Color IA") {
+        val json = executeStructuredCall("Generador de Color IA", role = AgentRole.DESIGNER, prompt = prompt) {
             colorSchemeModel.generateContent(prompt).text
         }
         val array = json.optJSONArray("schemes")
@@ -409,7 +409,7 @@ class MultiAgentOrchestrator(
                 payload = archPrompt
             )
         }
-        val archJson = executeStructuredCall("Arquitecto", runId, AgentRole.ARCHITECT) {
+        val archJson = executeStructuredCall("Arquitecto", runId, AgentRole.ARCHITECT, prompt = archPrompt) {
             architectModel.generateContent(buildMultimodalContent(archPrompt, uploadedBitmaps)).text
         }
         val projectTitle = archJson.optString("projectTitle", "Proyecto Web Taller").ifBlank { "Proyecto Web Taller" }
@@ -463,7 +463,7 @@ class MultiAgentOrchestrator(
             Reglas personalizadas del Diseñador: ${settings.customDesignerRules.ifBlank { "Ninguna" }}
         """.trimIndent()
 
-        val designJson = executeStructuredCall("Diseñador UI/UX", runId, AgentRole.DESIGNER) {
+        val designJson = executeStructuredCall("Diseñador UI/UX", runId, AgentRole.DESIGNER, prompt = designPrompt) {
             designerModel.generateContent(buildMultimodalContent(designPrompt, uploadedBitmaps)).text
         }
         val designTokensSummary = buildString {
@@ -612,7 +612,7 @@ class MultiAgentOrchestrator(
             Si encuentras fallos de sintaxis, selectores rotos o problemas de ancho en 375px, devuélvelos corregidos con hasFixes=true.
         """.trimIndent()
 
-        val qaJson = executeStructuredCall("Revisor QA", runId, AgentRole.QA_REVIEWER) {
+        val qaJson = executeStructuredCall("Revisor QA", runId, AgentRole.QA_REVIEWER, prompt = qaPrompt) {
             qaModel.generateContent(qaPrompt).text
         }
         val hasFixes = qaJson.optBoolean("hasFixes", false)
@@ -663,7 +663,7 @@ class MultiAgentOrchestrator(
             Emite tu veredicto imparcial (verdict, judgeScore, strengths, critiques, judgeVerdictSummary, shouldPolish).
         """.trimIndent()
 
-        var criticJson = executeStructuredCall("Crítico Juez", runId, AgentRole.CRITIC_JUDGE) {
+        var criticJson = executeStructuredCall("Crítico Juez", runId, AgentRole.CRITIC_JUDGE, prompt = criticPrompt) {
             criticJudgeModel.generateContent(criticPrompt).text
         }
         var verdict = criticJson.optString("verdict", "APROBADO").ifBlank { "APROBADO" }
@@ -699,7 +699,7 @@ class MultiAgentOrchestrator(
                 Aplica exactamente esas mejoras conservando toda la funcionalidad. Devuelve htmlCode, cssCode y jsCode actualizados.
             """.trimIndent()
             runCatching {
-                executeStructuredCall("Pulido post-juez", runId, AgentRole.DEVELOPER) {
+                executeStructuredCall("Pulido post-juez", runId, AgentRole.DEVELOPER, prompt = polishPrompt) {
                     developerModel.generateContent(polishPrompt).text
                 }
             }.onSuccess { polishedJson ->
