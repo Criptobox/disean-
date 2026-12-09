@@ -860,9 +860,10 @@ class MultiAgentOrchestrator(
         )
 
         val qaStart = System.currentTimeMillis()
-        val qaJson = executeStructuredCall("Revisor QA", runId, AgentRole.QA_REVIEWER) {
+        val qaIteratePrompt = "Audita rápidamente los cambios solicitados ('$refinementInstruction'):\nHTML:\n${htmlCode.take(16000)}\nCSS:\n${cssCode.take(10000)}\nJS:\n${jsCode.take(10000)}"
+        val qaJson = executeStructuredCall("Revisor QA", runId, AgentRole.QA_REVIEWER, prompt = qaIteratePrompt) {
             qaModel.generateContent(
-                "Audita rápidamente los cambios solicitados ('$refinementInstruction'):\nHTML:\n${htmlCode.take(16000)}\nCSS:\n${cssCode.take(10000)}\nJS:\n${jsCode.take(10000)}"
+                qaIteratePrompt
             ).text
         }
         if (qaJson.optBoolean("hasFixes", false)) {
@@ -887,9 +888,10 @@ class MultiAgentOrchestrator(
             completedTaskTag = "Validación QA OK"
         )
         val criticStart = System.currentTimeMillis()
-        val criticJson = executeStructuredCall("Crítico Juez", runId, AgentRole.CRITIC_JUDGE) {
+        val criticIteratePrompt = "Evalúa el ajuste '$refinementInstruction' en '${current.title}':\nQA: $qaScore/100\nHTML:\n${htmlCode.take(14000)}\nCSS:\n${cssCode.take(9000)}"
+        val criticJson = executeStructuredCall("Crítico Juez", runId, AgentRole.CRITIC_JUDGE, prompt = criticIteratePrompt) {
             criticJudgeModel.generateContent(
-                "Evalúa el ajuste '$refinementInstruction' en '${current.title}':\nQA: $qaScore/100\nHTML:\n${htmlCode.take(14000)}\nCSS:\n${cssCode.take(9000)}"
+                criticIteratePrompt
             ).text
         }
         val verdict = criticJson.optString("verdict", "APROBADO").ifBlank { "APROBADO" }
