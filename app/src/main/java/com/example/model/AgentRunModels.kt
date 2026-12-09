@@ -29,89 +29,81 @@ enum class RunEventKind(val label: String, val symbol: String) {
     SCHEMA_FAILED("Respuesta no válida", "⚠"),
     /** Un agente terminó su parte. */
     AGENT_COMPLETED("Agente completado", "✓"),
-    /** Un agente falló y el usuario puede reintentarlo. */
+    /** Un agente falló o se agotó su tiempo. */
     AGENT_FAILED("Agente fallido", "✕"),
-    /** Llamada cancelada por límite de tiempo. */
-    TIMEOUT("Tiempo de espera agotado", "◷"),
-    /** El orquestador volvió a intentar una llamada. */
-    RETRY("Reintento", "↻"),
-    /** El router registro que proveedor y modelo respondieron una llamada. */
+    /** El router registró qué proveedor y modelo respondieron una llamada. */
     PROVIDER_USED("Proveedor usado", "⇄"),
-    /** El router cambio de proveedor a mitad de una ejecucion (fallback). */
+    /** El router cambió de proveedor a mitad de una ejecución (fallback). */
     PROVIDER_FALLBACK("Cambio de proveedor", "↪"),
-    CODE_WRITTEN("Código escrito", "💻"),
-    FILE_WRITTEN("Archivo escrito", "🗎"),
-    FILE_DELETED("Archivo eliminado", "🗑"),
-    VALIDATION_FAILED("Validación fallida", "⚠"),
-    VALIDATION_PASSED("Validación superada", "✓"),
-    USER_FEEDBACK("Comentario del usuario", "✎"),
-    REVISION_STARTED("Revisión iniciada", "↺"),
-    REVISION_COMPLETED("Revisión completada", "✓"),
-    CANCELLED("Ejecución cancelada", "■"),
-    PROJECT_SAVED("Proyecto guardado", "💾"),
-    EXPORTED("Proyecto exportado", "⤓"),
-    UNKNOWN("Evento desconocido", "?"),
-    PROJECT_CREATED("Proyecto creado", "＋"),
-    PROJECT_DELETED("Proyecto eliminado", "🗑"),
-    PROJECT_RENAMED("Proyecto renombrado", "✎"),
-    PROJECT_DUPLICATED("Proyecto duplicado", "⧉"),
+    /** Se produjo el bundle final (HTML/CSS/JS listo para previsualizar). */
+    BUNDLE_READY("Bundle listo", "◼"),
+    /** Se guardó el proyecto en la base. */
+    SAVED("Proyecto guardado", "💾"),
+    /** Cierre de la ejecución con su resultado global. */
+    RUN_FINISHED("Ejecución terminada", "■"),
+    /** Cancelada por el usuario. */
+    RUN_CANCELLED("Ejecución cancelada", "⊘")
 }
 
-enum class AgentStatus {
-    IDLE,
-    RUNNING,
-    DONE,
-    FAILED,
+/** Resultado global de una ejecución, para no recalcularlo recorriendo eventos. */
+enum class RunStatus(val label: String) {
+    RUNNING("En curso"),
+    COMPLETED("Completada"),
+    FAILED("Fallida"),
+    CANCELLED("Cancelada")
 }
 
+/**
+ * Cabecera de una ejecución del pipeline. Es lo que se lista en «Ejecuciones».
+ */
 data class AgentRun(
     val id: String,
     val title: String,
     val prompt: String,
+    val category: String,
+    /** Modelo usado, para poder comparar dos ejecuciones con modelos distintos. */
     val modelName: String,
-    val startedAt: Long,
-    val finishedAt: Long,
-    val status: String,
-    val errorMessage: String,
-    val projectId: String,
-    val usedComponentIds: String,
-    val events: List<AgentRunEvent> = emptyList(),
-)
+    val startedAtMillis: Long,
+    val finishedAtMillis: Long = 0L,
+    val status: RunStatus = RunStatus.RUNNING,
+    /** Mensaje de error si falló; vacío si no. */
+    val errorMessage: String = "",
+    val projectId: String = "",
+    /** Diseños de biblioteca que se usaron (ids), para el fork. */
+    val usedComponentIds: List<String> = emptyList(),
+    val eventCount: Int = 0
+) {
+    val durationMillis: Long get() = if (finishedAtMillis > startedAtMillis) finishedAtMillis - startedAtMillis else 0L
 
+    fun durationLabel(): String {
+        val ms = durationMillis
+        if (ms <= 0L) return "—"
+        val totalSeconds = ms / 1000
+        return if (totalSeconds < 60) "${totalSeconds}s" else "${totalSeconds / 60}m ${totalSeconds % 60}s"
+    }
+}
+
+/**
+ * Un evento concreto de una ejecución. `payload` guarda el texto (prompt, respuesta,
+ * error); para PROMPT_SENT y RESPONSE_RECEIVED se guarda recortado con la marca
+ * `truncated = true`, porque un prompt con biblioteca adjunta puede pasar de 20 KB.
+ */
 data class AgentRunEvent(
-    val id: String,
+    val id: Long = 0L,
     val runId: String,
-    val timestamp: Long,
-    val role: Role,
+    val sequence: Int,
     val kind: RunEventKind,
-    val payload: String,
-    val durationMillis: Long = 0,
-)
-
-data class AgentRoleModel(
-    val role: Role,
-    val status: AgentStatus,
-    val progress: Float,
-    val detail: String = "",
+    val agentRole: AgentRole? = null,
+    val timestampMillis: Long,
     val durationMillis: Long = 0L,
-)
-
-fun statusLabel(status: String): String = when (status) {
-    "DONE" -> "Completada"
-    "FAILED" -> "Fallida"
-    "CANCELLED" -> "Cancelada"
-    "RUNNING" -> "En curso"
-    else -> status
-}
-
-fun AgentRun.durationMillis(now: Long = System.currentTimeMillis()): Long {
-    val end = if (finishedAt > 0) finishedAt else now
-    return (end - startedAt).coerceAtLeast(0)
-}
-
-fun AgentRun.durationLabel(now: Long = System.currentTimeMillis()): String {
-    val totalSeconds = durationMillis(now) / 1000
-    val minutes = totalSeconds / 60
-    val seconds = totalSeconds % 60
-    return if (minutes > 0) "${minutes}m ${seconds}s" else "${seconds}s"
+    /** Texto asociado (prompt, respuesta, mensaje de error). Puede ir vacío. */
+    val payload: String = "",
+    /** Tamaño real del texto antes de recortar, para no mentir sobre cuánto se envió. */
+    val payloadSizeChars: Int = 0,
+    val truncated: Boolean = false
+) {
+    fun preview(maxChars: Int = 160): String {
+        val clean = payload.replace('\n', ' ').trim()
+        return if (clean.length <= maxChars) clean else clean.take(maxChars).trimEnd() + "…"
+    }
 }
