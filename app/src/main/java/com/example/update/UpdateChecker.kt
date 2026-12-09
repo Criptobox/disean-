@@ -45,11 +45,15 @@ data class AppUpdateInfo(
  *  - Timeouts cortos y `runCatching`: un fallo de red NUNCA debe romper la app.
  *  - La URL del JSON y la del APK se pueden sobreescribir sin recompilar usando
  *    `adb shell setprop debug.forge.update_url <url>` (solo builds debug).
- *  - El APK va a `files/updates/` (privado) y se expone con el FileProvider que
- *    ya declaraba el manifest, así que no hace falta ningún proveedor extra.
+ *  - El APK va al directorio externo propio de la app (`Download/updates/`
+ *    dentro de `getExternalFilesDir`) y se expone con el FileProvider que ya
+ *    declaraba el manifest (con una ruta `external-files-path` en
+ *    `file_paths.xml`), así que no hace falta ningún proveedor extra.
+ *  - La descarga nunca va al almacenamiento interno privado (`files/`):
+ *    `DownloadManager` no admite un destino `file://` ahí, `enqueue()` lanza
+ *    una excepción y la descarga nunca empieza.
  */
 object UpdateChecker {
-
     private const val TAG = "UpdateChecker"
     private const val PREF_NAME = "tallerui_updates"
 
@@ -77,6 +81,7 @@ object UpdateChecker {
         }
         return actuales
     }
+
     private const val PREF_LAST_CHECK = "last_check_millis"
     private const val PREF_SKIPPED_CODE = "skipped_version_code"
     private const val MIN_HOURS_BETWEEN_CHECKS = 6
@@ -178,7 +183,6 @@ object UpdateChecker {
         val last = store.getLong(PREF_LAST_CHECK, 0L)
         val elapsedHours = (System.currentTimeMillis() - last) / (1000L * 60L * 60L)
         if (last > 0L && elapsedHours < MIN_HOURS_BETWEEN_CHECKS) return null
-
         val info = fetchLatest(context)
         store.edit().putLong(PREF_LAST_CHECK, System.currentTimeMillis()).apply()
         val newer = info?.takeIf { isNewer(it) } ?: return null
@@ -188,21 +192,41 @@ object UpdateChecker {
     // ─────────────────────────── descarga ───────────────────────────
 
     /**
+     * Carpeta de los APK descargados: el directorio externo propio de la app
+     * (`.../Android/data/<paquete>/files/Download/updates/`). `DownloadManager`
+     * solo admite destinos en almacenamiento externo; si el almacenamiento
+     * externo no está disponible, devuelve null y la descarga falla sin
+     * romper la app.
+     */
+    private fun updatesDir(context: Context): File? =
+        context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS)
+            ?.let { File(it, "updates") }
+
+    private fun updatesApkFile(context: Context, versionName: String): File? =
+        updatesDir(context)?.let { File(it, "TallerUI-$versionName.apk") }
+
+    /**
      * Descarga el APK con DownloadManager (sobrevive a que el usuario cierre la app,
      * muestra progreso en la barra de notificaciones y respeta las políticas modernas)
      * y devuelve el id de la descarga para poder vigilarla.
      */
     fun downloadApk(context: Context, info: AppUpdateInfo): Long? = runCatching {
-        val destinationDir = File(context.filesDir, "updates").apply { mkdirs() }
-        val apkFile = File(destinationDir, "TallerUI-${info.versionName}.apk")
+        val apkFile = updatesApkFile(context, info.versionName) ?: return@runCatching null
         if (apkFile.exists()) apkFile.delete()
-
         val request = DownloadManager.Request(Uri.parse(info.apkUrl)).apply {
             setTitle("TallerUI ${info.versionName}")
             setDescription("Descargando actualización…")
             setMimeType("application/vnd.android.package-archive")
             setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
-            setDestinationUri(Uri.fromFile(apkFile))
+            // DownloadManager rechaza un destino file:// en el almacenamiento
+            // interno privado (files/updates/): enqueue() lanza una excepción
+            // y la descarga nunca empieza. El destino va al directorio
+            // externo propio de la app, que DownloadManager sí admite.
+            setDestinationInExternalFilesDir(
+                context,
+                Environment.DIRECTORY_DOWNLOADS,
+                "updates/TallerUI-${info.versionName}.apk"
+            )
             setAllowedOverMetered(true)
         }
         val manager = context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
@@ -235,7 +259,7 @@ object UpdateChecker {
 
     /** Último APK descargado, o null si no hay ninguno en disco. */
     fun downloadedApk(context: Context): File? =
-        File(context.filesDir, "updates").listFiles()
+        updatesDir(context)?.listFiles()
             ?.filter { it.extension == "apk" }
             ?.maxByOrNull { it.lastModified() }
 

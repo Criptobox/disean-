@@ -3,4 +3,6 @@
     <cache-path name="exported_projects" path="exports/" />
     <!-- APKs de actualización descargados por UpdateChecker -->
     <files-path name="updates" path="updates/" />
+    <!-- El APK ahora se descarga con DownloadManager al directorio externo propio de la app -->
+    <external-files-path name="updates-external" path="Download/updates/" />
 </paths>
