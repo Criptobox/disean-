@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "description": "Registro de proveedores de IA del router multi-proveedor de TallerUI. Solo datos: ningun proveedor lleva clave, token ni secreto en este archivo. Las claves las introduce cada usuario en Ajustes y se guardan cifradas en el telefono.",
+  "note": "Inspirado en la idea de FreeLLMAPI (varios proveedores gratuitos detras de una sola interfaz con fallback), adaptada como router dentro de la app: no se instala ni se copia ningun servidor.",
+  "defaultChain": [
+    { "providerId": "gemini", "model": "gemini-3.8-flash" },
+    { "providerId": "groq", "model": "llama-3.3-70b-versatile" },
+    { "providerId": "cerebras", "model": "llama-3.3-70b" },
+    { "providerId": "mistral", "model": "mistral-small-latest" },
+    { "providerId": "glm", "model": "glm-4-flash" }
+  ],
+  "providers": [
+    {
+      "id": "gemini",
+      "name": "Gemini (Google AI Studio)",
+      "baseUrl": "https://generativelanguage.googleapis.com/v1beta",
+      "openAiCompatible": false,
+      "freeTierNote": "Proveedor por defecto. Funciona con el Firebase AI ya configurado en la app; no pide clave al usuario.",
+      "models": ["gemini-3.8-flash"],
+      "needsUserKey": false
+    },
+    {
+      "id": "groq",
+      "name": "Groq",
+      "baseUrl": "https://api.groq.com/openai/v1",
+      "openAiCompatible": true,
+      "freeTierNote": "Capa gratuita con limites por minuto y por dia; modelos Llama muy rapidos.",
+      "models": ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"],
+      "needsUserKey": true
+    },
+    {
+      "id": "cerebras",
+      "name": "Cerebras",
+      "baseUrl": "https://api.cerebras.ai/v1",
+      "openAiCompatible": true,
+      "freeTierNote": "Capa gratuita con limites por minuto y por dia; inferencia muy rapida.",
+      "models": ["llama-3.3-70b", "llama3.1-8b"],
+      "needsUserKey": true
+    },
+    {
+      "id": "mistral",
+      "name": "Mistral",
+      "baseUrl": "https://api.mistral.ai/v1",
+      "openAiCompatible": true,
+      "freeTierNote": "Capa gratuita de La Plateforme con limites de peticiones; requiere clave propia.",
+      "models": ["mistral-small-latest", "mistral-large-latest"],
+      "needsUserKey": true
+    },
+    {
+      "id": "glm",
+      "name": "GLM (Zhipu AI)",
+      "baseUrl": "https://open.bigmodel.cn/api/paas/v4",
+      "openAiCompatible": true,
+      "freeTierNote": "GLM-4-Flash es gratuito; otros modelos GLM tienen creditos gratuitos limitados.",
+      "models": ["glm-4-flash", "glm-4.5-flash"],
+      "needsUserKey": true
+    }
+  ]
+}
