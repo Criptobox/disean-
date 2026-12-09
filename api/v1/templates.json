@@ -1,0 +1,602 @@
+[
+  {
+    "id": "plantilla-g7_home_feed",
+    "name": "Inicio · Feed Social",
+    "type": "pantalla-completa",
+    "subcategory": "social",
+    "components": [
+      {
+        "role": "pantalla",
+        "designId": "g7_home_feed"
+      }
+    ],
+    "designIds": [
+      "g7_home_feed"
+    ]
+  },
+  {
+    "id": "plantilla-g7_profile_user",
+    "name": "Perfil de Usuario",
+    "type": "pantalla-completa",
+    "subcategory": "profile",
+    "components": [
+      {
+        "role": "pantalla",
+        "designId": "g7_profile_user"
+      }
+    ],
+    "designIds": [
+      "g7_profile_user"
+    ]
+  },
+  {
+    "id": "plantilla-g7_dashboard_app",
+    "name": "Panel de Control",
+    "type": "pantalla-completa",
+    "subcategory": "health",
+    "components": [
+      {
+        "role": "pantalla",
+        "designId": "g7_dashboard_app"
+      }
+    ],
+    "designIds": [
+      "g7_dashboard_app"
+    ]
+  },
+  {
+    "id": "plantilla-g7_chat_list",
+    "name": "Lista de Chats",
+    "type": "pantalla-completa",
+    "subcategory": "social",
+    "components": [
+      {
+        "role": "pantalla",
+        "designId": "g7_chat_list"
+      }
+    ],
+    "designIds": [
+      "g7_chat_list"
+    ]
+  },
+  {
+    "id": "plantilla-g7_settings_app",
+    "name": "Ajustes",
+    "type": "pantalla-completa",
+    "subcategory": "profile",
+    "components": [
+      {
+        "role": "pantalla",
+        "designId": "g7_settings_app"
+      }
+    ],
+    "designIds": [
+      "g7_settings_app"
+    ]
+  },
+  {
+    "id": "plantilla-g7_onboarding",
+    "name": "Bienvenida",
+    "type": "pantalla-completa",
+    "subcategory": "profile",
+    "components": [
+      {
+        "role": "pantalla",
+        "designId": "g7_onboarding"
+      }
+    ],
+    "designIds": [
+      "g7_onboarding"
+    ]
+  },
+  {
+    "id": "plantilla-g7_pdp_product",
+    "name": "Detalle de Producto",
+    "type": "pantalla-completa",
+    "subcategory": "shopping",
+    "components": [
+      {
+        "role": "pantalla",
+        "designId": "g7_pdp_product"
+      }
+    ],
+    "designIds": [
+      "g7_pdp_product"
+    ]
+  },
+  {
+    "id": "plantilla-g7_search_discover",
+    "name": "Buscar y Descubrir",
+    "type": "pantalla-completa",
+    "subcategory": "Otros",
+    "components": [
+      {
+        "role": "pantalla",
+        "designId": "g7_search_discover"
+      }
+    ],
+    "designIds": [
+      "g7_search_discover"
+    ]
+  },
+  {
+    "id": "plantilla-g7_wallet",
+    "name": "Cartera y Movimientos",
+    "type": "pantalla-completa",
+    "subcategory": "finance",
+    "components": [
+      {
+        "role": "pantalla",
+        "designId": "g7_wallet"
+      }
+    ],
+    "designIds": [
+      "g7_wallet"
+    ]
+  },
+  {
+    "id": "plantilla-g7_music_player",
+    "name": "Reproductor de Música",
+    "type": "pantalla-completa",
+    "subcategory": "shopping",
+    "components": [
+      {
+        "role": "pantalla",
+        "designId": "g7_music_player"
+      }
+    ],
+    "designIds": [
+      "g7_music_player"
+    ]
+  },
+  {
+    "id": "plantilla-g7_calendar",
+    "name": "Calendario",
+    "type": "pantalla-completa",
+    "subcategory": "productivity",
+    "components": [
+      {
+        "role": "pantalla",
+        "designId": "g7_calendar"
+      }
+    ],
+    "designIds": [
+      "g7_calendar"
+    ]
+  },
+  {
+    "id": "plantilla-g7_cart_checkout",
+    "name": "Carrito y Pago",
+    "type": "pantalla-completa",
+    "subcategory": "finance",
+    "components": [
+      {
+        "role": "pantalla",
+        "designId": "g7_cart_checkout"
+      }
+    ],
+    "designIds": [
+      "g7_cart_checkout"
+    ]
+  },
+  {
+    "id": "plantilla-g7_notifications",
+    "name": "Notificaciones",
+    "type": "pantalla-completa",
+    "subcategory": "Otros",
+    "components": [
+      {
+        "role": "pantalla",
+        "designId": "g7_notifications"
+      }
+    ],
+    "designIds": [
+      "g7_notifications"
+    ]
+  },
+  {
+    "id": "plantilla-g7_map_nearby",
+    "name": "Mapa y Cerca de Ti",
+    "type": "pantalla-completa",
+    "subcategory": "travel",
+    "components": [
+      {
+        "role": "pantalla",
+        "designId": "g7_map_nearby"
+      }
+    ],
+    "designIds": [
+      "g7_map_nearby"
+    ]
+  },
+  {
+    "id": "plantilla-g7_fitness_rings",
+    "name": "Actividad y Anillos",
+    "type": "pantalla-completa",
+    "subcategory": "health",
+    "components": [
+      {
+        "role": "pantalla",
+        "designId": "g7_fitness_rings"
+      }
+    ],
+    "designIds": [
+      "g7_fitness_rings"
+    ]
+  },
+  {
+    "id": "plantilla-g7_reader_article",
+    "name": "Lector de Artículo",
+    "type": "pantalla-completa",
+    "subcategory": "Otros",
+    "components": [
+      {
+        "role": "pantalla",
+        "designId": "g7_reader_article"
+      }
+    ],
+    "designIds": [
+      "g7_reader_article"
+    ]
+  },
+  {
+    "id": "plantilla-g7_video_feed",
+    "name": "Feed de Vídeo Vertical",
+    "type": "pantalla-completa",
+    "subcategory": "entertainment",
+    "components": [
+      {
+        "role": "pantalla",
+        "designId": "g7_video_feed"
+      }
+    ],
+    "designIds": [
+      "g7_video_feed"
+    ]
+  },
+  {
+    "id": "plantilla-g7_kanban_board",
+    "name": "Tablero de Tareas",
+    "type": "pantalla-completa",
+    "subcategory": "finance",
+    "components": [
+      {
+        "role": "pantalla",
+        "designId": "g7_kanban_board"
+      }
+    ],
+    "designIds": [
+      "g7_kanban_board"
+    ]
+  },
+  {
+    "id": "plantilla-g7_habits_tracker",
+    "name": "Hábitos y Rachas",
+    "type": "pantalla-completa",
+    "subcategory": "health",
+    "components": [
+      {
+        "role": "pantalla",
+        "designId": "g7_habits_tracker"
+      }
+    ],
+    "designIds": [
+      "g7_habits_tracker"
+    ]
+  },
+  {
+    "id": "plantilla-g7_paywall",
+    "name": "Pantalla de Suscripción",
+    "type": "pantalla-completa",
+    "subcategory": "Otros",
+    "components": [
+      {
+        "role": "pantalla",
+        "designId": "g7_paywall"
+      }
+    ],
+    "designIds": [
+      "g7_paywall"
+    ]
+  },
+  {
+    "id": "plantilla-compuesta-finanzas",
+    "name": "Plantilla compuesta finanzas",
+    "type": "compuesta",
+    "subcategory": "finance",
+    "components": [
+      {
+        "role": "header",
+        "designId": "nav_apk_top_app_bar"
+      },
+      {
+        "role": "card",
+        "designId": "card_wallet_credit"
+      },
+      {
+        "role": "button",
+        "designId": "btn_gradient_cta"
+      },
+      {
+        "role": "bottomBar",
+        "designId": "bbar_m3_navigation"
+      }
+    ],
+    "designIds": [
+      "nav_apk_top_app_bar",
+      "card_wallet_credit",
+      "btn_gradient_cta",
+      "bbar_m3_navigation"
+    ]
+  },
+  {
+    "id": "plantilla-compuesta-compras",
+    "name": "Plantilla compuesta compras",
+    "type": "compuesta",
+    "subcategory": "finance",
+    "components": [
+      {
+        "role": "header",
+        "designId": "nav_scrollable_tabs"
+      },
+      {
+        "role": "card",
+        "designId": "card_ecommerce_product"
+      },
+      {
+        "role": "button",
+        "designId": "btn_m3_filled_tonal"
+      },
+      {
+        "role": "bottomBar",
+        "designId": "bbar_checkout_sticky"
+      }
+    ],
+    "designIds": [
+      "nav_scrollable_tabs",
+      "card_ecommerce_product",
+      "btn_m3_filled_tonal",
+      "bbar_checkout_sticky"
+    ]
+  },
+  {
+    "id": "plantilla-compuesta-perfil",
+    "name": "Plantilla compuesta perfil",
+    "type": "compuesta",
+    "subcategory": "finance",
+    "components": [
+      {
+        "role": "header",
+        "designId": "nav_sidebar_rail"
+      },
+      {
+        "role": "card",
+        "designId": "card_testimonial_review"
+      },
+      {
+        "role": "button",
+        "designId": "btn_icon_circle_actions"
+      },
+      {
+        "role": "bottomBar",
+        "designId": "bbar_floating_dock"
+      }
+    ],
+    "designIds": [
+      "nav_sidebar_rail",
+      "card_testimonial_review",
+      "btn_icon_circle_actions",
+      "bbar_floating_dock"
+    ]
+  },
+  {
+    "id": "plantilla-compuesta-blog",
+    "name": "Plantilla compuesta blog",
+    "type": "compuesta",
+    "subcategory": "finance",
+    "components": [
+      {
+        "role": "header",
+        "designId": "nav_breadcrumbs_trail"
+      },
+      {
+        "role": "card",
+        "designId": "card_blog_article"
+      },
+      {
+        "role": "button",
+        "designId": "btn_split_dropdown"
+      },
+      {
+        "role": "bottomBar",
+        "designId": "bbar_web_mega_footer"
+      }
+    ],
+    "designIds": [
+      "nav_breadcrumbs_trail",
+      "card_blog_article",
+      "btn_split_dropdown",
+      "bbar_web_mega_footer"
+    ]
+  },
+  {
+    "id": "plantilla-compuesta-saas-precios",
+    "name": "Plantilla compuesta saas-precios",
+    "type": "compuesta",
+    "subcategory": "finance",
+    "components": [
+      {
+        "role": "header",
+        "designId": "hero_split_editorial"
+      },
+      {
+        "role": "card",
+        "designId": "card_pricing_featured"
+      },
+      {
+        "role": "button",
+        "designId": "btn_gradient_cta"
+      },
+      {
+        "role": "bottomBar",
+        "designId": "bbar_web_mega_footer"
+      }
+    ],
+    "designIds": [
+      "hero_split_editorial",
+      "card_pricing_featured",
+      "btn_gradient_cta",
+      "bbar_web_mega_footer"
+    ]
+  },
+  {
+    "id": "plantilla-compuesta-social",
+    "name": "Plantilla compuesta social",
+    "type": "compuesta",
+    "subcategory": "finance",
+    "components": [
+      {
+        "role": "header",
+        "designId": "nav_command_search_bar"
+      },
+      {
+        "role": "card",
+        "designId": "card_notification_feed"
+      },
+      {
+        "role": "button",
+        "designId": "btn_segmented_group"
+      },
+      {
+        "role": "bottomBar",
+        "designId": "bbar_badge_notifications"
+      }
+    ],
+    "designIds": [
+      "nav_command_search_bar",
+      "card_notification_feed",
+      "btn_segmented_group",
+      "bbar_badge_notifications"
+    ]
+  },
+  {
+    "id": "plantilla-compuesta-media",
+    "name": "Plantilla compuesta media",
+    "type": "compuesta",
+    "subcategory": "finance",
+    "components": [
+      {
+        "role": "header",
+        "designId": "nav_apk_top_app_bar"
+      },
+      {
+        "role": "card",
+        "designId": "card_glass_feature"
+      },
+      {
+        "role": "button",
+        "designId": "btn_fab_extended_apk"
+      },
+      {
+        "role": "bottomBar",
+        "designId": "bbar_media_miniplayer"
+      }
+    ],
+    "designIds": [
+      "nav_apk_top_app_bar",
+      "card_glass_feature",
+      "btn_fab_extended_apk",
+      "bbar_media_miniplayer"
+    ]
+  },
+  {
+    "id": "plantilla-compuesta-neon",
+    "name": "Plantilla compuesta neon",
+    "type": "compuesta",
+    "subcategory": "finance",
+    "components": [
+      {
+        "role": "header",
+        "designId": "hero_glass_floating"
+      },
+      {
+        "role": "card",
+        "designId": "card_m3_elevated_apk"
+      },
+      {
+        "role": "button",
+        "designId": "btn_neon_cyber"
+      },
+      {
+        "role": "bottomBar",
+        "designId": "bbar_center_fab_notch"
+      }
+    ],
+    "designIds": [
+      "hero_glass_floating",
+      "card_m3_elevated_apk",
+      "btn_neon_cyber",
+      "bbar_center_fab_notch"
+    ]
+  },
+  {
+    "id": "plantilla-compuesta-comida",
+    "name": "Plantilla compuesta comida",
+    "type": "compuesta",
+    "subcategory": "finance",
+    "components": [
+      {
+        "role": "header",
+        "designId": "hero_apk_showcase"
+      },
+      {
+        "role": "card",
+        "designId": "card_ecommerce_product"
+      },
+      {
+        "role": "button",
+        "designId": "btn_loading_spinner"
+      },
+      {
+        "role": "bottomBar",
+        "designId": "bbar_checkout_sticky"
+      }
+    ],
+    "designIds": [
+      "hero_apk_showcase",
+      "card_ecommerce_product",
+      "btn_loading_spinner",
+      "bbar_checkout_sticky"
+    ]
+  },
+  {
+    "id": "plantilla-compuesta-ajustes",
+    "name": "Plantilla compuesta ajustes",
+    "type": "compuesta",
+    "subcategory": "finance",
+    "components": [
+      {
+        "role": "header",
+        "designId": "nav_stepper_progress"
+      },
+      {
+        "role": "card",
+        "designId": "card_m3_elevated_apk"
+      },
+      {
+        "role": "button",
+        "designId": "btn_m3_filled_tonal"
+      },
+      {
+        "role": "bottomBar",
+        "designId": "bbar_floating_dock"
+      }
+    ],
+    "designIds": [
+      "nav_stepper_progress",
+      "card_m3_elevated_apk",
+      "btn_m3_filled_tonal",
+      "bbar_floating_dock"
+    ]
+  }
+]

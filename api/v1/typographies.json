@@ -1,0 +1,302 @@
+[
+  {
+    "id": "tipografia-001",
+    "name": "system-ui,sans-serif",
+    "fontFamily": "system-ui,sans-serif",
+    "designCount": 125,
+    "designIds": [
+      "g2_login_biometric_scan",
+      "g2_login_pin_keypad",
+      "g2_login_face_id_web",
+      "g2_login_company_sso",
+      "g2_login_multistep_progress",
+      "g2_login_qr_link",
+      "g2_login_recovery_codes",
+      "g2_login_guest_trial",
+      "g2_login_password_strength",
+      "g2_login_split_brand",
+      "g2_btn_stack_apk",
+      "g2_bbar_icon_labels",
+      "g2_bbar_sticky_cart",
+      "g2_bbar_media_player",
+      "g2_bbar_swipe_hint",
+      "g2_bbar_breadcrumb_mobile",
+      "g2_bbar_chat_input",
+      "g2_bbar_safe_area",
+      "g2_bbar_filter_footer",
+      "g2_bbar_progress_upload",
+      "g2_avatar_upload_placeholder",
+      "g2_avatar_square_tile",
+      "g2_card_stats_row",
+      "g2_card_gallery_scroll",
+      "g2_card_empty_state",
+      "g2_card_glass_metric",
+      "g2_hero_centered_badge",
+      "g2_hero_split_image",
+      "g2_hero_gradient_mesh",
+      "g2_hero_terminal_code",
+      "g2_hero_video_placeholder",
+      "g2_hero_mobile_app",
+      "g2_hero_search_first",
+      "g2_hero_pricing_teaser",
+      "g2_hero_trust_logos",
+      "g2_hero_minimal_type",
+      "g2_nav_topbar_avatar",
+      "g2_nav_pill_tabs",
+      "g2_nav_command_palette",
+      "g2_nav_stepper_horizontal",
+      "g2_nav_segmented_control",
+      "g2_nav_mega_menu",
+      "g2_nav_sticky_back",
+      "g2_nav_filter_chips_rail",
+      "g2_nav_badge_tabs",
+      "g2_form_floating_label",
+      "g2_form_otp_boxes",
+      "g2_form_currency_input",
+      "g2_form_chip_multiselect",
+      "g2_form_star_rating",
+      "g2_form_file_dropzone",
+      "g2_form_address_block",
+      "g2_form_range_dual",
+      "g2_form_consent_checkbox",
+      "g2_form_inline_newsletter",
+      "g2_layout_two_column_form",
+      "g2_layout_divider_sections",
+      "g2_layout_masonry_notes",
+      "g2_layout_empty_scaffold",
+      "g2_dash_funnel",
+      "g2_dash_area_chart",
+      "g2_dash_heatmap",
+      "g2_dash_progress_list",
+      "g2_dash_live_feed",
+      "g2_dash_compare_table",
+      "g2_dash_segment_donut",
+      "g2_dash_alerts_panel",
+      "g2_dash_balance_card",
+      "g2_widget_confirm_modal",
+      "g2_widget_bottom_sheet",
+      "g2_widget_toast_undo",
+      "g2_widget_onboarding_steps",
+      "g2_widget_timer_countdown",
+      "g2_widget_tooltip_popover",
+      "g2_widget_qr_share",
+      "g2_widget_command_hint",
+      "g2_widget_progress_modal",
+      "g3_card_pastel_stat",
+      "g3_form_stepper_organic",
+      "g3_widget_glass_toast",
+      "g3_widget_modal_organic",
+      "g3_widget_brutalist_alert",
+      "g3_widget_pastel_tooltip",
+      "g5_rounded_quote",
+      "g5_soft_card",
+      "g5_chat_bubble",
+      "g5_neumorph_card",
+      "g5_rounded_pricing",
+      "g5_rounded_note",
+      "g5_rounded_download",
+      "g5_rounded_hero",
+      "g5_rounded_app_hero",
+      "g5_rounded_nav",
+      "g5_rounded_tabs",
+      "g5_rounded_form",
+      "g5_rounded_stepper",
+      "g5_rounded_list",
+      "g5_rounded_compare",
+      "g5_glass_table",
+      "g5_squircle_stat",
+      "g5_rounded_progress",
+      "g5_rounded_toggle",
+      "g5_rounded_chip",
+      "g5_rounded_bottomsheet",
+      "g5_rounded_banner",
+      "g5_rounded_timer",
+      "g7_home_feed",
+      "g7_profile_user",
+      "g7_dashboard_app",
+      "g7_chat_list",
+      "g7_settings_app",
+      "g7_onboarding",
+      "g7_pdp_product",
+      "g7_search_discover",
+      "g7_wallet",
+      "g7_music_player",
+      "g7_calendar",
+      "g7_cart_checkout",
+      "g7_notifications",
+      "g7_map_nearby",
+      "g7_fitness_rings",
+      "g7_video_feed",
+      "g7_kanban_board",
+      "g7_habits_tracker",
+      "g7_paywall"
+    ]
+  },
+  {
+    "id": "tipografia-002",
+    "name": "ui-monospace,monospace",
+    "fontFamily": "ui-monospace,monospace",
+    "designCount": 20,
+    "designIds": [
+      "g2_login_company_sso",
+      "g2_login_qr_link",
+      "g2_login_recovery_codes",
+      "g2_login_guest_trial",
+      "g2_login_split_brand",
+      "g2_btn_copy_code",
+      "g2_card_coupon",
+      "g2_hero_terminal_code",
+      "g2_hero_video_placeholder",
+      "g2_hero_search_first",
+      "g2_nav_command_palette",
+      "g2_form_range_dual",
+      "g2_form_range_dual",
+      "g2_layout_sticky_header_section",
+      "g2_layout_scroll_snap_cards",
+      "g2_dash_area_chart",
+      "g2_dash_live_feed",
+      "g2_dash_balance_card",
+      "g2_widget_qr_share",
+      "g2_widget_command_hint"
+    ]
+  },
+  {
+    "id": "tipografia-003",
+    "name": "ui-monospace,Menlo,monospace",
+    "fontFamily": "ui-monospace,Menlo,monospace",
+    "designCount": 10,
+    "designIds": [
+      "g2_typo_mono_terminal",
+      "g3_typo_terminal_prompt",
+      "g3_card_neon_metric",
+      "g3_hero_terminal_boot",
+      "g3_form_terminal_wizard",
+      "g3_dash_neon_chart",
+      "g3_widget_terminal_log",
+      "g4_widget_log_0",
+      "g4_widget_log_2",
+      "g4_widget_log_3"
+    ]
+  },
+  {
+    "id": "tipografia-004",
+    "name": "ui-monospace, monospace",
+    "fontFamily": "ui-monospace, monospace",
+    "designCount": 7,
+    "designIds": [
+      "typo_mono_terminal",
+      "typo_kbd_shortcuts",
+      "hero_cyber_terminal",
+      "card_wallet_credit",
+      "dash_activity_log",
+      "widget_countdown_timer",
+      "widget_copy_snippet"
+    ]
+  },
+  {
+    "id": "tipografia-005",
+    "name": "ui-monospace,'Courier New',monospace",
+    "fontFamily": "ui-monospace,'Courier New',monospace",
+    "designCount": 6,
+    "designIds": [
+      "g3_login_retro_pixel",
+      "g3_card_retro_quest",
+      "g3_nav_retro_menu",
+      "g3_layout_retro_panels",
+      "g3_dash_retro_stats",
+      "g4_widget_log_1"
+    ]
+  },
+  {
+    "id": "tipografia-006",
+    "name": "Georgia,serif",
+    "fontFamily": "Georgia,serif",
+    "designCount": 4,
+    "designIds": [
+      "g2_typo_pull_quote",
+      "g3_form_editorial_newsletter",
+      "g3_layout_editorial_spread",
+      "g3_dash_editorial_table"
+    ]
+  },
+  {
+    "id": "tipografia-007",
+    "name": "Georgia,'Times New Roman',serif",
+    "fontFamily": "Georgia,'Times New Roman',serif",
+    "designCount": 3,
+    "designIds": [
+      "g4_login_underline_1",
+      "g4_dash_table_4",
+      "g7_reader_article"
+    ]
+  },
+  {
+    "id": "tipografia-008",
+    "name": "inherit",
+    "fontFamily": "inherit",
+    "designCount": 3,
+    "designIds": [
+      "starter_contact_form",
+      "form_profile_bio_editor",
+      "g2_layout_two_column_form"
+    ]
+  },
+  {
+    "id": "tipografia-009",
+    "name": "ui-sans-serif,system-ui,sans-serif",
+    "fontFamily": "ui-sans-serif,system-ui,sans-serif",
+    "designCount": 3,
+    "designIds": [
+      "g4_login_underline_3",
+      "g4_login_underline_4",
+      "g4_dash_table_0"
+    ]
+  },
+  {
+    "id": "tipografia-010",
+    "name": "ui-monospace,SFMono-Regular,Menlo,monospace",
+    "fontFamily": "ui-monospace,SFMono-Regular,Menlo,monospace",
+    "designCount": 2,
+    "designIds": [
+      "g4_dash_table_3",
+      "g4_widget_log_4"
+    ]
+  },
+  {
+    "id": "tipografia-011",
+    "name": "ui-rounded,'Segoe UI',system-ui,sans-serif",
+    "fontFamily": "ui-rounded,'Segoe UI',system-ui,sans-serif",
+    "designCount": 2,
+    "designIds": [
+      "g4_login_underline_0",
+      "g4_dash_table_2"
+    ]
+  },
+  {
+    "id": "tipografia-012",
+    "name": "'Helvetica Neue',Helvetica,Arial,sans-serif",
+    "fontFamily": "'Helvetica Neue',Helvetica,Arial,sans-serif",
+    "designCount": 1,
+    "designIds": [
+      "g4_dash_table_1"
+    ]
+  },
+  {
+    "id": "tipografia-013",
+    "name": "Georgia, serif",
+    "fontFamily": "Georgia, serif",
+    "designCount": 1,
+    "designIds": [
+      "typo_editorial_serif"
+    ]
+  },
+  {
+    "id": "tipografia-014",
+    "name": "ui-sans-serif,system-ui,-apple-system,sans-serif",
+    "fontFamily": "ui-sans-serif,system-ui,-apple-system,sans-serif",
+    "designCount": 1,
+    "designIds": [
+      "g4_login_underline_2"
+    ]
+  }
+]

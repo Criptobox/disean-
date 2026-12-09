@@ -31,5 +31,87 @@
     "DASHBOARD": 57,
     "WIDGET_JS": 60,
     "APP_SCREENS": 20
-  }
+  },
+  "files": [
+    {
+      "path": "api/v1/designs.json",
+      "count": 695
+    },
+    {
+      "path": "api/v1/palettes.json",
+      "count": 586
+    },
+    {
+      "path": "api/v1/styles.json",
+      "count": 9
+    },
+    {
+      "path": "api/v1/typographies.json",
+      "count": 14
+    },
+    {
+      "path": "api/v1/animations.json",
+      "count": 2
+    },
+    {
+      "path": "api/v1/templates.json",
+      "count": 30
+    }
+  ],
+  "counts": {
+    "bySubcategory": {
+      "Otros": 348,
+      "business": 4,
+      "education": 19,
+      "entertainment": 9,
+      "finance": 97,
+      "health": 23,
+      "media": 4,
+      "productivity": 13,
+      "profile": 108,
+      "shopping": 27,
+      "social": 20,
+      "travel": 23
+    },
+    "byVisualTreatment": {
+      "3d": 1,
+      "brutalist": 10,
+      "editorial": 15,
+      "flat": 372,
+      "glass": 48,
+      "gradient": 161,
+      "minimal": 4,
+      "neon": 25,
+      "shadow": 194
+    },
+    "byCategory": {
+      "APP_SCREENS": 20,
+      "AVATARS": 77,
+      "BOTTOM_BARS": 51,
+      "BUTTONS": 54,
+      "CARDS": 60,
+      "DASHBOARD": 57,
+      "FORMS": 54,
+      "HERO": 54,
+      "LAYOUT": 53,
+      "LOGIN": 50,
+      "NAVIGATION": 54,
+      "TYPOGRAPHY": 51,
+      "WIDGET_JS": 60
+    },
+    "byCollection": {
+      "bibliotecaOriginal": 695,
+      "paletas": 586,
+      "estilos": 9,
+      "tipografias": 14,
+      "animaciones": 56,
+      "plantillas": 30
+    }
+  },
+  "templates": {
+    "total": 30,
+    "pantallasCompletas": 20,
+    "compuestas": 10
+  },
+  "organizacionModelo": "tinta"
 }
