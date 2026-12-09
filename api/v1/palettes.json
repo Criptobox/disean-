@@ -1,0 +1,8470 @@
+[
+  {
+    "id": "paleta-001",
+    "name": "Paleta 001",
+    "colors": [
+      "#0d0f18",
+      "#232838",
+      "#05060b",
+      "#eef1f8",
+      "#9aa3b8"
+    ],
+    "designCount": 19,
+    "designIds": [
+      "g7_home_feed",
+      "g7_profile_user",
+      "g7_dashboard_app",
+      "g7_chat_list",
+      "g7_settings_app",
+      "g7_onboarding",
+      "g7_pdp_product",
+      "g7_search_discover",
+      "g7_wallet",
+      "g7_music_player",
+      "g7_calendar",
+      "g7_cart_checkout",
+      "g7_notifications",
+      "g7_map_nearby",
+      "g7_fitness_rings",
+      "g7_video_feed",
+      "g7_kanban_board",
+      "g7_habits_tracker",
+      "g7_paywall"
+    ]
+  },
+  {
+    "id": "paleta-002",
+    "name": "Paleta 002",
+    "colors": [
+      "#f8fafc"
+    ],
+    "designCount": 7,
+    "designIds": [
+      "btn_glass_pill",
+      "g5_float_panel",
+      "g5_list_glass",
+      "g5_kpi_glass_row",
+      "g5_chart_glass",
+      "g5_glass_table",
+      "g5_sheet_glass"
+    ]
+  },
+  {
+    "id": "paleta-003",
+    "name": "Paleta 003",
+    "colors": [
+      "#000000",
+      "#ffffff",
+      "#d4d4d4",
+      "#ffd400"
+    ],
+    "designCount": 6,
+    "designIds": [
+      "g4_login_underline_4",
+      "g4_bar_labels_2",
+      "g4_bar_tabs_4",
+      "g4_hero_centered_2",
+      "g4_nav_links_2",
+      "g4_form_stack_2"
+    ]
+  },
+  {
+    "id": "paleta-004",
+    "name": "Paleta 004",
+    "colors": [
+      "#000000",
+      "#ffffff",
+      "#ffd400"
+    ],
+    "designCount": 4,
+    "designIds": [
+      "g4_typo_pullquote_4",
+      "g4_login_card_2",
+      "g4_form_choices_4",
+      "g4_layout_grid2_2"
+    ]
+  },
+  {
+    "id": "paleta-005",
+    "name": "Paleta 005",
+    "colors": [
+      "#2b1055",
+      "#7597de",
+      "#ffffff",
+      "#e0e7ff"
+    ],
+    "designCount": 4,
+    "designIds": [
+      "g4_typo_statement_3",
+      "g4_typo_stack_0",
+      "g4_hero_centered_3",
+      "g4_layout_split_0"
+    ]
+  },
+  {
+    "id": "paleta-006",
+    "name": "Paleta 006",
+    "colors": [
+      "#ffffff",
+      "#dcdcd8",
+      "#e11d48",
+      "#0a0a0a",
+      "#767676"
+    ],
+    "designCount": 4,
+    "designIds": [
+      "g4_avatar_row_1",
+      "g4_card_pricing_4",
+      "g4_card_profile_1",
+      "g4_widget_toast_4"
+    ]
+  },
+  {
+    "id": "paleta-007",
+    "name": "Paleta 007",
+    "colors": [
+      "#000000",
+      "#ffffff",
+      "#ffd400",
+      "#d4d4d4"
+    ],
+    "designCount": 3,
+    "designIds": [
+      "g4_card_pricing_2",
+      "g4_card_article_4",
+      "g4_widget_toast_2"
+    ]
+  },
+  {
+    "id": "paleta-008",
+    "name": "Paleta 008",
+    "colors": [
+      "#0b1020",
+      "#1b2b4a",
+      "#00e5ff",
+      "#05070f",
+      "#e6f1ff"
+    ],
+    "designCount": 3,
+    "designIds": [
+      "g4_login_split_1",
+      "g4_avatar_row_3",
+      "g4_card_profile_3"
+    ]
+  },
+  {
+    "id": "paleta-009",
+    "name": "Paleta 009",
+    "colors": [
+      "#0b1020",
+      "#1b2b4a",
+      "#7c8db5",
+      "#00e5ff",
+      "#05070f"
+    ],
+    "designCount": 3,
+    "designIds": [
+      "g4_bar_fab_1",
+      "g4_nav_sidebar_1",
+      "g4_form_stepper_1"
+    ]
+  },
+  {
+    "id": "paleta-010",
+    "name": "Paleta 010",
+    "colors": [
+      "#0b1020",
+      "#1b2b4a",
+      "#e6f1ff",
+      "#7c8db5",
+      "#00e5ff"
+    ],
+    "designCount": 3,
+    "designIds": [
+      "g4_nav_cta_3",
+      "g4_widget_sheet_1",
+      "g4_widget_tooltip_3"
+    ]
+  },
+  {
+    "id": "paleta-011",
+    "name": "Paleta 011",
+    "colors": [
+      "#f4f4f5",
+      "#d4d4d8",
+      "#111113",
+      "#ffffff",
+      "#6b7280"
+    ],
+    "designCount": 3,
+    "designIds": [
+      "g4_avatar_tile_4",
+      "g4_card_testimonial_4",
+      "g4_widget_toast_0"
+    ]
+  },
+  {
+    "id": "paleta-012",
+    "name": "Paleta 012",
+    "colors": [
+      "#fffdf7",
+      "#ded7c5",
+      "#2b2a26",
+      "#86837a",
+      "#a8452a"
+    ],
+    "designCount": 3,
+    "designIds": [
+      "g4_nav_cta_4",
+      "g4_widget_sheet_2",
+      "g4_widget_tooltip_4"
+    ]
+  },
+  {
+    "id": "paleta-013",
+    "name": "Paleta 013",
+    "colors": [
+      "#fffdf7",
+      "#ded7c5",
+      "#86837a",
+      "#a8452a",
+      "#fdfbf4"
+    ],
+    "designCount": 3,
+    "designIds": [
+      "g4_bar_fab_2",
+      "g4_nav_sidebar_2",
+      "g4_form_stepper_2"
+    ]
+  },
+  {
+    "id": "paleta-014",
+    "name": "Paleta 014",
+    "colors": [
+      "#fffdf7",
+      "#ded7c5",
+      "#a8452a",
+      "#fdfbf4",
+      "#2b2a26"
+    ],
+    "designCount": 3,
+    "designIds": [
+      "g4_login_split_2",
+      "g4_avatar_row_4",
+      "g4_card_profile_4"
+    ]
+  },
+  {
+    "id": "paleta-015",
+    "name": "Paleta 015",
+    "colors": [
+      "#fffef9",
+      "#fafaf9"
+    ],
+    "designCount": 3,
+    "designIds": [
+      "g3_bar_brutalist_tabs",
+      "g3_nav_brutalist_topbar",
+      "g3_form_brutalist_survey"
+    ]
+  },
+  {
+    "id": "paleta-016",
+    "name": "Paleta 016",
+    "colors": [
+      "#ffffff",
+      "#2b1055",
+      "#e0e7ff"
+    ],
+    "designCount": 3,
+    "designIds": [
+      "g4_avatar_row_0",
+      "g4_card_profile_0",
+      "g4_widget_toast_3"
+    ]
+  },
+  {
+    "id": "paleta-017",
+    "name": "Paleta 017",
+    "colors": [
+      "#ffffff",
+      "#d5e2cc",
+      "#4f7a3a",
+      "#22331f",
+      "#697d64"
+    ],
+    "designCount": 3,
+    "designIds": [
+      "g4_avatar_tile_2",
+      "g4_card_article_0",
+      "g4_card_testimonial_2"
+    ]
+  },
+  {
+    "id": "paleta-018",
+    "name": "Paleta 018",
+    "colors": [
+      "#ffffff",
+      "#dcdcd8",
+      "#0a0a0a",
+      "#767676",
+      "#e11d48"
+    ],
+    "designCount": 3,
+    "designIds": [
+      "g4_nav_links_4",
+      "g4_nav_cta_1",
+      "g4_widget_tooltip_1"
+    ]
+  },
+  {
+    "id": "paleta-019",
+    "name": "Paleta 019",
+    "colors": [
+      "#ffffff",
+      "#dcdcd8",
+      "#0a0a0a",
+      "#f7f7f5",
+      "#e11d48"
+    ],
+    "designCount": 3,
+    "designIds": [
+      "g4_login_card_4",
+      "g4_login_code_1",
+      "g4_form_inline_1"
+    ]
+  },
+  {
+    "id": "paleta-020",
+    "name": "Paleta 020",
+    "colors": [
+      "#ffffff",
+      "#e0e7ff",
+      "#2b1055"
+    ],
+    "designCount": 3,
+    "designIds": [
+      "g4_card_pricing_3",
+      "g4_nav_cta_0",
+      "g4_widget_tooltip_0"
+    ]
+  },
+  {
+    "id": "paleta-021",
+    "name": "Paleta 021",
+    "colors": [
+      "#ffffff",
+      "#e6d9cf",
+      "#3d2c22",
+      "#8a7365",
+      "#e07a5f"
+    ],
+    "designCount": 3,
+    "designIds": [
+      "g4_nav_cta_2",
+      "g4_widget_sheet_0",
+      "g4_widget_tooltip_2"
+    ]
+  },
+  {
+    "id": "paleta-022",
+    "name": "Paleta 022",
+    "colors": [
+      "#07080d",
+      "#16202b",
+      "#64748b",
+      "#22d3ee"
+    ],
+    "designCount": 2,
+    "designIds": [
+      "g3_bar_neon_indicator",
+      "g3_nav_neon_sidebar"
+    ]
+  },
+  {
+    "id": "paleta-023",
+    "name": "Paleta 023",
+    "colors": [
+      "#0b1020",
+      "#1b2b4a",
+      "#e6f1ff",
+      "#05070f",
+      "#00e5ff"
+    ],
+    "designCount": 2,
+    "designIds": [
+      "g4_login_code_3",
+      "g4_form_inline_3"
+    ]
+  },
+  {
+    "id": "paleta-024",
+    "name": "Paleta 024",
+    "colors": [
+      "#0c0d11"
+    ],
+    "designCount": 2,
+    "designIds": [
+      "g5_fab_glass",
+      "g5_chip_glass"
+    ]
+  },
+  {
+    "id": "paleta-025",
+    "name": "Paleta 025",
+    "colors": [
+      "#11141f",
+      "#242a3d",
+      "#2f374a",
+      "#171b28",
+      "#cbd5e1"
+    ],
+    "designCount": 2,
+    "designIds": [
+      "g2_bbar_minimal_dots",
+      "g2_bbar_breadcrumb_mobile"
+    ]
+  },
+  {
+    "id": "paleta-026",
+    "name": "Paleta 026",
+    "colors": [
+      "#141724",
+      "#282d42",
+      "#0c0f18",
+      "#2d3448",
+      "#f8fafc"
+    ],
+    "designCount": 2,
+    "designIds": [
+      "form_search_filter_bar",
+      "form_profile_bio_editor"
+    ]
+  },
+  {
+    "id": "paleta-027",
+    "name": "Paleta 027",
+    "colors": [
+      "#141724",
+      "#282d42",
+      "#f8fafc",
+      "#0c0f18",
+      "#2d3448"
+    ],
+    "designCount": 2,
+    "designIds": [
+      "login_phone_sms_apk",
+      "form_checkout_payment"
+    ]
+  },
+  {
+    "id": "paleta-028",
+    "name": "Paleta 028",
+    "colors": [
+      "#141724",
+      "#282d42",
+      "#f8fafc",
+      "#1e293b"
+    ],
+    "designCount": 2,
+    "designIds": [
+      "nav_apk_top_app_bar",
+      "widget_carousel_slides"
+    ]
+  },
+  {
+    "id": "paleta-029",
+    "name": "Paleta 029",
+    "colors": [
+      "#141724",
+      "#282d42",
+      "#f8fafc",
+      "#94a3b8",
+      "#1e293b"
+    ],
+    "designCount": 2,
+    "designIds": [
+      "dash_quota_storage_meter",
+      "dash_habit_streak_apk"
+    ]
+  },
+  {
+    "id": "paleta-030",
+    "name": "Paleta 030",
+    "colors": [
+      "#16203a",
+      "#26365c",
+      "#ff6b1a",
+      "#eef2ff",
+      "#8fa3c8"
+    ],
+    "designCount": 2,
+    "designIds": [
+      "g4_card_pricing_1",
+      "g4_card_article_3"
+    ]
+  },
+  {
+    "id": "paleta-031",
+    "name": "Paleta 031",
+    "colors": [
+      "#171a2b",
+      "#7cf47c",
+      "#f2f2f7",
+      "#9aa0bd"
+    ],
+    "designCount": 2,
+    "designIds": [
+      "g4_typo_kicker_4",
+      "g4_hero_statement_1"
+    ]
+  },
+  {
+    "id": "paleta-032",
+    "name": "Paleta 032",
+    "colors": [
+      "#20243a",
+      "#7cf47c",
+      "#171a2b",
+      "#f2f2f7",
+      "#9aa0bd"
+    ],
+    "designCount": 2,
+    "designIds": [
+      "g4_login_social_1",
+      "g4_avatar_tile_1"
+    ]
+  },
+  {
+    "id": "paleta-033",
+    "name": "Paleta 033",
+    "colors": [
+      "#20243a",
+      "#7cf47c",
+      "#9aa0bd",
+      "#171a2b",
+      "#f2f2f7"
+    ],
+    "designCount": 2,
+    "designIds": [
+      "g4_form_stepper_4",
+      "g4_form_grid_1"
+    ]
+  },
+  {
+    "id": "paleta-034",
+    "name": "Paleta 034",
+    "colors": [
+      "#20243a",
+      "#7cf47c",
+      "#9aa0bd",
+      "#f2f2f7"
+    ],
+    "designCount": 2,
+    "designIds": [
+      "g4_dash_chart_4",
+      "g4_dash_feed_1"
+    ]
+  },
+  {
+    "id": "paleta-035",
+    "name": "Paleta 035",
+    "colors": [
+      "#20243a",
+      "#7cf47c",
+      "#9aa0bd",
+      "#f2f2f7",
+      "#16a34a"
+    ],
+    "designCount": 2,
+    "designIds": [
+      "g4_card_stat_4",
+      "g4_layout_rows_1"
+    ]
+  },
+  {
+    "id": "paleta-036",
+    "name": "Paleta 036",
+    "colors": [
+      "#eef2f5",
+      "#2563eb",
+      "#1d2a33",
+      "#6b7f8c"
+    ],
+    "designCount": 2,
+    "designIds": [
+      "g4_typo_kicker_3",
+      "g4_hero_statement_0"
+    ]
+  },
+  {
+    "id": "paleta-037",
+    "name": "Paleta 037",
+    "colors": [
+      "#f4f4f5",
+      "#d4d4d8",
+      "#111113",
+      "#6b7280"
+    ],
+    "designCount": 2,
+    "designIds": [
+      "g4_card_article_2",
+      "g4_nav_links_0"
+    ]
+  },
+  {
+    "id": "paleta-038",
+    "name": "Paleta 038",
+    "colors": [
+      "#f4f4f5",
+      "#d4d4d8",
+      "#111113",
+      "#ffffff"
+    ],
+    "designCount": 2,
+    "designIds": [
+      "g4_login_card_0",
+      "g4_form_choices_2"
+    ]
+  },
+  {
+    "id": "paleta-039",
+    "name": "Paleta 039",
+    "colors": [
+      "#f4f4f5",
+      "#d4d4d8",
+      "#6b7280",
+      "#111113"
+    ],
+    "designCount": 2,
+    "designIds": [
+      "g4_bar_labels_0",
+      "g4_dash_feed_4"
+    ]
+  },
+  {
+    "id": "paleta-040",
+    "name": "Paleta 040",
+    "colors": [
+      "#f4f4f5",
+      "#d4d4d8",
+      "#6b7280",
+      "#ffffff",
+      "#111113"
+    ],
+    "designCount": 2,
+    "designIds": [
+      "g4_form_stack_0",
+      "g4_form_grid_4"
+    ]
+  },
+  {
+    "id": "paleta-041",
+    "name": "Paleta 041",
+    "colors": [
+      "#f8fafc",
+      "#ffc59b"
+    ],
+    "designCount": 2,
+    "designIds": [
+      "g5_model_card",
+      "g5_hero_glass_split"
+    ]
+  },
+  {
+    "id": "paleta-042",
+    "name": "Paleta 042",
+    "colors": [
+      "#ff6b2c",
+      "#7c3aed"
+    ],
+    "designCount": 2,
+    "designIds": [
+      "card_wallet_credit",
+      "nav_announcement_ribbon"
+    ]
+  },
+  {
+    "id": "paleta-043",
+    "name": "Paleta 043",
+    "colors": [
+      "#fffdf7",
+      "#ded7c5",
+      "#2b2a26",
+      "#fdfbf4",
+      "#a8452a"
+    ],
+    "designCount": 2,
+    "designIds": [
+      "g4_login_code_4",
+      "g4_form_inline_4"
+    ]
+  },
+  {
+    "id": "paleta-044",
+    "name": "Paleta 044",
+    "colors": [
+      "#ffffff",
+      "#111113",
+      "#6b7280"
+    ],
+    "designCount": 2,
+    "designIds": [
+      "g4_login_underline_2",
+      "g4_hero_statement_4"
+    ]
+  },
+  {
+    "id": "paleta-045",
+    "name": "Paleta 045",
+    "colors": [
+      "#ffffff",
+      "#111113",
+      "#6b7280",
+      "#d4d4d8"
+    ],
+    "designCount": 2,
+    "designIds": [
+      "g4_typo_statement_0",
+      "g4_hero_centered_0"
+    ]
+  },
+  {
+    "id": "paleta-046",
+    "name": "Paleta 046",
+    "colors": [
+      "#ffffff",
+      "#2b1055"
+    ],
+    "designCount": 2,
+    "designIds": [
+      "g4_btn_solid_3",
+      "g4_avatar_initials_3"
+    ]
+  },
+  {
+    "id": "paleta-047",
+    "name": "Paleta 047",
+    "colors": [
+      "#ffffff",
+      "#2b1055",
+      "#7597de",
+      "#e0e7ff"
+    ],
+    "designCount": 2,
+    "designIds": [
+      "g4_login_code_0",
+      "g4_form_inline_0"
+    ]
+  },
+  {
+    "id": "paleta-048",
+    "name": "Paleta 048",
+    "colors": [
+      "#ffffff",
+      "#d3dee6",
+      "#2563eb",
+      "#1d2a33",
+      "#6b7f8c"
+    ],
+    "designCount": 2,
+    "designIds": [
+      "g4_avatar_tile_0",
+      "g4_card_testimonial_0"
+    ]
+  },
+  {
+    "id": "paleta-049",
+    "name": "Paleta 049",
+    "colors": [
+      "#ffffff",
+      "#d3dee6",
+      "#6b7f8c",
+      "#1d2a33",
+      "#16a34a"
+    ],
+    "designCount": 2,
+    "designIds": [
+      "g4_card_stat_3",
+      "g4_layout_rows_0"
+    ]
+  },
+  {
+    "id": "paleta-050",
+    "name": "Paleta 050",
+    "colors": [
+      "#ffffff",
+      "#d3dee6",
+      "#6b7f8c",
+      "#2563eb"
+    ],
+    "designCount": 2,
+    "designIds": [
+      "g4_bar_fab_3",
+      "g4_nav_sidebar_3"
+    ]
+  },
+  {
+    "id": "paleta-051",
+    "name": "Paleta 051",
+    "colors": [
+      "#ffffff",
+      "#d3dee6",
+      "#6b7f8c",
+      "#2563eb",
+      "#1d2a33"
+    ],
+    "designCount": 2,
+    "designIds": [
+      "g4_form_stepper_3",
+      "g4_dash_feed_0"
+    ]
+  },
+  {
+    "id": "paleta-052",
+    "name": "Paleta 052",
+    "colors": [
+      "#ffffff",
+      "#d5e2cc",
+      "#22331f",
+      "#4f7a3a"
+    ],
+    "designCount": 2,
+    "designIds": [
+      "g4_typo_pullquote_0",
+      "g4_form_choices_0"
+    ]
+  },
+  {
+    "id": "paleta-053",
+    "name": "Paleta 053",
+    "colors": [
+      "#ffffff",
+      "#e0e7ff"
+    ],
+    "designCount": 2,
+    "designIds": [
+      "g4_nav_links_3",
+      "g4_dash_table_0"
+    ]
+  },
+  {
+    "id": "paleta-054",
+    "name": "Paleta 054",
+    "colors": [
+      "#ffffff",
+      "#e6d9cf",
+      "#3d2c22",
+      "#f6f1ec",
+      "#e07a5f"
+    ],
+    "designCount": 2,
+    "designIds": [
+      "g4_login_code_2",
+      "g4_form_inline_2"
+    ]
+  },
+  {
+    "id": "paleta-055",
+    "name": "Paleta 055",
+    "colors": [
+      "#ffffff",
+      "#e6d9cf",
+      "#8a7365",
+      "#e07a5f"
+    ],
+    "designCount": 2,
+    "designIds": [
+      "g4_bar_fab_0",
+      "g4_nav_sidebar_0"
+    ]
+  },
+  {
+    "id": "paleta-056",
+    "name": "Paleta 056",
+    "colors": [
+      "#ffffff",
+      "#e6d9cf",
+      "#e07a5f",
+      "#3d2c22",
+      "#8a7365"
+    ],
+    "designCount": 2,
+    "designIds": [
+      "g4_avatar_row_2",
+      "g4_card_profile_2"
+    ]
+  },
+  {
+    "id": "paleta-057",
+    "name": "Paleta 057",
+    "colors": [
+      "#ffffff",
+      "#f4f4f5",
+      "#d4d4d8",
+      "#111113"
+    ],
+    "designCount": 2,
+    "designIds": [
+      "g4_layout_grid2_0",
+      "g4_layout_masonry_2"
+    ]
+  },
+  {
+    "id": "paleta-058",
+    "name": "Paleta 058",
+    "colors": [
+      "#000000",
+      "#111111",
+      "#ffffff",
+      "#ffd400",
+      "#d4d4d4"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_hero_eyebrow_4"
+    ]
+  },
+  {
+    "id": "paleta-059",
+    "name": "Paleta 059",
+    "colors": [
+      "#000000",
+      "#ffffff"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_layout_masonry_4"
+    ]
+  },
+  {
+    "id": "paleta-060",
+    "name": "Paleta 060",
+    "colors": [
+      "#000000",
+      "#ffffff",
+      "#d4d4d4"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_typo_statement_2"
+    ]
+  },
+  {
+    "id": "paleta-061",
+    "name": "Paleta 061",
+    "colors": [
+      "#000000",
+      "#ffffff",
+      "#d4d4d4",
+      "#16a34a",
+      "#dc2626"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_dash_kpis_2"
+    ]
+  },
+  {
+    "id": "paleta-062",
+    "name": "Paleta 062",
+    "colors": [
+      "#000000",
+      "#ffffff",
+      "#dc2626",
+      "#d4d4d4"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_widget_alert_4"
+    ]
+  },
+  {
+    "id": "paleta-063",
+    "name": "Paleta 063",
+    "colors": [
+      "#000000",
+      "#ffffff",
+      "#ffd400",
+      "#111111"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_dash_progress_4"
+    ]
+  },
+  {
+    "id": "paleta-064",
+    "name": "Paleta 064",
+    "colors": [
+      "#00e5ff",
+      "#05070f"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_btn_outline_1"
+    ]
+  },
+  {
+    "id": "paleta-065",
+    "name": "Paleta 065",
+    "colors": [
+      "#05060a",
+      "#e8fbff",
+      "#7dd3fc"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g3_typo_neon_glitch"
+    ]
+  },
+  {
+    "id": "paleta-066",
+    "name": "Paleta 066",
+    "colors": [
+      "#05070f",
+      "#00e5ff",
+      "#e6f1ff",
+      "#7c8db5"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_typo_kicker_1"
+    ]
+  },
+  {
+    "id": "paleta-067",
+    "name": "Paleta 067",
+    "colors": [
+      "#05070f",
+      "#0b1020",
+      "#1b2b4a",
+      "#e6f1ff",
+      "#00e5ff"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_layout_bento_1"
+    ]
+  },
+  {
+    "id": "paleta-068",
+    "name": "Paleta 068",
+    "colors": [
+      "#05070f",
+      "#0b1020",
+      "#e6f1ff",
+      "#00e5ff",
+      "#7c8db5"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_typo_stack_3"
+    ]
+  },
+  {
+    "id": "paleta-069",
+    "name": "Paleta 069",
+    "colors": [
+      "#05070f",
+      "#1b2b4a",
+      "#7c8db5",
+      "#e6f1ff",
+      "#00e5ff"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_bar_minimal_3"
+    ]
+  },
+  {
+    "id": "paleta-070",
+    "name": "Paleta 070",
+    "colors": [
+      "#05070f",
+      "#1b2b4a",
+      "#e6f1ff",
+      "#7c8db5",
+      "#00e5ff"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_layout_split_3"
+    ]
+  },
+  {
+    "id": "paleta-071",
+    "name": "Paleta 071",
+    "colors": [
+      "#05070f",
+      "#e6f1ff",
+      "#7c8db5",
+      "#0b1020",
+      "#1b2b4a"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_hero_split_1"
+    ]
+  },
+  {
+    "id": "paleta-072",
+    "name": "Paleta 072",
+    "colors": [
+      "#06070c",
+      "#22d3ee"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g3_btn_neon_pulse"
+    ]
+  },
+  {
+    "id": "paleta-073",
+    "name": "Paleta 073",
+    "colors": [
+      "#07080d",
+      "#16202b",
+      "#64748b",
+      "#22d3ee",
+      "#475569"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g3_dash_neon_chart"
+    ]
+  },
+  {
+    "id": "paleta-074",
+    "name": "Paleta 074",
+    "colors": [
+      "#07080d",
+      "#17222e",
+      "#e2e8f0",
+      "#64748b",
+      "#22d3ee"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g3_card_neon_metric"
+    ]
+  },
+  {
+    "id": "paleta-075",
+    "name": "Paleta 075",
+    "colors": [
+      "#07080d",
+      "#1b2b3a",
+      "#22d3ee",
+      "#0b0f16",
+      "#1e3a4c"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g3_login_neon_panel"
+    ]
+  },
+  {
+    "id": "paleta-076",
+    "name": "Paleta 076",
+    "colors": [
+      "#07080d",
+      "#22d3ee"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g3_avatar_neon_initials"
+    ]
+  },
+  {
+    "id": "paleta-077",
+    "name": "Paleta 077",
+    "colors": [
+      "#080a12",
+      "#f8fafc",
+      "#cbd5e1",
+      "#ff6b1a",
+      "#0c0d11"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g3_hero_glass_aurora"
+    ]
+  },
+  {
+    "id": "paleta-078",
+    "name": "Paleta 078",
+    "colors": [
+      "#080b10",
+      "#1c2733",
+      "#0c1118",
+      "#64748b",
+      "#cbd5e1"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g3_widget_terminal_log"
+    ]
+  },
+  {
+    "id": "paleta-079",
+    "name": "Paleta 079",
+    "colors": [
+      "#080b10",
+      "#1c2733",
+      "#94a3b8",
+      "#f8fafc",
+      "#64748b"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g3_form_terminal_wizard"
+    ]
+  },
+  {
+    "id": "paleta-080",
+    "name": "Paleta 080",
+    "colors": [
+      "#080b10",
+      "#e2e8f0",
+      "#0c1118",
+      "#1c2733",
+      "#94a3b8"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g3_hero_terminal_boot"
+    ]
+  },
+  {
+    "id": "paleta-081",
+    "name": "Paleta 081",
+    "colors": [
+      "#080b14",
+      "#101827",
+      "#f8fafc",
+      "#94a3b8",
+      "#34d399"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g3_dash_glass_overview"
+    ]
+  },
+  {
+    "id": "paleta-082",
+    "name": "Paleta 082",
+    "colors": [
+      "#090b10",
+      "#1e293b",
+      "#f8fafc",
+      "#94a3b8",
+      "#111827"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "hero_cyber_terminal"
+    ]
+  },
+  {
+    "id": "paleta-083",
+    "name": "Paleta 083",
+    "colors": [
+      "#0b0d14",
+      "#ff6b1a",
+      "#7c3aed",
+      "#cbd5e1"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_hero_gradient_mesh"
+    ]
+  },
+  {
+    "id": "paleta-084",
+    "name": "Paleta 084",
+    "colors": [
+      "#0b0f0d",
+      "#1f2d25",
+      "#a7f3d0",
+      "#34d399",
+      "#60a5fa"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g3_typo_terminal_prompt"
+    ]
+  },
+  {
+    "id": "paleta-085",
+    "name": "Paleta 085",
+    "colors": [
+      "#0b1020",
+      "#131a2e",
+      "#f8fafc",
+      "#94a3b8"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g3_layout_bento_glass"
+    ]
+  },
+  {
+    "id": "paleta-086",
+    "name": "Paleta 086",
+    "colors": [
+      "#0b1020",
+      "#1b2b4a",
+      "#7c8db5",
+      "#e6f1ff"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_dash_chart_1"
+    ]
+  },
+  {
+    "id": "paleta-087",
+    "name": "Paleta 087",
+    "colors": [
+      "#0b1020",
+      "#1b2b4a",
+      "#7c8db5",
+      "#e6f1ff",
+      "#16a34a"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_card_stat_1"
+    ]
+  },
+  {
+    "id": "paleta-088",
+    "name": "Paleta 088",
+    "colors": [
+      "#0b1020",
+      "#1b2b4a",
+      "#e6f1ff",
+      "#7c8db5",
+      "#05070f"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_hero_app_3"
+    ]
+  },
+  {
+    "id": "paleta-089",
+    "name": "Paleta 089",
+    "colors": [
+      "#0b1020",
+      "#e6f1ff",
+      "#1b2b4a",
+      "#7c8db5",
+      "#111a30"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_dash_table_3"
+    ]
+  },
+  {
+    "id": "paleta-090",
+    "name": "Paleta 090",
+    "colors": [
+      "#0c0d11",
+      "#1e293b",
+      "#cbd5e1"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "avatar_team_stack"
+    ]
+  },
+  {
+    "id": "paleta-091",
+    "name": "Paleta 091",
+    "colors": [
+      "#0c0d11",
+      "#2a3040",
+      "#cbd5e1",
+      "#94a3b8"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_avatar_group_count"
+    ]
+  },
+  {
+    "id": "paleta-092",
+    "name": "Paleta 092",
+    "colors": [
+      "#0c0d11",
+      "#f8fafc",
+      "#ff8c5a"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "hero_brutalist_bold"
+    ]
+  },
+  {
+    "id": "paleta-093",
+    "name": "Paleta 093",
+    "colors": [
+      "#0c0d14",
+      "#c4b5fd",
+      "#f8fafc",
+      "#cbd5e1",
+      "#a78bfa"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "hero_glass_floating"
+    ]
+  },
+  {
+    "id": "paleta-094",
+    "name": "Paleta 094",
+    "colors": [
+      "#0c0e18",
+      "#ff6b2c"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "login_glassmorphism"
+    ]
+  },
+  {
+    "id": "paleta-095",
+    "name": "Paleta 095",
+    "colors": [
+      "#0d1117",
+      "#30363d",
+      "#34d399",
+      "#f0f6fc",
+      "#79c0ff"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "typo_mono_terminal"
+    ]
+  },
+  {
+    "id": "paleta-096",
+    "name": "Paleta 096",
+    "colors": [
+      "#0e1424",
+      "#16203a",
+      "#26365c",
+      "#8fa3c8",
+      "#eef2ff"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_dash_kpis_1"
+    ]
+  },
+  {
+    "id": "paleta-097",
+    "name": "Paleta 097",
+    "colors": [
+      "#0e1424",
+      "#16203a",
+      "#26365c",
+      "#eef2ff"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_layout_masonry_3"
+    ]
+  },
+  {
+    "id": "paleta-098",
+    "name": "Paleta 098",
+    "colors": [
+      "#0e1424",
+      "#16203a",
+      "#26365c",
+      "#eef2ff",
+      "#ff6b1a"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_layout_grid2_1"
+    ]
+  },
+  {
+    "id": "paleta-099",
+    "name": "Paleta 099",
+    "colors": [
+      "#0e1424",
+      "#1d2a49",
+      "#26365c",
+      "#ff6b1a",
+      "#eef2ff"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_hero_eyebrow_3"
+    ]
+  },
+  {
+    "id": "paleta-100",
+    "name": "Paleta 100",
+    "colors": [
+      "#0e1424",
+      "#eef2ff",
+      "#8fa3c8",
+      "#26365c"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_typo_statement_1"
+    ]
+  },
+  {
+    "id": "paleta-101",
+    "name": "Paleta 101",
+    "colors": [
+      "#0e1424",
+      "#eef2ff",
+      "#8fa3c8",
+      "#ff6b1a"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_login_underline_3"
+    ]
+  },
+  {
+    "id": "paleta-102",
+    "name": "Paleta 102",
+    "colors": [
+      "#0e1424",
+      "#eef2ff",
+      "#8fa3c8",
+      "#ff6b1a",
+      "#26365c"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_hero_centered_1"
+    ]
+  },
+  {
+    "id": "paleta-103",
+    "name": "Paleta 103",
+    "colors": [
+      "#0f0f1a",
+      "#a78bfa",
+      "#1a1a2e",
+      "#4ade80",
+      "#fbbf24"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g3_layout_retro_panels"
+    ]
+  },
+  {
+    "id": "paleta-104",
+    "name": "Paleta 104",
+    "colors": [
+      "#0f0f1a",
+      "#a78bfa",
+      "#4ade80"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g3_nav_retro_menu"
+    ]
+  },
+  {
+    "id": "paleta-105",
+    "name": "Paleta 105",
+    "colors": [
+      "#0f0f1a",
+      "#fbbf24",
+      "#1a1a2e",
+      "#4ade80",
+      "#a78bfa"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g3_dash_retro_stats"
+    ]
+  },
+  {
+    "id": "paleta-106",
+    "name": "Paleta 106",
+    "colors": [
+      "#0f1219",
+      "#2a3147",
+      "#a7f3d0",
+      "#374151",
+      "#161a26"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_btn_copy_code"
+    ]
+  },
+  {
+    "id": "paleta-107",
+    "name": "Paleta 107",
+    "colors": [
+      "#0f121c",
+      "#232a3c",
+      "#7c8698",
+      "#38bdf8",
+      "#3f4757"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_bbar_safe_area"
+    ]
+  },
+  {
+    "id": "paleta-108",
+    "name": "Paleta 108",
+    "colors": [
+      "#0f121c",
+      "#232a3c",
+      "#7c8698",
+      "#ff9e3d"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_bbar_icon_labels"
+    ]
+  },
+  {
+    "id": "paleta-109",
+    "name": "Paleta 109",
+    "colors": [
+      "#0f121c",
+      "#232a3c",
+      "#f8fafc",
+      "#94a3b8",
+      "#171b28"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_nav_topbar_avatar"
+    ]
+  },
+  {
+    "id": "paleta-110",
+    "name": "Paleta 110",
+    "colors": [
+      "#0f121c",
+      "#242a3d",
+      "#94a3b8",
+      "#171b28",
+      "#e2e8f0"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_nav_sidebar_compact"
+    ]
+  },
+  {
+    "id": "paleta-111",
+    "name": "Paleta 111",
+    "colors": [
+      "#0f121c",
+      "#262c40",
+      "#f8fafc",
+      "#475569",
+      "#ff6b1a"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_login_pin_keypad"
+    ]
+  },
+  {
+    "id": "paleta-112",
+    "name": "Paleta 112",
+    "colors": [
+      "#0f172a",
+      "#f8fafc"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g6_mono"
+    ]
+  },
+  {
+    "id": "paleta-113",
+    "name": "Paleta 113",
+    "colors": [
+      "#10131d",
+      "#262b3f",
+      "#f8fafc",
+      "#94a3b8"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "bbar_web_mega_footer"
+    ]
+  },
+  {
+    "id": "paleta-114",
+    "name": "Paleta 114",
+    "colors": [
+      "#10131e",
+      "#f8fafc",
+      "#94a3b8",
+      "#0a0d14",
+      "#334155"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "hero_waitlist_email"
+    ]
+  },
+  {
+    "id": "paleta-115",
+    "name": "Paleta 115",
+    "colors": [
+      "#111111",
+      "#ffffff",
+      "#000000",
+      "#ffd400",
+      "#d4d4d4"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_avatar_stack_4"
+    ]
+  },
+  {
+    "id": "paleta-116",
+    "name": "Paleta 116",
+    "colors": [
+      "#111113"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_btn_link_4"
+    ]
+  },
+  {
+    "id": "paleta-117",
+    "name": "Paleta 117",
+    "colors": [
+      "#111113",
+      "#ffffff"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_btn_solid_0"
+    ]
+  },
+  {
+    "id": "paleta-118",
+    "name": "Paleta 118",
+    "colors": [
+      "#111113",
+      "#ffffff",
+      "#d4d4d8"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_avatar_initials_0"
+    ]
+  },
+  {
+    "id": "paleta-119",
+    "name": "Paleta 119",
+    "colors": [
+      "#11141f",
+      "#242a3d",
+      "#1f2534",
+      "#cbd5e1",
+      "#ff9e3d"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_avatar_stack_nav"
+    ]
+  },
+  {
+    "id": "paleta-120",
+    "name": "Paleta 120",
+    "colors": [
+      "#11141f",
+      "#242a3d",
+      "#38bdf8",
+      "#f8fafc",
+      "#94a3b8"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_bbar_progress_upload"
+    ]
+  },
+  {
+    "id": "paleta-121",
+    "name": "Paleta 121",
+    "colors": [
+      "#11141f",
+      "#242a3d",
+      "#94a3b8",
+      "#232a3c",
+      "#f8fafc"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_nav_segmented_control"
+    ]
+  },
+  {
+    "id": "paleta-122",
+    "name": "Paleta 122",
+    "colors": [
+      "#11141f",
+      "#242a3d",
+      "#94a3b8",
+      "#e2e8f0",
+      "#ff6b1a"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_nav_pill_tabs"
+    ]
+  },
+  {
+    "id": "paleta-123",
+    "name": "Paleta 123",
+    "colors": [
+      "#11141f",
+      "#242a3d",
+      "#cbd5e1",
+      "#f8fafc",
+      "#141724"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_nav_mega_menu"
+    ]
+  },
+  {
+    "id": "paleta-124",
+    "name": "Paleta 124",
+    "colors": [
+      "#11141f",
+      "#242a3d",
+      "#f8fafc",
+      "#64748b",
+      "#94a3b8"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_bbar_chat_input"
+    ]
+  },
+  {
+    "id": "paleta-125",
+    "name": "Paleta 125",
+    "colors": [
+      "#11141f",
+      "#262c40",
+      "#1b2436",
+      "#0a0c12",
+      "#f87171"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_login_face_id_web"
+    ]
+  },
+  {
+    "id": "paleta-126",
+    "name": "Paleta 126",
+    "colors": [
+      "#11141f",
+      "#2a3147",
+      "#242a3d",
+      "#64748b",
+      "#f8fafc"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_nav_command_palette"
+    ]
+  },
+  {
+    "id": "paleta-127",
+    "name": "Paleta 127",
+    "colors": [
+      "#111420",
+      "#262b3f",
+      "#94a3b8",
+      "#181c2c",
+      "#ff6b2c"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "dash_kanban_mini"
+    ]
+  },
+  {
+    "id": "paleta-128",
+    "name": "Paleta 128",
+    "colors": [
+      "#111420",
+      "#262b3f",
+      "#94a3b8",
+      "#ff8c5a"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "nav_sidebar_rail"
+    ]
+  },
+  {
+    "id": "paleta-129",
+    "name": "Paleta 129",
+    "colors": [
+      "#111420",
+      "#2d3448",
+      "#94a3b8",
+      "#ff6b2c"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "btn_segmented_group"
+    ]
+  },
+  {
+    "id": "paleta-130",
+    "name": "Paleta 130",
+    "colors": [
+      "#111420",
+      "#64748b"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "layout_logo_cloud"
+    ]
+  },
+  {
+    "id": "paleta-131",
+    "name": "Paleta 131",
+    "colors": [
+      "#111522",
+      "#262d42",
+      "#94a3b8",
+      "#f8fafc",
+      "#34d399"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "typo_numeric_stat"
+    ]
+  },
+  {
+    "id": "paleta-132",
+    "name": "Paleta 132",
+    "colors": [
+      "#111526",
+      "#1b1535",
+      "#34d399",
+      "#f8fafc",
+      "#94a3b8"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "hero_apk_showcase"
+    ]
+  },
+  {
+    "id": "paleta-133",
+    "name": "Paleta 133",
+    "colors": [
+      "#111827",
+      "#1f2937",
+      "#f8fafc",
+      "#cbd5e1",
+      "#0b0f17"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "starter_contact_form"
+    ]
+  },
+  {
+    "id": "paleta-134",
+    "name": "Paleta 134",
+    "colors": [
+      "#111a30",
+      "#1b2b4a",
+      "#7c8db5",
+      "#00e5ff",
+      "#05070f"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_btn_group_3"
+    ]
+  },
+  {
+    "id": "paleta-135",
+    "name": "Paleta 135",
+    "colors": [
+      "#111a30",
+      "#e6f1ff",
+      "#1b2b4a",
+      "#22c55e",
+      "#05070f"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_avatar_status_1"
+    ]
+  },
+  {
+    "id": "paleta-136",
+    "name": "Paleta 136",
+    "colors": [
+      "#12100e",
+      "#1c1917",
+      "#3a332b",
+      "#f5efe6"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_layout_masonry_1"
+    ]
+  },
+  {
+    "id": "paleta-137",
+    "name": "Paleta 137",
+    "colors": [
+      "#12100e",
+      "#26221e",
+      "#3a332b",
+      "#c9a227",
+      "#f5efe6"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_hero_eyebrow_1"
+    ]
+  },
+  {
+    "id": "paleta-138",
+    "name": "Paleta 138",
+    "colors": [
+      "#12100e",
+      "#c9a227",
+      "#f5efe6",
+      "#a99e8f"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_hero_statement_3"
+    ]
+  },
+  {
+    "id": "paleta-139",
+    "name": "Paleta 139",
+    "colors": [
+      "#12100e",
+      "#f5efe6",
+      "#a99e8f",
+      "#c9a227"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_login_underline_1"
+    ]
+  },
+  {
+    "id": "paleta-140",
+    "name": "Paleta 140",
+    "colors": [
+      "#121521",
+      "#262b3f",
+      "#f8fafc",
+      "#0b0d14",
+      "#2d3448"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "nav_command_search_bar"
+    ]
+  },
+  {
+    "id": "paleta-141",
+    "name": "Paleta 141",
+    "colors": [
+      "#121622",
+      "#2a314a",
+      "#f8fafc",
+      "#94a3b8",
+      "#38bdf8"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "login_apk_biometric"
+    ]
+  },
+  {
+    "id": "paleta-142",
+    "name": "Paleta 142",
+    "colors": [
+      "#141724",
+      "#232a3c",
+      "#042233",
+      "#38bdf8",
+      "#7c8698"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_typo_m3_large_title"
+    ]
+  },
+  {
+    "id": "paleta-143",
+    "name": "Paleta 143",
+    "colors": [
+      "#141724",
+      "#242a3d",
+      "#1c2130",
+      "#283044",
+      "#f8fafc"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_layout_empty_scaffold"
+    ]
+  },
+  {
+    "id": "paleta-144",
+    "name": "Paleta 144",
+    "colors": [
+      "#141724",
+      "#242a3d",
+      "#1c2130",
+      "#2b3346"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_widget_skeleton_card"
+    ]
+  },
+  {
+    "id": "paleta-145",
+    "name": "Paleta 145",
+    "colors": [
+      "#141724",
+      "#242a3d",
+      "#38bdf8",
+      "#042233",
+      "#f8fafc"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_avatar_testimonial_pair"
+    ]
+  },
+  {
+    "id": "paleta-146",
+    "name": "Paleta 146",
+    "colors": [
+      "#141724",
+      "#242a3d",
+      "#38bdf8",
+      "#ff9e3d",
+      "#a78bfa"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_dash_segment_donut"
+    ]
+  },
+  {
+    "id": "paleta-147",
+    "name": "Paleta 147",
+    "colors": [
+      "#141724",
+      "#242a3d",
+      "#3f4757",
+      "#f8fafc",
+      "#94a3b8"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_card_horizontal_list"
+    ]
+  },
+  {
+    "id": "paleta-148",
+    "name": "Paleta 148",
+    "colors": [
+      "#141724",
+      "#242a3d",
+      "#94a3b8",
+      "#34d399",
+      "#f8fafc"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_card_stats_row"
+    ]
+  },
+  {
+    "id": "paleta-149",
+    "name": "Paleta 149",
+    "colors": [
+      "#141724",
+      "#242a3d",
+      "#94a3b8",
+      "#f8fafc"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_dash_spark_grid"
+    ]
+  },
+  {
+    "id": "paleta-150",
+    "name": "Paleta 150",
+    "colors": [
+      "#141724",
+      "#242a3d",
+      "#94a3b8",
+      "#f8fafc",
+      "#34d399"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_dash_area_chart"
+    ]
+  },
+  {
+    "id": "paleta-151",
+    "name": "Paleta 151",
+    "colors": [
+      "#141724",
+      "#242a3d",
+      "#f472b6",
+      "#7c3aed",
+      "#f8fafc"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_avatar_name_badge"
+    ]
+  },
+  {
+    "id": "paleta-152",
+    "name": "Paleta 152",
+    "colors": [
+      "#141724",
+      "#242a3d",
+      "#f87171",
+      "#f8fafc",
+      "#94a3b8"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_card_gallery_scroll"
+    ]
+  },
+  {
+    "id": "paleta-153",
+    "name": "Paleta 153",
+    "colors": [
+      "#141724",
+      "#242a3d",
+      "#f8fafc",
+      "#0c0f18",
+      "#2f374a"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_widget_qr_share"
+    ]
+  },
+  {
+    "id": "paleta-154",
+    "name": "Paleta 154",
+    "colors": [
+      "#141724",
+      "#242a3d",
+      "#f8fafc",
+      "#34d399",
+      "#e2e8f0"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_dash_live_feed"
+    ]
+  },
+  {
+    "id": "paleta-155",
+    "name": "Paleta 155",
+    "colors": [
+      "#141724",
+      "#242a3d",
+      "#f8fafc",
+      "#64748b"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_dash_heatmap"
+    ]
+  },
+  {
+    "id": "paleta-156",
+    "name": "Paleta 156",
+    "colors": [
+      "#141724",
+      "#242a3d",
+      "#f8fafc",
+      "#64748b",
+      "#cbd5e1"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_dash_compare_table"
+    ]
+  },
+  {
+    "id": "paleta-157",
+    "name": "Paleta 157",
+    "colors": [
+      "#141724",
+      "#242a3d",
+      "#f8fafc",
+      "#94a3b8"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_layout_three_col_features"
+    ]
+  },
+  {
+    "id": "paleta-158",
+    "name": "Paleta 158",
+    "colors": [
+      "#141724",
+      "#242a3d",
+      "#f8fafc",
+      "#94a3b8",
+      "#2f374a"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_layout_two_column_form"
+    ]
+  },
+  {
+    "id": "paleta-159",
+    "name": "Paleta 159",
+    "colors": [
+      "#141724",
+      "#242a3d",
+      "#f8fafc",
+      "#94a3b8",
+      "#34d399"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_avatar_org_department"
+    ]
+  },
+  {
+    "id": "paleta-160",
+    "name": "Paleta 160",
+    "colors": [
+      "#141724",
+      "#242a3d",
+      "#f8fafc",
+      "#94a3b8",
+      "#ff6b1a"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_dash_funnel"
+    ]
+  },
+  {
+    "id": "paleta-161",
+    "name": "Paleta 161",
+    "colors": [
+      "#141724",
+      "#242a3d",
+      "#f8fafc",
+      "#cbd5e1"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_layout_masonry_notes"
+    ]
+  },
+  {
+    "id": "paleta-162",
+    "name": "Paleta 162",
+    "colors": [
+      "#141724",
+      "#242a3d",
+      "#f8fafc",
+      "#cbd5e1",
+      "#232a3c"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_dash_progress_list"
+    ]
+  },
+  {
+    "id": "paleta-163",
+    "name": "Paleta 163",
+    "colors": [
+      "#141724",
+      "#242a3d",
+      "#f8fafc",
+      "#cbd5e1",
+      "#94a3b8"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_layout_bento_asym"
+    ]
+  },
+  {
+    "id": "paleta-164",
+    "name": "Paleta 164",
+    "colors": [
+      "#141724",
+      "#242a3d",
+      "#f8fafc",
+      "#f87171",
+      "#fbbf24"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_dash_alerts_panel"
+    ]
+  },
+  {
+    "id": "paleta-165",
+    "name": "Paleta 165",
+    "colors": [
+      "#141724",
+      "#242a3d",
+      "#f8fafc",
+      "#ff8c5a",
+      "#94a3b8"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_typo_number_ledger"
+    ]
+  },
+  {
+    "id": "paleta-166",
+    "name": "Paleta 166",
+    "colors": [
+      "#141724",
+      "#242a3d",
+      "#ff6b2c",
+      "#f1f5f9",
+      "#94a3b8"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_typo_pull_quote"
+    ]
+  },
+  {
+    "id": "paleta-167",
+    "name": "Paleta 167",
+    "colors": [
+      "#141724",
+      "#252a3c",
+      "#cbd5e1",
+      "#f8fafc",
+      "#191d2d"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "layout_comparison_table"
+    ]
+  },
+  {
+    "id": "paleta-168",
+    "name": "Paleta 168",
+    "colors": [
+      "#141724",
+      "#252b40",
+      "#0284c7",
+      "#f8fafc",
+      "#94a3b8"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "avatar_chat_list_item"
+    ]
+  },
+  {
+    "id": "paleta-169",
+    "name": "Paleta 169",
+    "colors": [
+      "#141724",
+      "#262b3f",
+      "#38bdf8",
+      "#f8fafc",
+      "#cbd5e1"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "typo_m3_scale"
+    ]
+  },
+  {
+    "id": "paleta-170",
+    "name": "Paleta 170",
+    "colors": [
+      "#141724",
+      "#262b3f",
+      "#cbd5e1",
+      "#1e293b",
+      "#475569"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "typo_kbd_shortcuts"
+    ]
+  },
+  {
+    "id": "paleta-171",
+    "name": "Paleta 171",
+    "colors": [
+      "#141724",
+      "#262b3f",
+      "#cbd5e1",
+      "#ff6b2c",
+      "#ff8c5a"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "layout_apk_list_detail"
+    ]
+  },
+  {
+    "id": "paleta-172",
+    "name": "Paleta 172",
+    "colors": [
+      "#141724",
+      "#262c40"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "widget_skeleton_loader"
+    ]
+  },
+  {
+    "id": "paleta-173",
+    "name": "Paleta 173",
+    "colors": [
+      "#141724",
+      "#262c40",
+      "#232a3c",
+      "#ff6b1a",
+      "#fbbf24"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_login_multistep_progress"
+    ]
+  },
+  {
+    "id": "paleta-174",
+    "name": "Paleta 174",
+    "colors": [
+      "#141724",
+      "#262c40",
+      "#38bdf8",
+      "#7c3aed",
+      "#0f121c"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_login_biometric_scan"
+    ]
+  },
+  {
+    "id": "paleta-175",
+    "name": "Paleta 175",
+    "colors": [
+      "#141724",
+      "#262c40",
+      "#f8fafc",
+      "#2b3346",
+      "#0c0f18"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_login_password_strength"
+    ]
+  },
+  {
+    "id": "paleta-176",
+    "name": "Paleta 176",
+    "colors": [
+      "#141724",
+      "#262c40",
+      "#f8fafc",
+      "#94a3b8",
+      "#e2e8f0"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_login_recovery_codes"
+    ]
+  },
+  {
+    "id": "paleta-177",
+    "name": "Paleta 177",
+    "colors": [
+      "#141724",
+      "#282d42",
+      "#0b0e17",
+      "#2d3448",
+      "#f8fafc"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "dash_data_table_searchable"
+    ]
+  },
+  {
+    "id": "paleta-178",
+    "name": "Paleta 178",
+    "colors": [
+      "#141724",
+      "#282d42",
+      "#0c0f18",
+      "#94a3b8",
+      "#ff6b2c"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "login_tab_signin_signup"
+    ]
+  },
+  {
+    "id": "paleta-179",
+    "name": "Paleta 179",
+    "colors": [
+      "#141724",
+      "#282d42",
+      "#0f131e",
+      "#f8fafc",
+      "#34d399"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "dash_server_health_grid"
+    ]
+  },
+  {
+    "id": "paleta-180",
+    "name": "Paleta 180",
+    "colors": [
+      "#141724",
+      "#282d42",
+      "#1e293b",
+      "#312e81",
+      "#ff6b2c"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "card_ecommerce_product"
+    ]
+  },
+  {
+    "id": "paleta-181",
+    "name": "Paleta 181",
+    "colors": [
+      "#141724",
+      "#282d42",
+      "#1e293b",
+      "#e2e8f0",
+      "#ff6b2c"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "bbar_action_toolbar_apk"
+    ]
+  },
+  {
+    "id": "paleta-182",
+    "name": "Paleta 182",
+    "colors": [
+      "#141724",
+      "#282d42",
+      "#34d399",
+      "#1e293b",
+      "#f8fafc"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "dash_donut_progress_ring"
+    ]
+  },
+  {
+    "id": "paleta-183",
+    "name": "Paleta 183",
+    "colors": [
+      "#141724",
+      "#282d42",
+      "#34d399",
+      "#f8fafc",
+      "#1e293b"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "card_course_progress"
+    ]
+  },
+  {
+    "id": "paleta-184",
+    "name": "Paleta 184",
+    "colors": [
+      "#141724",
+      "#282d42",
+      "#38bdf8",
+      "#64748b",
+      "#f8fafc"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "card_blog_article"
+    ]
+  },
+  {
+    "id": "paleta-185",
+    "name": "Paleta 185",
+    "colors": [
+      "#141724",
+      "#282d42",
+      "#38bdf8",
+      "#7c3aed",
+      "#f8fafc"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "avatar_team_directory_card"
+    ]
+  },
+  {
+    "id": "paleta-186",
+    "name": "Paleta 186",
+    "colors": [
+      "#141724",
+      "#282d42",
+      "#7c3aed",
+      "#f8fafc",
+      "#38bdf8"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "avatar_verified_creator"
+    ]
+  },
+  {
+    "id": "paleta-187",
+    "name": "Paleta 187",
+    "colors": [
+      "#141724",
+      "#282d42",
+      "#94a3b8",
+      "#34d399",
+      "#f87171"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "dash_wallet_portfolio"
+    ]
+  },
+  {
+    "id": "paleta-188",
+    "name": "Paleta 188",
+    "colors": [
+      "#141724",
+      "#282d42",
+      "#94a3b8",
+      "#ff6b2c",
+      "#f97316"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "bbar_center_fab_notch"
+    ]
+  },
+  {
+    "id": "paleta-189",
+    "name": "Paleta 189",
+    "colors": [
+      "#141724",
+      "#282d42",
+      "#94a3b8",
+      "#ff8c5a"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "bbar_m3_navigation"
+    ]
+  },
+  {
+    "id": "paleta-190",
+    "name": "Paleta 190",
+    "colors": [
+      "#141724",
+      "#282d42",
+      "#cbd5e1",
+      "#38bdf8",
+      "#f8fafc"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "dash_activity_log"
+    ]
+  },
+  {
+    "id": "paleta-191",
+    "name": "Paleta 191",
+    "colors": [
+      "#141724",
+      "#282d42",
+      "#cbd5e1",
+      "#f8fafc",
+      "#94a3b8"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "layout_faq_section"
+    ]
+  },
+  {
+    "id": "paleta-192",
+    "name": "Paleta 192",
+    "colors": [
+      "#141724",
+      "#282d42",
+      "#cbd5e1",
+      "#ff6b2c"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "bbar_badge_notifications"
+    ]
+  },
+  {
+    "id": "paleta-193",
+    "name": "Paleta 193",
+    "colors": [
+      "#141724",
+      "#282d42",
+      "#cbd5e1",
+      "#ff8c5a",
+      "#ff6b2c"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "form_range_budget_slider"
+    ]
+  },
+  {
+    "id": "paleta-194",
+    "name": "Paleta 194",
+    "colors": [
+      "#141724",
+      "#282d42",
+      "#f8fafc",
+      "#0f172a",
+      "#94a3b8"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "widget_qr_share_box"
+    ]
+  },
+  {
+    "id": "paleta-195",
+    "name": "Paleta 195",
+    "colors": [
+      "#141724",
+      "#282d42",
+      "#f8fafc",
+      "#1e293b",
+      "#334155"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "login_social_oauth"
+    ]
+  },
+  {
+    "id": "paleta-196",
+    "name": "Paleta 196",
+    "colors": [
+      "#141724",
+      "#282d42",
+      "#f8fafc",
+      "#1e293b",
+      "#38bdf8"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "card_expandable_details"
+    ]
+  },
+  {
+    "id": "paleta-197",
+    "name": "Paleta 197",
+    "colors": [
+      "#141724",
+      "#282d42",
+      "#f8fafc",
+      "#1e293b",
+      "#fbbf24"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "form_feedback_rating"
+    ]
+  },
+  {
+    "id": "paleta-198",
+    "name": "Paleta 198",
+    "colors": [
+      "#141724",
+      "#282d42",
+      "#f8fafc",
+      "#1e293b",
+      "#ff6b2c"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "dash_svg_bar_chart"
+    ]
+  },
+  {
+    "id": "paleta-199",
+    "name": "Paleta 199",
+    "colors": [
+      "#141724",
+      "#282d42",
+      "#f8fafc",
+      "#222738",
+      "#ff6b2c"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "form_settings_switches"
+    ]
+  },
+  {
+    "id": "paleta-200",
+    "name": "Paleta 200",
+    "colors": [
+      "#141724",
+      "#282d42",
+      "#f8fafc",
+      "#94a3b8",
+      "#0b0e17"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "login_otp_verification"
+    ]
+  },
+  {
+    "id": "paleta-201",
+    "name": "Paleta 201",
+    "colors": [
+      "#141724",
+      "#282d42",
+      "#f8fafc",
+      "#94a3b8",
+      "#0c0f18"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "login_forgot_password"
+    ]
+  },
+  {
+    "id": "paleta-202",
+    "name": "Paleta 202",
+    "colors": [
+      "#141724",
+      "#282d42",
+      "#f8fafc",
+      "#ff6b2c"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "form_newsletter_inline"
+    ]
+  },
+  {
+    "id": "paleta-203",
+    "name": "Paleta 203",
+    "colors": [
+      "#141724",
+      "#282e45",
+      "#ff6b2c",
+      "#7c3aed",
+      "#f8fafc"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "hero_onboarding_apk"
+    ]
+  },
+  {
+    "id": "paleta-204",
+    "name": "Paleta 204",
+    "colors": [
+      "#141724",
+      "#2a3147",
+      "#2f374a",
+      "#171b28",
+      "#cbd5e1"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_bbar_filter_footer"
+    ]
+  },
+  {
+    "id": "paleta-205",
+    "name": "Paleta 205",
+    "colors": [
+      "#141724",
+      "#2a3147",
+      "#3f4757",
+      "#ff6b1a",
+      "#ff9e3d"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_widget_onboarding_steps"
+    ]
+  },
+  {
+    "id": "paleta-206",
+    "name": "Paleta 206",
+    "colors": [
+      "#141724",
+      "#2a3147",
+      "#94a3b8",
+      "#f8fafc",
+      "#34d399"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_bbar_sticky_cart"
+    ]
+  },
+  {
+    "id": "paleta-207",
+    "name": "Paleta 207",
+    "colors": [
+      "#141724",
+      "#2a3147",
+      "#f8fafc",
+      "#64748b",
+      "#ff6b1a"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_form_inline_newsletter"
+    ]
+  },
+  {
+    "id": "paleta-208",
+    "name": "Paleta 208",
+    "colors": [
+      "#141724",
+      "#34d399",
+      "#f8fafc",
+      "#94a3b8"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "card_notification_feed"
+    ]
+  },
+  {
+    "id": "paleta-209",
+    "name": "Paleta 209",
+    "colors": [
+      "#141724",
+      "#38bdf8",
+      "#082f49"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "widget_copy_snippet"
+    ]
+  },
+  {
+    "id": "paleta-210",
+    "name": "Paleta 210",
+    "colors": [
+      "#141724",
+      "#64748b",
+      "#1e293b",
+      "#34d399",
+      "#ff8c5a"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "nav_stepper_progress"
+    ]
+  },
+  {
+    "id": "paleta-211",
+    "name": "Paleta 211",
+    "colors": [
+      "#141724",
+      "#c4b5fd",
+      "#475569",
+      "#f8fafc",
+      "#a78bfa"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "form_outlined_m3_inputs"
+    ]
+  },
+  {
+    "id": "paleta-212",
+    "name": "Paleta 212",
+    "colors": [
+      "#141724",
+      "#ff6b2c",
+      "#f8fafc",
+      "#94a3b8",
+      "#cbd5e1"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "card_pricing_featured"
+    ]
+  },
+  {
+    "id": "paleta-213",
+    "name": "Paleta 213",
+    "colors": [
+      "#151824",
+      "#282d42",
+      "#cbd5e1",
+      "#ff6b2c"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "nav_pagination_bar"
+    ]
+  },
+  {
+    "id": "paleta-214",
+    "name": "Paleta 214",
+    "colors": [
+      "#151824",
+      "#282d42",
+      "#f8fafc",
+      "#0c0f18",
+      "#2d3448"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "login_magic_link"
+    ]
+  },
+  {
+    "id": "paleta-215",
+    "name": "Paleta 215",
+    "colors": [
+      "#151824",
+      "#282d42",
+      "#f8fafc",
+      "#38bdf8",
+      "#082f49"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "hero_bento_spotlight"
+    ]
+  },
+  {
+    "id": "paleta-216",
+    "name": "Paleta 216",
+    "colors": [
+      "#151824",
+      "#282d42",
+      "#f8fafc",
+      "#94a3b8",
+      "#0c0f18"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "login_card_classic"
+    ]
+  },
+  {
+    "id": "paleta-217",
+    "name": "Paleta 217",
+    "colors": [
+      "#151824",
+      "#282d42",
+      "#fbbf24",
+      "#e2e8f0",
+      "#94a3b8"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "card_testimonial_review"
+    ]
+  },
+  {
+    "id": "paleta-218",
+    "name": "Paleta 218",
+    "colors": [
+      "#151824",
+      "#2b3148",
+      "#94a3b8",
+      "#f8fafc",
+      "#34d399"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "bbar_checkout_sticky"
+    ]
+  },
+  {
+    "id": "paleta-219",
+    "name": "Paleta 219",
+    "colors": [
+      "#151824",
+      "#2d3448",
+      "#cbd5e1",
+      "#ff6b2c",
+      "#ff8c5a"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "nav_filter_chips_rail"
+    ]
+  },
+  {
+    "id": "paleta-220",
+    "name": "Paleta 220",
+    "colors": [
+      "#151824",
+      "#2d3448",
+      "#f8fafc",
+      "#ff6b2c"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "avatar_navbar_pill"
+    ]
+  },
+  {
+    "id": "paleta-221",
+    "name": "Paleta 221",
+    "colors": [
+      "#151824",
+      "#334155",
+      "#cbd5e1",
+      "#475569",
+      "#38bdf8"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "bbar_cookie_consent"
+    ]
+  },
+  {
+    "id": "paleta-222",
+    "name": "Paleta 222",
+    "colors": [
+      "#151824",
+      "#f8fafc",
+      "#334155",
+      "#0f172a"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "widget_theme_switcher"
+    ]
+  },
+  {
+    "id": "paleta-223",
+    "name": "Paleta 223",
+    "colors": [
+      "#16203a",
+      "#26365c",
+      "#8fa3c8",
+      "#0e1424",
+      "#eef2ff"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_form_stack_1"
+    ]
+  },
+  {
+    "id": "paleta-224",
+    "name": "Paleta 224",
+    "colors": [
+      "#16203a",
+      "#26365c",
+      "#8fa3c8",
+      "#ff6b1a"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_bar_labels_1"
+    ]
+  },
+  {
+    "id": "paleta-225",
+    "name": "Paleta 225",
+    "colors": [
+      "#16203a",
+      "#26365c",
+      "#8fa3c8",
+      "#ff6b1a",
+      "#0e1424"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_bar_tabs_3"
+    ]
+  },
+  {
+    "id": "paleta-226",
+    "name": "Paleta 226",
+    "colors": [
+      "#16203a",
+      "#26365c",
+      "#dc2626",
+      "#eef2ff",
+      "#8fa3c8"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_widget_alert_3"
+    ]
+  },
+  {
+    "id": "paleta-227",
+    "name": "Paleta 227",
+    "colors": [
+      "#16203a",
+      "#26365c",
+      "#eef2ff",
+      "#0e1424",
+      "#ff6b1a"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_login_card_1"
+    ]
+  },
+  {
+    "id": "paleta-228",
+    "name": "Paleta 228",
+    "colors": [
+      "#16203a",
+      "#26365c",
+      "#eef2ff",
+      "#8fa3c8",
+      "#ff6b1a"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_nav_links_1"
+    ]
+  },
+  {
+    "id": "paleta-229",
+    "name": "Paleta 229",
+    "colors": [
+      "#16203a",
+      "#26365c",
+      "#eef2ff",
+      "#ff6b1a"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_typo_pullquote_3"
+    ]
+  },
+  {
+    "id": "paleta-230",
+    "name": "Paleta 230",
+    "colors": [
+      "#16203a",
+      "#26365c",
+      "#eef2ff",
+      "#ff6b1a",
+      "#0e1424"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_form_choices_3"
+    ]
+  },
+  {
+    "id": "paleta-231",
+    "name": "Paleta 231",
+    "colors": [
+      "#16203a",
+      "#26365c",
+      "#eef2ff",
+      "#ff6b1a",
+      "#1d2a49"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_dash_progress_3"
+    ]
+  },
+  {
+    "id": "paleta-232",
+    "name": "Paleta 232",
+    "colors": [
+      "#16203a",
+      "#26365c",
+      "#ff6b1a",
+      "#0e1424",
+      "#eef2ff"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_widget_toast_1"
+    ]
+  },
+  {
+    "id": "paleta-233",
+    "name": "Paleta 233",
+    "colors": [
+      "#171a2b",
+      "#20243a",
+      "#7cf47c",
+      "#f2f2f7",
+      "#282d47"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_layout_bento_4"
+    ]
+  },
+  {
+    "id": "paleta-234",
+    "name": "Paleta 234",
+    "colors": [
+      "#171a2b",
+      "#f2f2f7",
+      "#9aa0bd",
+      "#20243a",
+      "#7cf47c"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_hero_split_4"
+    ]
+  },
+  {
+    "id": "paleta-235",
+    "name": "Paleta 235",
+    "colors": [
+      "#171b28",
+      "#10131c",
+      "#2a3147",
+      "#f8fafc",
+      "#94a3b8"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_login_guest_trial"
+    ]
+  },
+  {
+    "id": "paleta-236",
+    "name": "Paleta 236",
+    "colors": [
+      "#191b26"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g5_rounded_fab_pair"
+    ]
+  },
+  {
+    "id": "paleta-237",
+    "name": "Paleta 237",
+    "colors": [
+      "#191b26",
+      "#2b3040",
+      "#2a1204",
+      "#ffb27a"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g5_rounded_banner"
+    ]
+  },
+  {
+    "id": "paleta-238",
+    "name": "Paleta 238",
+    "colors": [
+      "#191b26",
+      "#6b7280",
+      "#ffe6d2",
+      "#a34c0f"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g5_rounded_quote"
+    ]
+  },
+  {
+    "id": "paleta-239",
+    "name": "Paleta 239",
+    "colors": [
+      "#191b26",
+      "#8b90a0"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g5_rounded_list"
+    ]
+  },
+  {
+    "id": "paleta-240",
+    "name": "Paleta 240",
+    "colors": [
+      "#191b26",
+      "#9aa1b0"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g5_rounded_pricing"
+    ]
+  },
+  {
+    "id": "paleta-241",
+    "name": "Paleta 241",
+    "colors": [
+      "#191b26",
+      "#9aa1b0",
+      "#e8eaf0",
+      "#22c55e"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g5_rounded_toggle"
+    ]
+  },
+  {
+    "id": "paleta-242",
+    "name": "Paleta 242",
+    "colors": [
+      "#191b26",
+      "#9aa1b0",
+      "#f1f2f6"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g5_rounded_timer"
+    ]
+  },
+  {
+    "id": "paleta-243",
+    "name": "Paleta 243",
+    "colors": [
+      "#191b26",
+      "#9aa1b0",
+      "#f1f2f6",
+      "#ff8b3d",
+      "#ffb27a"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g5_rounded_download"
+    ]
+  },
+  {
+    "id": "paleta-244",
+    "name": "Paleta 244",
+    "colors": [
+      "#191b26",
+      "#9aa1b0",
+      "#fff1e6",
+      "#c25a12"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g5_rounded_compare"
+    ]
+  },
+  {
+    "id": "paleta-245",
+    "name": "Paleta 245",
+    "colors": [
+      "#191b26",
+      "#e8eaf0",
+      "#f8f9fc",
+      "#ff8b3d",
+      "#9aa1b0"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g5_rounded_form"
+    ]
+  },
+  {
+    "id": "paleta-246",
+    "name": "Paleta 246",
+    "colors": [
+      "#191d2b",
+      "#2b3147",
+      "#c4b5fd",
+      "#f8fafc",
+      "#94a3b8"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "card_m3_elevated_apk"
+    ]
+  },
+  {
+    "id": "paleta-247",
+    "name": "Paleta 247",
+    "colors": [
+      "#1a1a2e",
+      "#4ade80",
+      "#11111f",
+      "#0f0f1a",
+      "#16a34a"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g3_login_retro_pixel"
+    ]
+  },
+  {
+    "id": "paleta-248",
+    "name": "Paleta 248",
+    "colors": [
+      "#1a1a2e",
+      "#4ade80",
+      "#11111f",
+      "#e2e8f0",
+      "#a78bfa"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g3_card_retro_quest"
+    ]
+  },
+  {
+    "id": "paleta-249",
+    "name": "Paleta 249",
+    "colors": [
+      "#1a1f2e",
+      "#333a4d",
+      "#2f374a",
+      "#ff6b1a",
+      "#f8fafc"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_widget_progress_modal"
+    ]
+  },
+  {
+    "id": "paleta-250",
+    "name": "Paleta 250",
+    "colors": [
+      "#1a1f2e",
+      "#333a4d",
+      "#3f4757",
+      "#f8fafc",
+      "#e2e8f0"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_widget_bottom_sheet"
+    ]
+  },
+  {
+    "id": "paleta-251",
+    "name": "Paleta 251",
+    "colors": [
+      "#1a1f2e",
+      "#333a4d",
+      "#f8fafc",
+      "#94a3b8",
+      "#3f4757"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_widget_confirm_modal"
+    ]
+  },
+  {
+    "id": "paleta-252",
+    "name": "Paleta 252",
+    "colors": [
+      "#1b2030",
+      "#141724",
+      "#242a3d",
+      "#ff8c5a",
+      "#f8fafc"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_layout_scroll_snap_cards"
+    ]
+  },
+  {
+    "id": "paleta-253",
+    "name": "Paleta 253",
+    "colors": [
+      "#1b2030",
+      "#2f374a",
+      "#e2e8f0",
+      "#ff9e3d",
+      "#ff6b1a"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_btn_pricing_cta_pair"
+    ]
+  },
+  {
+    "id": "paleta-254",
+    "name": "Paleta 254",
+    "colors": [
+      "#1c1917",
+      "#3a332b",
+      "#12100e",
+      "#f5efe6",
+      "#a99e8f"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_login_social_3"
+    ]
+  },
+  {
+    "id": "paleta-255",
+    "name": "Paleta 255",
+    "colors": [
+      "#1c1917",
+      "#3a332b",
+      "#26221e",
+      "#a99e8f",
+      "#f5efe6"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_widget_log_3"
+    ]
+  },
+  {
+    "id": "paleta-256",
+    "name": "Paleta 256",
+    "colors": [
+      "#1c1917",
+      "#3a332b",
+      "#a99e8f",
+      "#12100e",
+      "#f5efe6"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_form_grid_3"
+    ]
+  },
+  {
+    "id": "paleta-257",
+    "name": "Paleta 257",
+    "colors": [
+      "#1c1917",
+      "#3a332b",
+      "#a99e8f",
+      "#26221e",
+      "#f5efe6"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_nav_steps_3"
+    ]
+  },
+  {
+    "id": "paleta-258",
+    "name": "Paleta 258",
+    "colors": [
+      "#1c1917",
+      "#3a332b",
+      "#a99e8f",
+      "#c9a227",
+      "#12100e"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_bar_tabs_1"
+    ]
+  },
+  {
+    "id": "paleta-259",
+    "name": "Paleta 259",
+    "colors": [
+      "#1c1917",
+      "#3a332b",
+      "#a99e8f",
+      "#c9a227",
+      "#26221e"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_bar_badge_3"
+    ]
+  },
+  {
+    "id": "paleta-260",
+    "name": "Paleta 260",
+    "colors": [
+      "#1c1917",
+      "#3a332b",
+      "#a99e8f",
+      "#c9a227",
+      "#f5efe6"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_dash_feed_3"
+    ]
+  },
+  {
+    "id": "paleta-261",
+    "name": "Paleta 261",
+    "colors": [
+      "#1c1917",
+      "#3a332b",
+      "#a99e8f",
+      "#f5efe6",
+      "#16a34a"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_layout_rows_3"
+    ]
+  },
+  {
+    "id": "paleta-262",
+    "name": "Paleta 262",
+    "colors": [
+      "#1c1917",
+      "#3a332b",
+      "#c9a227",
+      "#12100e",
+      "#f5efe6"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_avatar_tile_3"
+    ]
+  },
+  {
+    "id": "paleta-263",
+    "name": "Paleta 263",
+    "colors": [
+      "#1c1917",
+      "#3a332b",
+      "#c9a227",
+      "#f5efe6",
+      "#12100e"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_card_testimonial_3"
+    ]
+  },
+  {
+    "id": "paleta-264",
+    "name": "Paleta 264",
+    "colors": [
+      "#1c1917",
+      "#3a332b",
+      "#c9a227",
+      "#f5efe6",
+      "#a99e8f"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_card_article_1"
+    ]
+  },
+  {
+    "id": "paleta-265",
+    "name": "Paleta 265",
+    "colors": [
+      "#1c1917",
+      "#3a332b",
+      "#dc2626",
+      "#f5efe6",
+      "#a99e8f"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_widget_alert_1"
+    ]
+  },
+  {
+    "id": "paleta-266",
+    "name": "Paleta 266",
+    "colors": [
+      "#1c1917",
+      "#3a332b",
+      "#f5efe6",
+      "#c9a227"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_typo_pullquote_1"
+    ]
+  },
+  {
+    "id": "paleta-267",
+    "name": "Paleta 267",
+    "colors": [
+      "#1c1917",
+      "#3a332b",
+      "#f5efe6",
+      "#c9a227",
+      "#12100e"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_form_choices_1"
+    ]
+  },
+  {
+    "id": "paleta-268",
+    "name": "Paleta 268",
+    "colors": [
+      "#1c1917",
+      "#3a332b",
+      "#f5efe6",
+      "#c9a227",
+      "#26221e"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_dash_progress_1"
+    ]
+  },
+  {
+    "id": "paleta-269",
+    "name": "Paleta 269",
+    "colors": [
+      "#1d2a49",
+      "#eef2ff",
+      "#0e1424",
+      "#ff6b1a",
+      "#8fa3c8"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_avatar_stack_3"
+    ]
+  },
+  {
+    "id": "paleta-270",
+    "name": "Paleta 270",
+    "colors": [
+      "#1e0b00",
+      "#ff9e3d",
+      "#ff6b1a"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_btn_shimmer"
+    ]
+  },
+  {
+    "id": "paleta-271",
+    "name": "Paleta 271",
+    "colors": [
+      "#1e0b00",
+      "#ff9e3d",
+      "#ff6b1a",
+      "#f43f5e",
+      "#0c0d11"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_avatar_square_tile"
+    ]
+  },
+  {
+    "id": "paleta-272",
+    "name": "Paleta 272",
+    "colors": [
+      "#1e1b4b",
+      "#141724",
+      "#312e81",
+      "#7c3aed",
+      "#f8fafc"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "bbar_media_miniplayer"
+    ]
+  },
+  {
+    "id": "paleta-273",
+    "name": "Paleta 273",
+    "colors": [
+      "#1e1b4b",
+      "#141724",
+      "#312e81",
+      "#f8fafc",
+      "#cbd5e1"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "layout_bento_4grid"
+    ]
+  },
+  {
+    "id": "paleta-274",
+    "name": "Paleta 274",
+    "colors": [
+      "#1e293b",
+      "#0f172a",
+      "#4ade80"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g6_pixel"
+    ]
+  },
+  {
+    "id": "paleta-275",
+    "name": "Paleta 275",
+    "colors": [
+      "#1e293b",
+      "#172554",
+      "#334155",
+      "#f8fafc"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "layout_masonry_gallery"
+    ]
+  },
+  {
+    "id": "paleta-276",
+    "name": "Paleta 276",
+    "colors": [
+      "#1e293b",
+      "#38bdf8",
+      "#f8fafc",
+      "#ff6b2c",
+      "#0c0d11"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "avatar_editable_uploader"
+    ]
+  },
+  {
+    "id": "paleta-277",
+    "name": "Paleta 277",
+    "colors": [
+      "#1e293b",
+      "#475569",
+      "#f8fafc",
+      "#fbbf24"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "avatar_testimonial_author"
+    ]
+  },
+  {
+    "id": "paleta-278",
+    "name": "Paleta 278",
+    "colors": [
+      "#1e293b",
+      "#f8fafc",
+      "#34d399"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "starter_toast_widget"
+    ]
+  },
+  {
+    "id": "paleta-279",
+    "name": "Paleta 279",
+    "colors": [
+      "#1e293b",
+      "#f8fafc",
+      "#ff8c5a"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "widget_snackbar_apk"
+    ]
+  },
+  {
+    "id": "paleta-280",
+    "name": "Paleta 280",
+    "colors": [
+      "#1f1410",
+      "#13151f",
+      "#ffb347",
+      "#cbd5e1",
+      "#ff6b2c"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "hero_ecommerce_drop"
+    ]
+  },
+  {
+    "id": "paleta-281",
+    "name": "Paleta 281",
+    "colors": [
+      "#20243a",
+      "#0d0f1a",
+      "#7cf47c",
+      "#171a2b",
+      "#f2f2f7"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_login_split_4"
+    ]
+  },
+  {
+    "id": "paleta-282",
+    "name": "Paleta 282",
+    "colors": [
+      "#20243a",
+      "#7cf47c",
+      "#0d0f1a",
+      "#f2f2f7",
+      "#9aa0bd"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_widget_sheet_4"
+    ]
+  },
+  {
+    "id": "paleta-283",
+    "name": "Paleta 283",
+    "colors": [
+      "#20243a",
+      "#7cf47c",
+      "#282d47",
+      "#9aa0bd",
+      "#f2f2f7"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_widget_log_1"
+    ]
+  },
+  {
+    "id": "paleta-284",
+    "name": "Paleta 284",
+    "colors": [
+      "#20243a",
+      "#7cf47c",
+      "#9aa0bd",
+      "#171a2b"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_nav_sidebar_4"
+    ]
+  },
+  {
+    "id": "paleta-285",
+    "name": "Paleta 285",
+    "colors": [
+      "#20243a",
+      "#7cf47c",
+      "#9aa0bd",
+      "#171a2b",
+      "#0d0f1a"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_bar_fab_4"
+    ]
+  },
+  {
+    "id": "paleta-286",
+    "name": "Paleta 286",
+    "colors": [
+      "#20243a",
+      "#7cf47c",
+      "#9aa0bd",
+      "#282d47",
+      "#171a2b"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_bar_badge_1"
+    ]
+  },
+  {
+    "id": "paleta-287",
+    "name": "Paleta 287",
+    "colors": [
+      "#20243a",
+      "#7cf47c",
+      "#9aa0bd",
+      "#282d47",
+      "#f2f2f7"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_nav_steps_1"
+    ]
+  },
+  {
+    "id": "paleta-288",
+    "name": "Paleta 288",
+    "colors": [
+      "#20243a",
+      "#7cf47c",
+      "#f2f2f7",
+      "#171a2b",
+      "#9aa0bd"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_card_testimonial_1"
+    ]
+  },
+  {
+    "id": "paleta-289",
+    "name": "Paleta 289",
+    "colors": [
+      "#232a3c",
+      "#0f121c",
+      "#3f4757",
+      "#7c8698"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_bbar_swipe_hint"
+    ]
+  },
+  {
+    "id": "paleta-290",
+    "name": "Paleta 290",
+    "colors": [
+      "#232a3c",
+      "#3f4757",
+      "#f8fafc",
+      "#cbd5e1",
+      "#38bdf8"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_widget_tooltip_popover"
+    ]
+  },
+  {
+    "id": "paleta-291",
+    "name": "Paleta 291",
+    "colors": [
+      "#232a3c",
+      "#f8fafc",
+      "#2f374a",
+      "#171b28",
+      "#cbd5e1"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_nav_sticky_back"
+    ]
+  },
+  {
+    "id": "paleta-292",
+    "name": "Paleta 292",
+    "colors": [
+      "#242a3a",
+      "#3f4757",
+      "#34d399",
+      "#e2e8f0",
+      "#ff9e3d"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_widget_toast_undo"
+    ]
+  },
+  {
+    "id": "paleta-293",
+    "name": "Paleta 293",
+    "colors": [
+      "#242a3d",
+      "#0ea5e9",
+      "#312e81",
+      "#7c3aed",
+      "#141724"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_layout_split_50_editorial"
+    ]
+  },
+  {
+    "id": "paleta-294",
+    "name": "Paleta 294",
+    "colors": [
+      "#242a3d",
+      "#0f121c",
+      "#ff6b1a",
+      "#94a3b8",
+      "#7dd3fc"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_layout_sidebar_content"
+    ]
+  },
+  {
+    "id": "paleta-295",
+    "name": "Paleta 295",
+    "colors": [
+      "#242a3d",
+      "#141724",
+      "#f8fafc",
+      "#94a3b8",
+      "#cbd5e1"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_layout_sticky_header_section"
+    ]
+  },
+  {
+    "id": "paleta-296",
+    "name": "Paleta 296",
+    "colors": [
+      "#242a3d",
+      "#94a3b8",
+      "#2a3147",
+      "#cbd5e1",
+      "#ff9e3d"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_nav_badge_tabs"
+    ]
+  },
+  {
+    "id": "paleta-297",
+    "name": "Paleta 297",
+    "colors": [
+      "#2563eb"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_btn_link_0"
+    ]
+  },
+  {
+    "id": "paleta-298",
+    "name": "Paleta 298",
+    "colors": [
+      "#2563eb",
+      "#ffffff"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_btn_outline_3"
+    ]
+  },
+  {
+    "id": "paleta-299",
+    "name": "Paleta 299",
+    "colors": [
+      "#26221e",
+      "#3a332b",
+      "#c9a227",
+      "#f5efe6",
+      "#a99e8f"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_typo_specimen_3"
+    ]
+  },
+  {
+    "id": "paleta-300",
+    "name": "Paleta 300",
+    "colors": [
+      "#26221e",
+      "#f5efe6",
+      "#12100e",
+      "#c9a227",
+      "#a99e8f"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_avatar_stack_1"
+    ]
+  },
+  {
+    "id": "paleta-301",
+    "name": "Paleta 301",
+    "colors": [
+      "#262b3d",
+      "#ff6b2c",
+      "#f8fafc",
+      "#94a3b8"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "typo_split_section_header"
+    ]
+  },
+  {
+    "id": "paleta-302",
+    "name": "Paleta 302",
+    "colors": [
+      "#262b3f",
+      "#94a3b8",
+      "#ff6b2c"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "nav_scrollable_tabs"
+    ]
+  },
+  {
+    "id": "paleta-303",
+    "name": "Paleta 303",
+    "colors": [
+      "#262c40",
+      "#3b1e6b",
+      "#5b21b6",
+      "#1e3a8a",
+      "#141724"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_login_split_brand"
+    ]
+  },
+  {
+    "id": "paleta-304",
+    "name": "Paleta 304",
+    "colors": [
+      "#26365c",
+      "#0e1424",
+      "#8fa3c8",
+      "#eef2ff",
+      "#ff6b1a"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_nav_tabs_3"
+    ]
+  },
+  {
+    "id": "paleta-305",
+    "name": "Paleta 305",
+    "colors": [
+      "#26365c",
+      "#16203a",
+      "#eef2ff",
+      "#ff6b1a"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_btn_icon_3"
+    ]
+  },
+  {
+    "id": "paleta-306",
+    "name": "Paleta 306",
+    "colors": [
+      "#282d42",
+      "#7c3aed",
+      "#1e1b4b",
+      "#141724",
+      "#f8fafc"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "login_split_saas"
+    ]
+  },
+  {
+    "id": "paleta-307",
+    "name": "Paleta 307",
+    "colors": [
+      "#282d47",
+      "#7cf47c",
+      "#f2f2f7",
+      "#9aa0bd"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_typo_specimen_1"
+    ]
+  },
+  {
+    "id": "paleta-308",
+    "name": "Paleta 308",
+    "colors": [
+      "#282d47",
+      "#f2f2f7",
+      "#7cf47c",
+      "#22c55e",
+      "#171a2b"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_avatar_status_4"
+    ]
+  },
+  {
+    "id": "paleta-309",
+    "name": "Paleta 309",
+    "colors": [
+      "#2a3147",
+      "#0a0b10",
+      "#141724",
+      "#22283a",
+      "#f87171"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_typo_mono_terminal"
+    ]
+  },
+  {
+    "id": "paleta-310",
+    "name": "Paleta 310",
+    "colors": [
+      "#2a3147",
+      "#141724",
+      "#3f4757",
+      "#ff6b1a",
+      "#f8fafc"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_card_selectable"
+    ]
+  },
+  {
+    "id": "paleta-311",
+    "name": "Paleta 311",
+    "colors": [
+      "#2a3147",
+      "#141724",
+      "#e2e8f0",
+      "#38bdf8",
+      "#94a3b8"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_btn_icon_rail"
+    ]
+  },
+  {
+    "id": "paleta-312",
+    "name": "Paleta 312",
+    "colors": [
+      "#2a3147",
+      "#141724",
+      "#ff9e3d",
+      "#f8fafc",
+      "#94a3b8"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_card_flip"
+    ]
+  },
+  {
+    "id": "paleta-313",
+    "name": "Paleta 313",
+    "colors": [
+      "#2a3147",
+      "#1e1b4b",
+      "#4c1d95",
+      "#0f172a",
+      "#f8fafc"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_hero_video_placeholder"
+    ]
+  },
+  {
+    "id": "paleta-314",
+    "name": "Paleta 314",
+    "colors": [
+      "#2a3147",
+      "#312e81",
+      "#7c3aed",
+      "#ff6b1a",
+      "#1e0b00"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_card_image_overlay"
+    ]
+  },
+  {
+    "id": "paleta-315",
+    "name": "Paleta 315",
+    "colors": [
+      "#2a3147",
+      "#7c3aed",
+      "#38bdf8",
+      "#f8fafc",
+      "#94a3b8"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_bbar_media_player"
+    ]
+  },
+  {
+    "id": "paleta-316",
+    "name": "Paleta 316",
+    "colors": [
+      "#2b1055",
+      "#7597de",
+      "#e0e7ff",
+      "#ffffff"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_bar_minimal_0"
+    ]
+  },
+  {
+    "id": "paleta-317",
+    "name": "Paleta 317",
+    "colors": [
+      "#2b1055",
+      "#7597de",
+      "#e0e7ff",
+      "#ffffff",
+      "#16a34a"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_dash_kpis_3"
+    ]
+  },
+  {
+    "id": "paleta-318",
+    "name": "Paleta 318",
+    "colors": [
+      "#2b1055",
+      "#7597de",
+      "#ffffff"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_layout_grid2_3"
+    ]
+  },
+  {
+    "id": "paleta-319",
+    "name": "Paleta 319",
+    "colors": [
+      "#2d3448",
+      "#0f131f",
+      "#151928",
+      "#f8fafc",
+      "#262c40"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "layout_mobile_scaffold_shell"
+    ]
+  },
+  {
+    "id": "paleta-320",
+    "name": "Paleta 320",
+    "colors": [
+      "#2d3448",
+      "#ff6b2c",
+      "#0c0d11",
+      "#f8fafc",
+      "#94a3b8"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "layout_timeline_vertical"
+    ]
+  },
+  {
+    "id": "paleta-321",
+    "name": "Paleta 321",
+    "colors": [
+      "#2f374a",
+      "#0c0f18",
+      "#f8fafc",
+      "#ff6b1a",
+      "#7c8698"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_form_floating_label"
+    ]
+  },
+  {
+    "id": "paleta-322",
+    "name": "Paleta 322",
+    "colors": [
+      "#312e81",
+      "#0b0a1f",
+      "#141334",
+      "#07061a",
+      "#a5b4fc"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g6_kappa"
+    ]
+  },
+  {
+    "id": "paleta-323",
+    "name": "Paleta 323",
+    "colors": [
+      "#312e81",
+      "#7c3aed",
+      "#f43f5e",
+      "#f8fafc",
+      "#94a3b8"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_avatar_live_badge"
+    ]
+  },
+  {
+    "id": "paleta-324",
+    "name": "Paleta 324",
+    "colors": [
+      "#333a4d",
+      "#38bdf8",
+      "#f8fafc",
+      "#94a3b8",
+      "#cbd5e1"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_form_file_dropzone"
+    ]
+  },
+  {
+    "id": "paleta-325",
+    "name": "Paleta 325",
+    "colors": [
+      "#333a4d",
+      "#f8fafc",
+      "#94a3b8",
+      "#ff6b1a"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_card_empty_state"
+    ]
+  },
+  {
+    "id": "paleta-326",
+    "name": "Paleta 326",
+    "colors": [
+      "#334155",
+      "#111420",
+      "#ff8c5a",
+      "#f8fafc",
+      "#94a3b8"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "layout_empty_state_screen"
+    ]
+  },
+  {
+    "id": "paleta-327",
+    "name": "Paleta 327",
+    "colors": [
+      "#334155",
+      "#151824",
+      "#f8fafc",
+      "#ff6b2c"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "btn_icon_circle_actions"
+    ]
+  },
+  {
+    "id": "paleta-328",
+    "name": "Paleta 328",
+    "colors": [
+      "#334155",
+      "#cbd5e1",
+      "#ff6b2c"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "bbar_floating_dock"
+    ]
+  },
+  {
+    "id": "paleta-329",
+    "name": "Paleta 329",
+    "colors": [
+      "#34d399",
+      "#0284c7",
+      "#0f172a",
+      "#f8fafc",
+      "#94a3b8"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "avatar_squircle_badge"
+    ]
+  },
+  {
+    "id": "paleta-330",
+    "name": "Paleta 330",
+    "colors": [
+      "#34d399",
+      "#04231a",
+      "#0f7a5a",
+      "#d1fae5"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_btn_morph_success"
+    ]
+  },
+  {
+    "id": "paleta-331",
+    "name": "Paleta 331",
+    "colors": [
+      "#34d399",
+      "#052e16"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "btn_loading_spinner"
+    ]
+  },
+  {
+    "id": "paleta-332",
+    "name": "Paleta 332",
+    "colors": [
+      "#34d399",
+      "#0c0d11"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g3_avatar_glass_ring"
+    ]
+  },
+  {
+    "id": "paleta-333",
+    "name": "Paleta 333",
+    "colors": [
+      "#34d399",
+      "#232a3c",
+      "#1b2030",
+      "#e2e8f0",
+      "#f8fafc"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_avatar_progress_ring"
+    ]
+  },
+  {
+    "id": "paleta-334",
+    "name": "Paleta 334",
+    "colors": [
+      "#3730a3",
+      "#a78bfa",
+      "#8b5cf6"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g3_widget_pastel_tooltip"
+    ]
+  },
+  {
+    "id": "paleta-335",
+    "name": "Paleta 335",
+    "colors": [
+      "#38bdf8"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "btn_neon_cyber"
+    ]
+  },
+  {
+    "id": "paleta-336",
+    "name": "Paleta 336",
+    "colors": [
+      "#38bdf8",
+      "#7dd3fc",
+      "#042233",
+      "#475569",
+      "#94a3b8"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_btn_counter"
+    ]
+  },
+  {
+    "id": "paleta-337",
+    "name": "Paleta 337",
+    "colors": [
+      "#38bdf8",
+      "#cbd5e1"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "form_file_dropzone"
+    ]
+  },
+  {
+    "id": "paleta-338",
+    "name": "Paleta 338",
+    "colors": [
+      "#3a332b",
+      "#12100e",
+      "#a99e8f",
+      "#f5efe6",
+      "#c9a227"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_nav_tabs_1"
+    ]
+  },
+  {
+    "id": "paleta-339",
+    "name": "Paleta 339",
+    "colors": [
+      "#3a332b",
+      "#1c1917",
+      "#f5efe6",
+      "#c9a227"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_btn_icon_1"
+    ]
+  },
+  {
+    "id": "paleta-340",
+    "name": "Paleta 340",
+    "colors": [
+      "#3b1e6b",
+      "#5b21b6",
+      "#1e3a8a",
+      "#6ee7b7"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_dash_balance_card"
+    ]
+  },
+  {
+    "id": "paleta-341",
+    "name": "Paleta 341",
+    "colors": [
+      "#3f4757",
+      "#11141f",
+      "#38bdf8",
+      "#94a3b8",
+      "#64748b"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_avatar_upload_placeholder"
+    ]
+  },
+  {
+    "id": "paleta-342",
+    "name": "Paleta 342",
+    "colors": [
+      "#3f4757",
+      "#2a3147",
+      "#ff6b1a",
+      "#f8fafc",
+      "#94a3b8"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_card_timeline_item"
+    ]
+  },
+  {
+    "id": "paleta-343",
+    "name": "Paleta 343",
+    "colors": [
+      "#3f4757",
+      "#94a3b8",
+      "#34d399",
+      "#04231a",
+      "#ff6b1a"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_nav_stepper_horizontal"
+    ]
+  },
+  {
+    "id": "paleta-344",
+    "name": "Paleta 344",
+    "colors": [
+      "#4ade80",
+      "#1a1a2e",
+      "#232342",
+      "#11111f"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g3_avatar_retro_sprite"
+    ]
+  },
+  {
+    "id": "paleta-345",
+    "name": "Paleta 345",
+    "colors": [
+      "#4b5162",
+      "#191b26",
+      "#eef0f5",
+      "#8b90a0"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g5_rounded_chip"
+    ]
+  },
+  {
+    "id": "paleta-346",
+    "name": "Paleta 346",
+    "colors": [
+      "#4f7a3a"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_btn_link_2"
+    ]
+  },
+  {
+    "id": "paleta-347",
+    "name": "Paleta 347",
+    "colors": [
+      "#67e8f9",
+      "#0e7490",
+      "#083344",
+      "#cffafe"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g6_sonar"
+    ]
+  },
+  {
+    "id": "paleta-348",
+    "name": "Paleta 348",
+    "colors": [
+      "#6b7280",
+      "#111827",
+      "#0b1220",
+      "#f87171",
+      "#1f2937"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g6_tank"
+    ]
+  },
+  {
+    "id": "paleta-349",
+    "name": "Paleta 349",
+    "colors": [
+      "#7cf47c"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_btn_link_1"
+    ]
+  },
+  {
+    "id": "paleta-350",
+    "name": "Paleta 350",
+    "colors": [
+      "#7cf47c",
+      "#171a2b"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_btn_outline_4"
+    ]
+  },
+  {
+    "id": "paleta-351",
+    "name": "Paleta 351",
+    "colors": [
+      "#7dd3fc",
+      "#2563eb",
+      "#07122b",
+      "#94a3b8",
+      "#fde047"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g6_bit"
+    ]
+  },
+  {
+    "id": "paleta-352",
+    "name": "Paleta 352",
+    "colors": [
+      "#7dd3fc",
+      "#e0f2fe",
+      "#bae6fd"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_widget_command_hint"
+    ]
+  },
+  {
+    "id": "paleta-353",
+    "name": "Paleta 353",
+    "colors": [
+      "#8b90a0",
+      "#191b26"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g5_rounded_nav"
+    ]
+  },
+  {
+    "id": "paleta-354",
+    "name": "Paleta 354",
+    "colors": [
+      "#94a3b8",
+      "#0c0f18",
+      "#2f374a",
+      "#34d399",
+      "#f8fafc"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_form_currency_input"
+    ]
+  },
+  {
+    "id": "paleta-355",
+    "name": "Paleta 355",
+    "colors": [
+      "#94a3b8",
+      "#1e293b",
+      "#0f172a",
+      "#7dd3fc"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g6_atlas"
+    ]
+  },
+  {
+    "id": "paleta-356",
+    "name": "Paleta 356",
+    "colors": [
+      "#94a3b8",
+      "#2f374a",
+      "#0c0f18",
+      "#f8fafc",
+      "#ff6b1a"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_form_address_block"
+    ]
+  },
+  {
+    "id": "paleta-357",
+    "name": "Paleta 357",
+    "colors": [
+      "#94a3b8",
+      "#38bdf8",
+      "#f8fafc"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "nav_breadcrumbs_trail"
+    ]
+  },
+  {
+    "id": "paleta-358",
+    "name": "Paleta 358",
+    "colors": [
+      "#94a3b8",
+      "#f8fafc",
+      "#2f374a",
+      "#0c0f18",
+      "#38bdf8"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_form_otp_boxes"
+    ]
+  },
+  {
+    "id": "paleta-359",
+    "name": "Paleta 359",
+    "colors": [
+      "#94a3b8",
+      "#ff8a4c"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g3_bar_glass_float"
+    ]
+  },
+  {
+    "id": "paleta-360",
+    "name": "Paleta 360",
+    "colors": [
+      "#99f6e4",
+      "#0f766e",
+      "#042f2e"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g6_calm"
+    ]
+  },
+  {
+    "id": "paleta-361",
+    "name": "Paleta 361",
+    "colors": [
+      "#9aa1b0",
+      "#191b26",
+      "#16a34a"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g5_squircle_stat"
+    ]
+  },
+  {
+    "id": "paleta-362",
+    "name": "Paleta 362",
+    "colors": [
+      "#a5b4fc",
+      "#4338ca",
+      "#1e1b4b",
+      "#c7d2fe"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g6_momo"
+    ]
+  },
+  {
+    "id": "paleta-363",
+    "name": "Paleta 363",
+    "colors": [
+      "#a5f3fc",
+      "#0369a1",
+      "#082f49",
+      "#e0f2fe",
+      "#fde047"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g6_orbit"
+    ]
+  },
+  {
+    "id": "paleta-364",
+    "name": "Paleta 364",
+    "colors": [
+      "#a78bfa",
+      "#1e1b4b",
+      "#ddd6fe",
+      "#cbd5e1",
+      "#475569"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "btn_m3_filled_tonal"
+    ]
+  },
+  {
+    "id": "paleta-365",
+    "name": "Paleta 365",
+    "colors": [
+      "#a7f3d0",
+      "#059669",
+      "#065f46",
+      "#f8fafc",
+      "#fde047"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g6_chip"
+    ]
+  },
+  {
+    "id": "paleta-366",
+    "name": "Paleta 366",
+    "colors": [
+      "#a8452a",
+      "#fdfbf4"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_btn_outline_2"
+    ]
+  },
+  {
+    "id": "paleta-367",
+    "name": "Paleta 367",
+    "colors": [
+      "#bbf7d0",
+      "#15803d",
+      "#052e16",
+      "#166534",
+      "#4ade80"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g6_sprout"
+    ]
+  },
+  {
+    "id": "paleta-368",
+    "name": "Paleta 368",
+    "colors": [
+      "#bfdbfe",
+      "#1d4ed8",
+      "#0c2056"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g6_bluey"
+    ]
+  },
+  {
+    "id": "paleta-369",
+    "name": "Paleta 369",
+    "colors": [
+      "#c4b5fd",
+      "#6d28d9",
+      "#2e1065",
+      "#fde68a"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g6_nova"
+    ]
+  },
+  {
+    "id": "paleta-370",
+    "name": "Paleta 370",
+    "colors": [
+      "#c4b5fd",
+      "#a5b4fc",
+      "#312e81"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g3_btn_pastel_soft"
+    ]
+  },
+  {
+    "id": "paleta-371",
+    "name": "Paleta 371",
+    "colors": [
+      "#c7d2fe",
+      "#4338ca",
+      "#1e1b4b"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g6_hexa"
+    ]
+  },
+  {
+    "id": "paleta-372",
+    "name": "Paleta 372",
+    "colors": [
+      "#c7d2fe",
+      "#a5b4fc",
+      "#1e1b4b"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g5_rounded_avatar"
+    ]
+  },
+  {
+    "id": "paleta-373",
+    "name": "Paleta 373",
+    "colors": [
+      "#c9a227"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_btn_link_3"
+    ]
+  },
+  {
+    "id": "paleta-374",
+    "name": "Paleta 374",
+    "colors": [
+      "#cbd5e1",
+      "#333a4d",
+      "#94a3b8"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_widget_timer_countdown"
+    ]
+  },
+  {
+    "id": "paleta-375",
+    "name": "Paleta 375",
+    "colors": [
+      "#cbd5e1",
+      "#3f4757",
+      "#ff6b1a",
+      "#38bdf8",
+      "#2a3147"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_form_consent_checkbox"
+    ]
+  },
+  {
+    "id": "paleta-376",
+    "name": "Paleta 376",
+    "colors": [
+      "#cbd5e1",
+      "#475569",
+      "#0f172a",
+      "#1e293b",
+      "#94a3b8"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g6_gadget"
+    ]
+  },
+  {
+    "id": "paleta-377",
+    "name": "Paleta 377",
+    "colors": [
+      "#cbd5e1",
+      "#94a3b8",
+      "#a5b4fc",
+      "#6366f1"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_card_glass_metric"
+    ]
+  },
+  {
+    "id": "paleta-378",
+    "name": "Paleta 378",
+    "colors": [
+      "#cbd5e1",
+      "#c4b5fd"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "bbar_glass_mobile_tab"
+    ]
+  },
+  {
+    "id": "paleta-379",
+    "name": "Paleta 379",
+    "colors": [
+      "#d4d4d8",
+      "#f4f4f5",
+      "#111113"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_btn_icon_2"
+    ]
+  },
+  {
+    "id": "paleta-380",
+    "name": "Paleta 380",
+    "colors": [
+      "#d4d4d8",
+      "#ffffff",
+      "#6b7280",
+      "#111113"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_nav_tabs_2"
+    ]
+  },
+  {
+    "id": "paleta-381",
+    "name": "Paleta 381",
+    "colors": [
+      "#d5e2cc",
+      "#f2f6ef",
+      "#697d64",
+      "#22331f",
+      "#4f7a3a"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_nav_tabs_0"
+    ]
+  },
+  {
+    "id": "paleta-382",
+    "name": "Paleta 382",
+    "colors": [
+      "#d5e2cc",
+      "#ffffff",
+      "#22331f",
+      "#4f7a3a"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_btn_icon_0"
+    ]
+  },
+  {
+    "id": "paleta-383",
+    "name": "Paleta 383",
+    "colors": [
+      "#d6d3d1",
+      "#faf7f2",
+      "#78716c",
+      "#1c1917",
+      "#9a3412"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g3_nav_editorial_tabs"
+    ]
+  },
+  {
+    "id": "paleta-384",
+    "name": "Paleta 384",
+    "colors": [
+      "#e07a5f",
+      "#ffffff"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_btn_outline_0"
+    ]
+  },
+  {
+    "id": "paleta-385",
+    "name": "Paleta 385",
+    "colors": [
+      "#e0e7ff",
+      "#2b1055",
+      "#7597de",
+      "#ffffff"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_form_stack_3"
+    ]
+  },
+  {
+    "id": "paleta-386",
+    "name": "Paleta 386",
+    "colors": [
+      "#e0e7ff",
+      "#ffffff"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_bar_labels_3"
+    ]
+  },
+  {
+    "id": "paleta-387",
+    "name": "Paleta 387",
+    "colors": [
+      "#e0e7ff",
+      "#ffffff",
+      "#2b1055"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_btn_group_0"
+    ]
+  },
+  {
+    "id": "paleta-388",
+    "name": "Paleta 388",
+    "colors": [
+      "#e11d48",
+      "#ffffff"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_btn_solid_4"
+    ]
+  },
+  {
+    "id": "paleta-389",
+    "name": "Paleta 389",
+    "colors": [
+      "#e11d48",
+      "#ffffff",
+      "#dcdcd8"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_avatar_initials_4"
+    ]
+  },
+  {
+    "id": "paleta-390",
+    "name": "Paleta 390",
+    "colors": [
+      "#e2e5ec",
+      "#191b26",
+      "#f4f5f9",
+      "#6b7280",
+      "#ff8b3d"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g5_rounded_bottomsheet"
+    ]
+  },
+  {
+    "id": "paleta-391",
+    "name": "Paleta 391",
+    "colors": [
+      "#e2e8f0"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_typo_highlight_underline"
+    ]
+  },
+  {
+    "id": "paleta-392",
+    "name": "Paleta 392",
+    "colors": [
+      "#e2e8f0",
+      "#0f172a",
+      "#64748b",
+      "#475569",
+      "#cbd5e1"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_login_company_sso"
+    ]
+  },
+  {
+    "id": "paleta-393",
+    "name": "Paleta 393",
+    "colors": [
+      "#e2e8f0",
+      "#0f172a",
+      "#64748b",
+      "#cbd5e1",
+      "#f8fafc"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_login_qr_link"
+    ]
+  },
+  {
+    "id": "paleta-394",
+    "name": "Paleta 394",
+    "colors": [
+      "#e2e8f0",
+      "#1b2030",
+      "#2f374a",
+      "#f87171",
+      "#38bdf8"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_nav_filter_chips_rail"
+    ]
+  },
+  {
+    "id": "paleta-395",
+    "name": "Paleta 395",
+    "colors": [
+      "#e2e8f0",
+      "#334155",
+      "#0f172a",
+      "#22d3ee",
+      "#f472b6"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g6_glitch"
+    ]
+  },
+  {
+    "id": "paleta-396",
+    "name": "Paleta 396",
+    "colors": [
+      "#e2e9ef",
+      "#1d2a33",
+      "#d3dee6",
+      "#22c55e",
+      "#eef2f5"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_avatar_status_3"
+    ]
+  },
+  {
+    "id": "paleta-397",
+    "name": "Paleta 397",
+    "colors": [
+      "#e2e9ef",
+      "#d3dee6",
+      "#2563eb",
+      "#1d2a33",
+      "#6b7f8c"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_typo_specimen_0"
+    ]
+  },
+  {
+    "id": "paleta-398",
+    "name": "Paleta 398",
+    "colors": [
+      "#e3ecdd",
+      "#22331f",
+      "#f2f6ef",
+      "#4f7a3a",
+      "#ffffff"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_avatar_stack_0"
+    ]
+  },
+  {
+    "id": "paleta-399",
+    "name": "Paleta 399",
+    "colors": [
+      "#e3ecdd",
+      "#d5e2cc",
+      "#4f7a3a",
+      "#22331f",
+      "#697d64"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_typo_specimen_2"
+    ]
+  },
+  {
+    "id": "paleta-400",
+    "name": "Paleta 400",
+    "colors": [
+      "#e4e4e7",
+      "#111113",
+      "#ffffff",
+      "#6b7280"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_avatar_stack_2"
+    ]
+  },
+  {
+    "id": "paleta-401",
+    "name": "Paleta 401",
+    "colors": [
+      "#e4e4e7",
+      "#d4d4d8",
+      "#111113",
+      "#6b7280"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_typo_specimen_4"
+    ]
+  },
+  {
+    "id": "paleta-402",
+    "name": "Paleta 402",
+    "colors": [
+      "#ea580c",
+      "#ff6b2c"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "btn_split_dropdown"
+    ]
+  },
+  {
+    "id": "paleta-403",
+    "name": "Paleta 403",
+    "colors": [
+      "#eceef3",
+      "#d2d5de",
+      "#ffffff",
+      "#2b2f3a",
+      "#6b7280"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g5_neumorph_card"
+    ]
+  },
+  {
+    "id": "paleta-404",
+    "name": "Paleta 404",
+    "colors": [
+      "#ecf4ec",
+      "#1f3b2c",
+      "#40614c"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g3_typo_organic_curve"
+    ]
+  },
+  {
+    "id": "paleta-405",
+    "name": "Paleta 405",
+    "colors": [
+      "#ecf4ec",
+      "#cfe0d3",
+      "#4b6b57",
+      "#5c8f6d"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g3_bar_organic_curve"
+    ]
+  },
+  {
+    "id": "paleta-406",
+    "name": "Paleta 406",
+    "colors": [
+      "#eef0f5",
+      "#8b90a0",
+      "#22c55e",
+      "#191b26"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g5_rounded_stepper"
+    ]
+  },
+  {
+    "id": "paleta-407",
+    "name": "Paleta 407",
+    "colors": [
+      "#eef2f5",
+      "#1d2a33",
+      "#6b7f8c",
+      "#ffffff",
+      "#d3dee6"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_hero_split_3"
+    ]
+  },
+  {
+    "id": "paleta-408",
+    "name": "Paleta 408",
+    "colors": [
+      "#eef2f5",
+      "#ffffff",
+      "#d3dee6",
+      "#1d2a33",
+      "#2563eb"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_layout_bento_3"
+    ]
+  },
+  {
+    "id": "paleta-409",
+    "name": "Paleta 409",
+    "colors": [
+      "#eef6ff",
+      "#6ee7b7"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g5_stat_tile"
+    ]
+  },
+  {
+    "id": "paleta-410",
+    "name": "Paleta 410",
+    "colors": [
+      "#efe6de",
+      "#3d2c22",
+      "#e6d9cf",
+      "#22c55e",
+      "#f6f1ec"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_avatar_status_0"
+    ]
+  },
+  {
+    "id": "paleta-411",
+    "name": "Paleta 411",
+    "colors": [
+      "#efe6de",
+      "#e6d9cf",
+      "#8a7365",
+      "#e07a5f",
+      "#ffffff"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_btn_group_2"
+    ]
+  },
+  {
+    "id": "paleta-412",
+    "name": "Paleta 412",
+    "colors": [
+      "#efefec",
+      "#dcdcd8",
+      "#767676",
+      "#e11d48",
+      "#ffffff"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_btn_group_1"
+    ]
+  },
+  {
+    "id": "paleta-413",
+    "name": "Paleta 413",
+    "colors": [
+      "#f1eaff",
+      "#ede9fe",
+      "#6d28d9",
+      "#a1a1aa",
+      "#4c1d95"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g3_card_pastel_stat"
+    ]
+  },
+  {
+    "id": "paleta-414",
+    "name": "Paleta 414",
+    "colors": [
+      "#f1f2f6",
+      "#191b26",
+      "#ff8b3d",
+      "#2a1204"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g5_chat_bubble"
+    ]
+  },
+  {
+    "id": "paleta-415",
+    "name": "Paleta 415",
+    "colors": [
+      "#f1f2f6",
+      "#7b8194",
+      "#191b26"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g5_rounded_tabs"
+    ]
+  },
+  {
+    "id": "paleta-416",
+    "name": "Paleta 416",
+    "colors": [
+      "#f2f6ef",
+      "#22331f",
+      "#697d64",
+      "#4f7a3a",
+      "#ffffff"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_login_underline_0"
+    ]
+  },
+  {
+    "id": "paleta-417",
+    "name": "Paleta 417",
+    "colors": [
+      "#f2f6ef",
+      "#4f7a3a",
+      "#22331f",
+      "#697d64"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_hero_statement_2"
+    ]
+  },
+  {
+    "id": "paleta-418",
+    "name": "Paleta 418",
+    "colors": [
+      "#f2f6ef",
+      "#e3ecdd",
+      "#d5e2cc",
+      "#4f7a3a",
+      "#22331f"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_hero_eyebrow_0"
+    ]
+  },
+  {
+    "id": "paleta-419",
+    "name": "Paleta 419",
+    "colors": [
+      "#f2f6ef",
+      "#ffffff",
+      "#d5e2cc",
+      "#22331f"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_layout_masonry_0"
+    ]
+  },
+  {
+    "id": "paleta-420",
+    "name": "Paleta 420",
+    "colors": [
+      "#f3f8f3",
+      "#dcebdf",
+      "#1f3b2c",
+      "#4b6b57",
+      "#5c8f6d"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g3_hero_organic_wave"
+    ]
+  },
+  {
+    "id": "paleta-421",
+    "name": "Paleta 421",
+    "colors": [
+      "#f3f8f3",
+      "#dcebdf",
+      "#1f3b2c",
+      "#c3d6c9",
+      "#4b6b57"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g3_widget_modal_organic"
+    ]
+  },
+  {
+    "id": "paleta-422",
+    "name": "Paleta 422",
+    "colors": [
+      "#f3f8f3",
+      "#dcebdf",
+      "#1f3b2c",
+      "#cfe0d3",
+      "#8aa896"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g3_form_stepper_organic"
+    ]
+  },
+  {
+    "id": "paleta-423",
+    "name": "Paleta 423",
+    "colors": [
+      "#f4efe2",
+      "#2b2a26",
+      "#ded7c5",
+      "#22c55e",
+      "#fdfbf4"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_avatar_status_2"
+    ]
+  },
+  {
+    "id": "paleta-424",
+    "name": "Paleta 424",
+    "colors": [
+      "#f4efe2",
+      "#ded7c5",
+      "#86837a",
+      "#a8452a",
+      "#fdfbf4"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_btn_group_4"
+    ]
+  },
+  {
+    "id": "paleta-425",
+    "name": "Paleta 425",
+    "colors": [
+      "#f4f4f5",
+      "#d4d4d8",
+      "#111113"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_typo_pullquote_2"
+    ]
+  },
+  {
+    "id": "paleta-426",
+    "name": "Paleta 426",
+    "colors": [
+      "#f4f4f5",
+      "#d4d4d8",
+      "#111113",
+      "#6b7280",
+      "#ffffff"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_card_pricing_0"
+    ]
+  },
+  {
+    "id": "paleta-427",
+    "name": "Paleta 427",
+    "colors": [
+      "#f4f4f5",
+      "#d4d4d8",
+      "#111113",
+      "#e4e4e7"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_dash_progress_2"
+    ]
+  },
+  {
+    "id": "paleta-428",
+    "name": "Paleta 428",
+    "colors": [
+      "#f4f4f5",
+      "#d4d4d8",
+      "#6b7280",
+      "#111113",
+      "#16a34a"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_layout_rows_4"
+    ]
+  },
+  {
+    "id": "paleta-429",
+    "name": "Paleta 429",
+    "colors": [
+      "#f4f4f5",
+      "#d4d4d8",
+      "#6b7280",
+      "#111113",
+      "#e4e4e7"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_bar_badge_4"
+    ]
+  },
+  {
+    "id": "paleta-430",
+    "name": "Paleta 430",
+    "colors": [
+      "#f4f4f5",
+      "#d4d4d8",
+      "#6b7280",
+      "#111113",
+      "#ffffff"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_bar_tabs_2"
+    ]
+  },
+  {
+    "id": "paleta-431",
+    "name": "Paleta 431",
+    "colors": [
+      "#f4f4f5",
+      "#d4d4d8",
+      "#6b7280",
+      "#e4e4e7",
+      "#111113"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_nav_steps_4"
+    ]
+  },
+  {
+    "id": "paleta-432",
+    "name": "Paleta 432",
+    "colors": [
+      "#f4f4f5",
+      "#d4d4d8",
+      "#dc2626",
+      "#111113",
+      "#6b7280"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_widget_alert_2"
+    ]
+  },
+  {
+    "id": "paleta-433",
+    "name": "Paleta 433",
+    "colors": [
+      "#f4f4f5",
+      "#d4d4d8",
+      "#e4e4e7",
+      "#6b7280",
+      "#111113"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_widget_log_4"
+    ]
+  },
+  {
+    "id": "paleta-434",
+    "name": "Paleta 434",
+    "colors": [
+      "#f4f4f5",
+      "#d4d4d8",
+      "#ffffff",
+      "#111113",
+      "#6b7280"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_login_social_4"
+    ]
+  },
+  {
+    "id": "paleta-435",
+    "name": "Paleta 435",
+    "colors": [
+      "#f5f5f4",
+      "#fafaf9",
+      "#f97316",
+      "#57534e"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g3_typo_brutalist_stack"
+    ]
+  },
+  {
+    "id": "paleta-436",
+    "name": "Paleta 436",
+    "colors": [
+      "#f6f1ec",
+      "#3d2c22",
+      "#8a7365",
+      "#ffffff",
+      "#e6d9cf"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_hero_split_0"
+    ]
+  },
+  {
+    "id": "paleta-437",
+    "name": "Paleta 437",
+    "colors": [
+      "#f6f1ec",
+      "#e07a5f",
+      "#3d2c22",
+      "#8a7365"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_typo_kicker_0"
+    ]
+  },
+  {
+    "id": "paleta-438",
+    "name": "Paleta 438",
+    "colors": [
+      "#f6f1ec",
+      "#e6d9cf",
+      "#3d2c22",
+      "#8a7365",
+      "#e07a5f"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_layout_split_2"
+    ]
+  },
+  {
+    "id": "paleta-439",
+    "name": "Paleta 439",
+    "colors": [
+      "#f6f1ec",
+      "#e6d9cf",
+      "#8a7365",
+      "#3d2c22",
+      "#e07a5f"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_bar_minimal_2"
+    ]
+  },
+  {
+    "id": "paleta-440",
+    "name": "Paleta 440",
+    "colors": [
+      "#f6f1ec",
+      "#ffffff",
+      "#3d2c22",
+      "#e07a5f",
+      "#8a7365"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_typo_stack_2"
+    ]
+  },
+  {
+    "id": "paleta-441",
+    "name": "Paleta 441",
+    "colors": [
+      "#f6f1ec",
+      "#ffffff",
+      "#e6d9cf",
+      "#3d2c22",
+      "#e07a5f"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_layout_bento_0"
+    ]
+  },
+  {
+    "id": "paleta-442",
+    "name": "Paleta 442",
+    "colors": [
+      "#f7f7f5",
+      "#0a0a0a",
+      "#767676",
+      "#dcdcd8"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_typo_statement_4"
+    ]
+  },
+  {
+    "id": "paleta-443",
+    "name": "Paleta 443",
+    "colors": [
+      "#f7f7f5",
+      "#0a0a0a",
+      "#767676",
+      "#e11d48",
+      "#ffffff"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_hero_centered_4"
+    ]
+  },
+  {
+    "id": "paleta-444",
+    "name": "Paleta 444",
+    "colors": [
+      "#f7f7f5",
+      "#dcdcd8",
+      "#0a0a0a",
+      "#767676",
+      "#e11d48"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_layout_split_1"
+    ]
+  },
+  {
+    "id": "paleta-445",
+    "name": "Paleta 445",
+    "colors": [
+      "#f7f7f5",
+      "#dcdcd8",
+      "#767676",
+      "#0a0a0a",
+      "#e11d48"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_bar_minimal_1"
+    ]
+  },
+  {
+    "id": "paleta-446",
+    "name": "Paleta 446",
+    "colors": [
+      "#f7f7f5",
+      "#ffffff",
+      "#0a0a0a",
+      "#e11d48",
+      "#767676"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_typo_stack_1"
+    ]
+  },
+  {
+    "id": "paleta-447",
+    "name": "Paleta 447",
+    "colors": [
+      "#f7f7f5",
+      "#ffffff",
+      "#dcdcd8",
+      "#0a0a0a",
+      "#e11d48"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_layout_grid2_4"
+    ]
+  },
+  {
+    "id": "paleta-448",
+    "name": "Paleta 448",
+    "colors": [
+      "#f7f7f5",
+      "#ffffff",
+      "#dcdcd8",
+      "#767676",
+      "#0a0a0a"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_dash_kpis_4"
+    ]
+  },
+  {
+    "id": "paleta-449",
+    "name": "Paleta 449",
+    "colors": [
+      "#f87171"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "btn_destructive_confirm"
+    ]
+  },
+  {
+    "id": "paleta-450",
+    "name": "Paleta 450",
+    "colors": [
+      "#f87171",
+      "#fca5a5"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_btn_hold_confirm"
+    ]
+  },
+  {
+    "id": "paleta-451",
+    "name": "Paleta 451",
+    "colors": [
+      "#f8fafc",
+      "#06281c",
+      "#ffc59b"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g5_toast_glass"
+    ]
+  },
+  {
+    "id": "paleta-452",
+    "name": "Paleta 452",
+    "colors": [
+      "#f8fafc",
+      "#0c0d11",
+      "#94a3b8",
+      "#cbd5e1"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_hero_trust_logos"
+    ]
+  },
+  {
+    "id": "paleta-453",
+    "name": "Paleta 453",
+    "colors": [
+      "#f8fafc",
+      "#141724",
+      "#2a3147",
+      "#64748b",
+      "#ff6b1a"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_hero_search_first"
+    ]
+  },
+  {
+    "id": "paleta-454",
+    "name": "Paleta 454",
+    "colors": [
+      "#f8fafc",
+      "#1e293b",
+      "#334155",
+      "#111827",
+      "#1f2937"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "starter_kpi_dashboard"
+    ]
+  },
+  {
+    "id": "paleta-455",
+    "name": "Paleta 455",
+    "colors": [
+      "#f8fafc",
+      "#2a0808"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g5_glass_dialog"
+    ]
+  },
+  {
+    "id": "paleta-456",
+    "name": "Paleta 456",
+    "colors": [
+      "#f8fafc",
+      "#34d399",
+      "#06281c",
+      "#94a3b8",
+      "#ffb37a"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g3_widget_glass_toast"
+    ]
+  },
+  {
+    "id": "paleta-457",
+    "name": "Paleta 457",
+    "colors": [
+      "#f8fafc",
+      "#374151",
+      "#fbbf24",
+      "#94a3b8"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_form_star_rating"
+    ]
+  },
+  {
+    "id": "paleta-458",
+    "name": "Paleta 458",
+    "colors": [
+      "#f8fafc",
+      "#38bdf8",
+      "#334155",
+      "#cbd5e1",
+      "#082f49"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "starter_nav_glass"
+    ]
+  },
+  {
+    "id": "paleta-459",
+    "name": "Paleta 459",
+    "colors": [
+      "#f8fafc",
+      "#38bdf8",
+      "#94a3b8",
+      "#082f49",
+      "#e2e8f0"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "starter_hero_saas"
+    ]
+  },
+  {
+    "id": "paleta-460",
+    "name": "Paleta 460",
+    "colors": [
+      "#f8fafc",
+      "#4ade80"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g5_badge_glass"
+    ]
+  },
+  {
+    "id": "paleta-461",
+    "name": "Paleta 461",
+    "colors": [
+      "#f8fafc",
+      "#64748b",
+      "#ff8c5a"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_hero_minimal_type"
+    ]
+  },
+  {
+    "id": "paleta-462",
+    "name": "Paleta 462",
+    "colors": [
+      "#f8fafc",
+      "#94a3b8"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_typo_kinetic_headline"
+    ]
+  },
+  {
+    "id": "paleta-463",
+    "name": "Paleta 463",
+    "colors": [
+      "#f8fafc",
+      "#94a3b8",
+      "#0a0b10",
+      "#242a3d",
+      "#a7f3d0"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_hero_terminal_code"
+    ]
+  },
+  {
+    "id": "paleta-464",
+    "name": "Paleta 464",
+    "colors": [
+      "#f8fafc",
+      "#94a3b8",
+      "#2a3147",
+      "#64748b",
+      "#f87171"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_layout_divider_sections"
+    ]
+  },
+  {
+    "id": "paleta-465",
+    "name": "Paleta 465",
+    "colors": [
+      "#f8fafc",
+      "#94a3b8",
+      "#2f374a",
+      "#141724",
+      "#cbd5e1"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_form_chip_multiselect"
+    ]
+  },
+  {
+    "id": "paleta-466",
+    "name": "Paleta 466",
+    "colors": [
+      "#f8fafc",
+      "#94a3b8",
+      "#ff6b1a",
+      "#2a3147",
+      "#1f2536"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_hero_split_image"
+    ]
+  },
+  {
+    "id": "paleta-467",
+    "name": "Paleta 467",
+    "colors": [
+      "#f8fafc",
+      "#94a3b8",
+      "#ff6b2c",
+      "#334155"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "hero_split_editorial"
+    ]
+  },
+  {
+    "id": "paleta-468",
+    "name": "Paleta 468",
+    "colors": [
+      "#f8fafc",
+      "#cbd5e1"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "card_glass_feature"
+    ]
+  },
+  {
+    "id": "paleta-469",
+    "name": "Paleta 469",
+    "colors": [
+      "#f8fafc",
+      "#cbd5e1",
+      "#111827",
+      "#1f2937",
+      "#38bdf8"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "starter_pricing_grid"
+    ]
+  },
+  {
+    "id": "paleta-470",
+    "name": "Paleta 470",
+    "colors": [
+      "#f8fafc",
+      "#cbd5e1",
+      "#475569",
+      "#60a5fa"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g6_nube"
+    ]
+  },
+  {
+    "id": "paleta-471",
+    "name": "Paleta 471",
+    "colors": [
+      "#f8fafc",
+      "#cbd5e1",
+      "#ff6b1a"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_typo_bold_banner"
+    ]
+  },
+  {
+    "id": "paleta-472",
+    "name": "Paleta 472",
+    "colors": [
+      "#f8fafc",
+      "#cbd5e1",
+      "#ff6b1a",
+      "#0c0d11"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g3_login_glass_card"
+    ]
+  },
+  {
+    "id": "paleta-473",
+    "name": "Paleta 473",
+    "colors": [
+      "#f8fafc",
+      "#cbd5e1",
+      "#ff6b2c"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "typo_dropcap_article"
+    ]
+  },
+  {
+    "id": "paleta-474",
+    "name": "Paleta 474",
+    "colors": [
+      "#f8fafc",
+      "#ff6b1a",
+      "#0c0d11"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g3_form_glass_contact"
+    ]
+  },
+  {
+    "id": "paleta-475",
+    "name": "Paleta 475",
+    "colors": [
+      "#f8fafc",
+      "#ff6b2c",
+      "#94a3b8"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_typo_vertical_label"
+    ]
+  },
+  {
+    "id": "paleta-476",
+    "name": "Paleta 476",
+    "colors": [
+      "#f8fafc",
+      "#ff8c5a"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "widget_countdown_timer"
+    ]
+  },
+  {
+    "id": "paleta-477",
+    "name": "Paleta 477",
+    "colors": [
+      "#f8fafc",
+      "#ff9a5c",
+      "#0c0d11"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g5_pricing_glass"
+    ]
+  },
+  {
+    "id": "paleta-478",
+    "name": "Paleta 478",
+    "colors": [
+      "#f8fafc",
+      "#ff9a5c",
+      "#ff6b1a",
+      "#0c0d11"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g5_input_glass"
+    ]
+  },
+  {
+    "id": "paleta-479",
+    "name": "Paleta 479",
+    "colors": [
+      "#f8fafc",
+      "#ff9a5c",
+      "#ff6b1a",
+      "#2a1204"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g5_glass_onboarding"
+    ]
+  },
+  {
+    "id": "paleta-480",
+    "name": "Paleta 480",
+    "colors": [
+      "#f8fafc",
+      "#ff9e3d",
+      "#2f374a",
+      "#ff6b1a",
+      "#64748b"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_form_range_dual"
+    ]
+  },
+  {
+    "id": "paleta-481",
+    "name": "Paleta 481",
+    "colors": [
+      "#f8fafc",
+      "#ffb37a",
+      "#cbd5e1",
+      "#e2e8f0",
+      "#ff6b1a"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g3_card_glass_price"
+    ]
+  },
+  {
+    "id": "paleta-482",
+    "name": "Paleta 482",
+    "colors": [
+      "#f8fafc",
+      "#ffb98a"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g5_spec_card"
+    ]
+  },
+  {
+    "id": "paleta-483",
+    "name": "Paleta 483",
+    "colors": [
+      "#f8fafc",
+      "#ffc59b",
+      "#ff9a5c",
+      "#ffd0a8"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g5_progress_glass"
+    ]
+  },
+  {
+    "id": "paleta-484",
+    "name": "Paleta 484",
+    "colors": [
+      "#f8fafc",
+      "#ffffff"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "typo_highlighted_underline"
+    ]
+  },
+  {
+    "id": "paleta-485",
+    "name": "Paleta 485",
+    "colors": [
+      "#facc15"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g3_avatar_brutalist_stamp"
+    ]
+  },
+  {
+    "id": "paleta-486",
+    "name": "Paleta 486",
+    "colors": [
+      "#faf7f2",
+      "#1c1917",
+      "#9a3412",
+      "#44403c"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g3_typo_editorial_serif"
+    ]
+  },
+  {
+    "id": "paleta-487",
+    "name": "Paleta 487",
+    "colors": [
+      "#faf7f2",
+      "#1c1917",
+      "#9a3412",
+      "#e7e5e4",
+      "#78716c"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g3_dash_editorial_table"
+    ]
+  },
+  {
+    "id": "paleta-488",
+    "name": "Paleta 488",
+    "colors": [
+      "#faf7f2",
+      "#1c1917",
+      "#d6d3d1",
+      "#a8a29e"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g3_form_editorial_newsletter"
+    ]
+  },
+  {
+    "id": "paleta-489",
+    "name": "Paleta 489",
+    "colors": [
+      "#faf7f2",
+      "#1c1917",
+      "#e7e5e4",
+      "#44403c",
+      "#d6d3d1"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g3_hero_editorial_cover"
+    ]
+  },
+  {
+    "id": "paleta-490",
+    "name": "Paleta 490",
+    "colors": [
+      "#faf7f2",
+      "#d6d3d1",
+      "#57534e",
+      "#9a3412"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g3_bar_editorial_minimal"
+    ]
+  },
+  {
+    "id": "paleta-491",
+    "name": "Paleta 491",
+    "colors": [
+      "#faf7f2",
+      "#e7e5e4",
+      "#1c1917",
+      "#44403c",
+      "#9a3412"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g3_layout_editorial_spread"
+    ]
+  },
+  {
+    "id": "paleta-492",
+    "name": "Paleta 492",
+    "colors": [
+      "#faf7f2",
+      "#e7e5e4",
+      "#1c1917",
+      "#9a3412",
+      "#57534e"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g3_card_editorial_article"
+    ]
+  },
+  {
+    "id": "paleta-493",
+    "name": "Paleta 493",
+    "colors": [
+      "#faf9ff",
+      "#4c1d95",
+      "#c4b5fd",
+      "#efeafd",
+      "#a5b4fc"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g3_dash_pastel_rings"
+    ]
+  },
+  {
+    "id": "paleta-494",
+    "name": "Paleta 494",
+    "colors": [
+      "#faf9ff",
+      "#fde2f3",
+      "#e0e7ff",
+      "#4c1d95"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g3_layout_masonry_pastel"
+    ]
+  },
+  {
+    "id": "paleta-495",
+    "name": "Paleta 495",
+    "colors": [
+      "#fafaf9",
+      "#f97316"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g3_btn_brutalist_slab"
+    ]
+  },
+  {
+    "id": "paleta-496",
+    "name": "Paleta 496",
+    "colors": [
+      "#fbbf24",
+      "#1a1a2e"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g3_btn_retro_pixel_press"
+    ]
+  },
+  {
+    "id": "paleta-497",
+    "name": "Paleta 497",
+    "colors": [
+      "#fbcfe8",
+      "#c7d2fe",
+      "#4c1d95"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g3_avatar_pastel_blob"
+    ]
+  },
+  {
+    "id": "paleta-498",
+    "name": "Paleta 498",
+    "colors": [
+      "#fbcfe8",
+      "#db2777",
+      "#3b0723"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g6_byte"
+    ]
+  },
+  {
+    "id": "paleta-499",
+    "name": "Paleta 499",
+    "colors": [
+      "#fca5a5",
+      "#f87171",
+      "#2a0707"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_btn_slide_danger"
+    ]
+  },
+  {
+    "id": "paleta-500",
+    "name": "Paleta 500",
+    "colors": [
+      "#fdba74",
+      "#b45309",
+      "#451a03",
+      "#78350f",
+      "#7c2d12"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g6_rusty"
+    ]
+  },
+  {
+    "id": "paleta-501",
+    "name": "Paleta 501",
+    "colors": [
+      "#fde047",
+      "#ca8a04",
+      "#422006",
+      "#f472b6",
+      "#be185d"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g6_piu"
+    ]
+  },
+  {
+    "id": "paleta-502",
+    "name": "Paleta 502",
+    "colors": [
+      "#fde2f3",
+      "#e0e7ff",
+      "#a78bfa",
+      "#4c1d95",
+      "#1e1b4b"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g3_login_pastel_split"
+    ]
+  },
+  {
+    "id": "paleta-503",
+    "name": "Paleta 503",
+    "colors": [
+      "#fde68a",
+      "#d97706",
+      "#451a03",
+      "#78350f",
+      "#fef08a"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g6_volt"
+    ]
+  },
+  {
+    "id": "paleta-504",
+    "name": "Paleta 504",
+    "colors": [
+      "#fde68a",
+      "#fbbf24"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "widget_alert_banner"
+    ]
+  },
+  {
+    "id": "paleta-505",
+    "name": "Paleta 505",
+    "colors": [
+      "#fdfbf4",
+      "#2b2a26",
+      "#86837a",
+      "#fffdf7",
+      "#ded7c5"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_hero_split_2"
+    ]
+  },
+  {
+    "id": "paleta-506",
+    "name": "Paleta 506",
+    "colors": [
+      "#fdfbf4",
+      "#a8452a",
+      "#2b2a26",
+      "#86837a"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_typo_kicker_2"
+    ]
+  },
+  {
+    "id": "paleta-507",
+    "name": "Paleta 507",
+    "colors": [
+      "#fdfbf4",
+      "#ded7c5",
+      "#2b2a26",
+      "#86837a",
+      "#a8452a"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_layout_split_4"
+    ]
+  },
+  {
+    "id": "paleta-508",
+    "name": "Paleta 508",
+    "colors": [
+      "#fdfbf4",
+      "#ded7c5",
+      "#86837a",
+      "#2b2a26",
+      "#a8452a"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_bar_minimal_4"
+    ]
+  },
+  {
+    "id": "paleta-509",
+    "name": "Paleta 509",
+    "colors": [
+      "#fdfbf4",
+      "#fffdf7",
+      "#2b2a26",
+      "#a8452a",
+      "#86837a"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_typo_stack_4"
+    ]
+  },
+  {
+    "id": "paleta-510",
+    "name": "Paleta 510",
+    "colors": [
+      "#fdfbf4",
+      "#fffdf7",
+      "#ded7c5",
+      "#2b2a26",
+      "#a8452a"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_layout_bento_2"
+    ]
+  },
+  {
+    "id": "paleta-511",
+    "name": "Paleta 511",
+    "colors": [
+      "#fdfbf7",
+      "#e6e0d4",
+      "#f3eee4",
+      "#2b2a26",
+      "#a89f8c"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g7_reader_article"
+    ]
+  },
+  {
+    "id": "paleta-512",
+    "name": "Paleta 512",
+    "colors": [
+      "#fecaca",
+      "#e11d48",
+      "#4c0519",
+      "#fb7185",
+      "#fda4af"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g6_bloom"
+    ]
+  },
+  {
+    "id": "paleta-513",
+    "name": "Paleta 513",
+    "colors": [
+      "#fed7aa",
+      "#c2410c",
+      "#431407"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g6_foxy"
+    ]
+  },
+  {
+    "id": "paleta-514",
+    "name": "Paleta 514",
+    "colors": [
+      "#fef08a",
+      "#ea580c",
+      "#431407",
+      "#9a3412"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g6_spark"
+    ]
+  },
+  {
+    "id": "paleta-515",
+    "name": "Paleta 515",
+    "colors": [
+      "#ff6b1a",
+      "#0c0d11",
+      "#cbd5e1"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g3_nav_glass_pill"
+    ]
+  },
+  {
+    "id": "paleta-516",
+    "name": "Paleta 516",
+    "colors": [
+      "#ff6b1a",
+      "#0e1424"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_btn_solid_1"
+    ]
+  },
+  {
+    "id": "paleta-517",
+    "name": "Paleta 517",
+    "colors": [
+      "#ff6b1a",
+      "#0e1424",
+      "#26365c"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_avatar_initials_1"
+    ]
+  },
+  {
+    "id": "paleta-518",
+    "name": "Paleta 518",
+    "colors": [
+      "#ff6b1a",
+      "#1b2030",
+      "#2f374a",
+      "#e2e8f0",
+      "#fca5a5"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_btn_stack_apk"
+    ]
+  },
+  {
+    "id": "paleta-519",
+    "name": "Paleta 519",
+    "colors": [
+      "#ff6b1a",
+      "#ff9e3d"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_btn_follow_toggle"
+    ]
+  },
+  {
+    "id": "paleta-520",
+    "name": "Paleta 520",
+    "colors": [
+      "#ff6b2c"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "btn_fab_extended_apk"
+    ]
+  },
+  {
+    "id": "paleta-521",
+    "name": "Paleta 521",
+    "colors": [
+      "#ff6b2c",
+      "#151824",
+      "#334155",
+      "#475569",
+      "#f8fafc"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "widget_modal_bottom_sheet"
+    ]
+  },
+  {
+    "id": "paleta-522",
+    "name": "Paleta 522",
+    "colors": [
+      "#ff6b2c",
+      "#a78bfa",
+      "#38bdf8",
+      "#94a3b8"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "typo_gradient_display"
+    ]
+  },
+  {
+    "id": "paleta-523",
+    "name": "Paleta 523",
+    "colors": [
+      "#ff6b2c",
+      "#ec4899",
+      "#7c3aed",
+      "#151824",
+      "#0c0d11"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "avatar_story_ring"
+    ]
+  },
+  {
+    "id": "paleta-524",
+    "name": "Paleta 524",
+    "colors": [
+      "#ff6b2c",
+      "#f8fafc",
+      "#94a3b8"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "typo_blockquote_accent"
+    ]
+  },
+  {
+    "id": "paleta-525",
+    "name": "Paleta 525",
+    "colors": [
+      "#ff6b2c",
+      "#f97316"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "btn_gradient_cta"
+    ]
+  },
+  {
+    "id": "paleta-526",
+    "name": "Paleta 526",
+    "colors": [
+      "#ff6b2c",
+      "#f97316",
+      "#34d399",
+      "#0c0d11",
+      "#f8fafc"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "avatar_online_status"
+    ]
+  },
+  {
+    "id": "paleta-527",
+    "name": "Paleta 527",
+    "colors": [
+      "#ff8b3d",
+      "#f1f2f6",
+      "#191b26",
+      "#9aa1b0"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g5_rounded_progress"
+    ]
+  },
+  {
+    "id": "paleta-528",
+    "name": "Paleta 528",
+    "colors": [
+      "#ff8c5a",
+      "#cbd5e1",
+      "#f8fafc",
+      "#38bdf8"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_typo_drop_cap"
+    ]
+  },
+  {
+    "id": "paleta-529",
+    "name": "Paleta 529",
+    "colors": [
+      "#ff8c5a",
+      "#f8fafc",
+      "#94a3b8",
+      "#141724",
+      "#ff6b1a"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_hero_pricing_teaser"
+    ]
+  },
+  {
+    "id": "paleta-530",
+    "name": "Paleta 530",
+    "colors": [
+      "#ff8c5a",
+      "#f8fafc",
+      "#cbd5e1"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "typo_editorial_serif"
+    ]
+  },
+  {
+    "id": "paleta-531",
+    "name": "Paleta 531",
+    "colors": [
+      "#ff8c5a",
+      "#ff6b2c"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_typo_hollow_outline"
+    ]
+  },
+  {
+    "id": "paleta-532",
+    "name": "Paleta 532",
+    "colors": [
+      "#ff9a5c",
+      "#ff6b1a",
+      "#0c0d11"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g5_nav_pill_glass"
+    ]
+  },
+  {
+    "id": "paleta-533",
+    "name": "Paleta 533",
+    "colors": [
+      "#ff9e3d",
+      "#94a3b8",
+      "#f8fafc",
+      "#2f374a",
+      "#171b28"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_hero_mobile_app"
+    ]
+  },
+  {
+    "id": "paleta-534",
+    "name": "Paleta 534",
+    "colors": [
+      "#ff9e3d",
+      "#cbd5e1",
+      "#f8fafc",
+      "#ff6b1a"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_card_coupon"
+    ]
+  },
+  {
+    "id": "paleta-535",
+    "name": "Paleta 535",
+    "colors": [
+      "#ff9e3d",
+      "#f8fafc",
+      "#94a3b8",
+      "#ff6b1a",
+      "#374151"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_hero_centered_badge"
+    ]
+  },
+  {
+    "id": "paleta-536",
+    "name": "Paleta 536",
+    "colors": [
+      "#ff9e3d",
+      "#ff6b1a",
+      "#38bdf8",
+      "#0ea5e9",
+      "#a78bfa"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g2_avatar_initials_gradient"
+    ]
+  },
+  {
+    "id": "paleta-537",
+    "name": "Paleta 537",
+    "colors": [
+      "#ffb27a",
+      "#ff6b1a",
+      "#2a1204"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g5_pill_soft"
+    ]
+  },
+  {
+    "id": "paleta-538",
+    "name": "Paleta 538",
+    "colors": [
+      "#ffc59b"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g5_glass_bottom_bar"
+    ]
+  },
+  {
+    "id": "paleta-539",
+    "name": "Paleta 539",
+    "colors": [
+      "#ffd400",
+      "#000000"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_btn_solid_2"
+    ]
+  },
+  {
+    "id": "paleta-540",
+    "name": "Paleta 540",
+    "colors": [
+      "#ffd400",
+      "#000000",
+      "#ffffff"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_avatar_initials_2"
+    ]
+  },
+  {
+    "id": "paleta-541",
+    "name": "Paleta 541",
+    "colors": [
+      "#fff5ec",
+      "#ffffff",
+      "#fdf1e6",
+      "#ffe6d2",
+      "#a34c0f"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g5_rounded_hero"
+    ]
+  },
+  {
+    "id": "paleta-542",
+    "name": "Paleta 542",
+    "colors": [
+      "#fffbe8",
+      "#4b4535",
+      "#a89b6f"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g5_rounded_note"
+    ]
+  },
+  {
+    "id": "paleta-543",
+    "name": "Paleta 543",
+    "colors": [
+      "#fffdf7",
+      "#2b2a26",
+      "#ded7c5",
+      "#86837a",
+      "#f4efe2"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_dash_table_4"
+    ]
+  },
+  {
+    "id": "paleta-544",
+    "name": "Paleta 544",
+    "colors": [
+      "#fffdf7",
+      "#ded7c5",
+      "#2b2a26",
+      "#86837a",
+      "#fdfbf4"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_hero_app_4"
+    ]
+  },
+  {
+    "id": "paleta-545",
+    "name": "Paleta 545",
+    "colors": [
+      "#fffdf7",
+      "#ded7c5",
+      "#86837a",
+      "#2b2a26"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_dash_chart_2"
+    ]
+  },
+  {
+    "id": "paleta-546",
+    "name": "Paleta 546",
+    "colors": [
+      "#fffdf7",
+      "#ded7c5",
+      "#86837a",
+      "#2b2a26",
+      "#16a34a"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_card_stat_2"
+    ]
+  },
+  {
+    "id": "paleta-547",
+    "name": "Paleta 547",
+    "colors": [
+      "#fffef9",
+      "#44403c",
+      "#fafaf9"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g3_hero_brutalist_manifesto"
+    ]
+  },
+  {
+    "id": "paleta-548",
+    "name": "Paleta 548",
+    "colors": [
+      "#fffef9",
+      "#a8a29e",
+      "#facc15"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g3_login_brutalist_form"
+    ]
+  },
+  {
+    "id": "paleta-549",
+    "name": "Paleta 549",
+    "colors": [
+      "#fffef9",
+      "#ef4444",
+      "#44403c",
+      "#fafaf9"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g3_widget_brutalist_alert"
+    ]
+  },
+  {
+    "id": "paleta-550",
+    "name": "Paleta 550",
+    "colors": [
+      "#fffef9",
+      "#f97316"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g3_layout_brutalist_grid"
+    ]
+  },
+  {
+    "id": "paleta-551",
+    "name": "Paleta 551",
+    "colors": [
+      "#ffffff",
+      "#000000",
+      "#d4d4d4",
+      "#ffd400"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_nav_tabs_4"
+    ]
+  },
+  {
+    "id": "paleta-552",
+    "name": "Paleta 552",
+    "colors": [
+      "#ffffff",
+      "#000000",
+      "#ffd400"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_btn_icon_4"
+    ]
+  },
+  {
+    "id": "paleta-553",
+    "name": "Paleta 553",
+    "colors": [
+      "#ffffff",
+      "#0a0a0a",
+      "#dcdcd8",
+      "#767676",
+      "#efefec"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_dash_table_1"
+    ]
+  },
+  {
+    "id": "paleta-554",
+    "name": "Paleta 554",
+    "colors": [
+      "#ffffff",
+      "#191b26",
+      "#ffe6d2",
+      "#ffd0a8",
+      "#a34c0f"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g5_soft_card"
+    ]
+  },
+  {
+    "id": "paleta-555",
+    "name": "Paleta 555",
+    "colors": [
+      "#ffffff",
+      "#2b1055",
+      "#7597de"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_login_card_3"
+    ]
+  },
+  {
+    "id": "paleta-556",
+    "name": "Paleta 556",
+    "colors": [
+      "#ffffff",
+      "#3d2c22",
+      "#e6d9cf",
+      "#8a7365",
+      "#efe6de"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_dash_table_2"
+    ]
+  },
+  {
+    "id": "paleta-557",
+    "name": "Paleta 557",
+    "colors": [
+      "#ffffff",
+      "#d3dee6",
+      "#1d2a33",
+      "#6b7f8c",
+      "#2563eb"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_widget_sheet_3"
+    ]
+  },
+  {
+    "id": "paleta-558",
+    "name": "Paleta 558",
+    "colors": [
+      "#ffffff",
+      "#d3dee6",
+      "#2563eb",
+      "#eef2f5",
+      "#1d2a33"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_login_split_3"
+    ]
+  },
+  {
+    "id": "paleta-559",
+    "name": "Paleta 559",
+    "colors": [
+      "#ffffff",
+      "#d3dee6",
+      "#6b7f8c",
+      "#1d2a33"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_dash_chart_3"
+    ]
+  },
+  {
+    "id": "paleta-560",
+    "name": "Paleta 560",
+    "colors": [
+      "#ffffff",
+      "#d3dee6",
+      "#6b7f8c",
+      "#2563eb",
+      "#e2e9ef"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_bar_badge_0"
+    ]
+  },
+  {
+    "id": "paleta-561",
+    "name": "Paleta 561",
+    "colors": [
+      "#ffffff",
+      "#d3dee6",
+      "#6b7f8c",
+      "#e2e9ef",
+      "#1d2a33"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_nav_steps_0"
+    ]
+  },
+  {
+    "id": "paleta-562",
+    "name": "Paleta 562",
+    "colors": [
+      "#ffffff",
+      "#d3dee6",
+      "#6b7f8c",
+      "#eef2f5",
+      "#1d2a33"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_form_grid_0"
+    ]
+  },
+  {
+    "id": "paleta-563",
+    "name": "Paleta 563",
+    "colors": [
+      "#ffffff",
+      "#d3dee6",
+      "#e2e9ef",
+      "#6b7f8c",
+      "#1d2a33"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_widget_log_0"
+    ]
+  },
+  {
+    "id": "paleta-564",
+    "name": "Paleta 564",
+    "colors": [
+      "#ffffff",
+      "#d3dee6",
+      "#eef2f5",
+      "#1d2a33",
+      "#6b7f8c"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_login_social_0"
+    ]
+  },
+  {
+    "id": "paleta-565",
+    "name": "Paleta 565",
+    "colors": [
+      "#ffffff",
+      "#d5e2cc",
+      "#22331f",
+      "#4f7a3a",
+      "#e3ecdd"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_dash_progress_0"
+    ]
+  },
+  {
+    "id": "paleta-566",
+    "name": "Paleta 566",
+    "colors": [
+      "#ffffff",
+      "#d5e2cc",
+      "#697d64",
+      "#22331f",
+      "#16a34a"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_layout_rows_2"
+    ]
+  },
+  {
+    "id": "paleta-567",
+    "name": "Paleta 567",
+    "colors": [
+      "#ffffff",
+      "#d5e2cc",
+      "#697d64",
+      "#4f7a3a"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_bar_tabs_0"
+    ]
+  },
+  {
+    "id": "paleta-568",
+    "name": "Paleta 568",
+    "colors": [
+      "#ffffff",
+      "#d5e2cc",
+      "#697d64",
+      "#4f7a3a",
+      "#22331f"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_dash_feed_2"
+    ]
+  },
+  {
+    "id": "paleta-569",
+    "name": "Paleta 569",
+    "colors": [
+      "#ffffff",
+      "#d5e2cc",
+      "#697d64",
+      "#4f7a3a",
+      "#e3ecdd"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_bar_badge_2"
+    ]
+  },
+  {
+    "id": "paleta-570",
+    "name": "Paleta 570",
+    "colors": [
+      "#ffffff",
+      "#d5e2cc",
+      "#697d64",
+      "#e3ecdd",
+      "#22331f"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_nav_steps_2"
+    ]
+  },
+  {
+    "id": "paleta-571",
+    "name": "Paleta 571",
+    "colors": [
+      "#ffffff",
+      "#d5e2cc",
+      "#697d64",
+      "#f2f6ef",
+      "#22331f"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_form_grid_2"
+    ]
+  },
+  {
+    "id": "paleta-572",
+    "name": "Paleta 572",
+    "colors": [
+      "#ffffff",
+      "#d5e2cc",
+      "#dc2626",
+      "#22331f",
+      "#697d64"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_widget_alert_0"
+    ]
+  },
+  {
+    "id": "paleta-573",
+    "name": "Paleta 573",
+    "colors": [
+      "#ffffff",
+      "#d5e2cc",
+      "#e3ecdd",
+      "#697d64",
+      "#22331f"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_widget_log_2"
+    ]
+  },
+  {
+    "id": "paleta-574",
+    "name": "Paleta 574",
+    "colors": [
+      "#ffffff",
+      "#d5e2cc",
+      "#f2f6ef",
+      "#22331f",
+      "#697d64"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_login_social_2"
+    ]
+  },
+  {
+    "id": "paleta-575",
+    "name": "Paleta 575",
+    "colors": [
+      "#ffffff",
+      "#dcdcd8",
+      "#0a0a0a",
+      "#767676",
+      "#f7f7f5"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_hero_app_1"
+    ]
+  },
+  {
+    "id": "paleta-576",
+    "name": "Paleta 576",
+    "colors": [
+      "#ffffff",
+      "#dcdcd8",
+      "#767676",
+      "#e11d48"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_bar_labels_4"
+    ]
+  },
+  {
+    "id": "paleta-577",
+    "name": "Paleta 577",
+    "colors": [
+      "#ffffff",
+      "#dcdcd8",
+      "#767676",
+      "#f7f7f5",
+      "#0a0a0a"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_form_stack_4"
+    ]
+  },
+  {
+    "id": "paleta-578",
+    "name": "Paleta 578",
+    "colors": [
+      "#ffffff",
+      "#e0e7ff",
+      "#2b1055",
+      "#7597de"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_hero_app_0"
+    ]
+  },
+  {
+    "id": "paleta-579",
+    "name": "Paleta 579",
+    "colors": [
+      "#ffffff",
+      "#e4e4e7",
+      "#d4d4d8",
+      "#111113",
+      "#6b7280"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_hero_eyebrow_2"
+    ]
+  },
+  {
+    "id": "paleta-580",
+    "name": "Paleta 580",
+    "colors": [
+      "#ffffff",
+      "#e6d9cf",
+      "#3d2c22",
+      "#8a7365",
+      "#f6f1ec"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_hero_app_2"
+    ]
+  },
+  {
+    "id": "paleta-581",
+    "name": "Paleta 581",
+    "colors": [
+      "#ffffff",
+      "#e6d9cf",
+      "#8a7365",
+      "#3d2c22"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_dash_chart_0"
+    ]
+  },
+  {
+    "id": "paleta-582",
+    "name": "Paleta 582",
+    "colors": [
+      "#ffffff",
+      "#e6d9cf",
+      "#8a7365",
+      "#3d2c22",
+      "#16a34a"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_card_stat_0"
+    ]
+  },
+  {
+    "id": "paleta-583",
+    "name": "Paleta 583",
+    "colors": [
+      "#ffffff",
+      "#e6d9cf",
+      "#8a7365",
+      "#e07a5f",
+      "#3d2c22"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_form_stepper_0"
+    ]
+  },
+  {
+    "id": "paleta-584",
+    "name": "Paleta 584",
+    "colors": [
+      "#ffffff",
+      "#e6d9cf",
+      "#e07a5f",
+      "#f6f1ec",
+      "#3d2c22"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_login_split_0"
+    ]
+  },
+  {
+    "id": "paleta-585",
+    "name": "Paleta 585",
+    "colors": [
+      "#ffffff",
+      "#f4f4f5",
+      "#d4d4d8",
+      "#6b7280",
+      "#111113"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g4_dash_kpis_0"
+    ]
+  },
+  {
+    "id": "paleta-586",
+    "name": "Paleta 586",
+    "colors": [
+      "#ffffff",
+      "#f7f8fb",
+      "#ffe6d2",
+      "#a34c0f",
+      "#9aa1b0"
+    ],
+    "designCount": 1,
+    "designIds": [
+      "g5_rounded_app_hero"
+    ]
+  }
+]
