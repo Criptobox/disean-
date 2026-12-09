@@ -252,7 +252,7 @@ fun UpdateDialog(
                 }
 
                 Text(
-                    text = "Se descarga dentro de la app · APK firmado con tu debug.keystore",
+                    text = "Se descarga dentro de la app · APK firmado con la clave generada por CI",
                     style = MaterialTheme.typography.labelSmall,
                     color = colors.textMuted
                 )
