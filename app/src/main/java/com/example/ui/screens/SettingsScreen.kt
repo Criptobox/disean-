@@ -64,10 +64,10 @@ enum class SettingsUpdateState {
 @Composable
 fun SettingsScreen(
     updateState: SettingsUpdateState,
-    availableUpdate: com.example.update.UpdateInfo?,
+    availableUpdate: com.example.update.AppUpdateInfo?,
     lastError: String? = null,
     onCheckUpdates: () -> Unit,
-    onDownloadUpdate: () -> Unit,
+    onDownloadUpdate: (com.example.update.AppUpdateInfo) -> Unit,
     onOpenDrawer: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
@@ -191,17 +191,17 @@ fun SettingsScreen(
                                         style = MaterialTheme.typography.titleSmall,
                                         color = colors.textPrimary
                                     )
-                                    if (update.releaseNotes.isNotBlank()) {
+                                    if (update.changelog.isNotEmpty()) {
                                         Spacer(modifier = Modifier.height(6.dp))
                                         Text(
-                                            text = update.releaseNotes,
+                                            text = update.changelog.joinToString("\n") { "• $it" },
                                             style = MaterialTheme.typography.bodySmall,
                                             color = colors.textSecondary
                                         )
                                     }
                                     Spacer(modifier = Modifier.height(10.dp))
                                     Button(
-                                        onClick = onDownloadUpdate,
+                                        onClick = { onDownloadUpdate(update) },
                                         modifier = Modifier.testTag("settings_download_update")
                                     ) {
                                         Icon(Icons.Default.CloudDownload, contentDescription = null)
@@ -249,7 +249,7 @@ fun SettingsScreen(
                 InfoLine("Aplicación", BuildConfig.APPLICATION_ID)
                 InfoLine("Actualizaciones", "Desde GitHub Releases (criptobox/disean-)")
                 InfoLine("Motor de IA", "Firebase AI (Gemini) — sin API key en la app")
-                InfoLine("Biblioteca local", "${StarterLibraryCatalog.designs.size} diseños · ${StarterLibraryCatalog.templates.size} plantillas · ${StarterLibraryCatalog.styles.size} estilos")
+                InfoLine("Biblioteca local", "${StarterLibraryCatalog.totalCount} diseños")
                 InfoLine("Motor de búsqueda", "Google Search (en servidor, nunca desde el teléfono)")
             }
         }
