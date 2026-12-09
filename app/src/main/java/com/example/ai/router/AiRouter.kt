@@ -1,6 +1,6 @@
 package com.example.ai.router
 
-import com.example.model.Role
+import com.example.model.AgentRole
 import kotlinx.coroutines.flow.Flow
 
 /** Estado de un intento dentro de la cadena de fallback. */
@@ -28,7 +28,7 @@ data class AiAttempt(
  */
 data class AiRequest(
     val agentLabel: String,
-    val role: Role,
+    val role: AgentRole,
     val prompt: String,
     val systemInstruction: String? = null,
     val priorWorkSummary: String? = null,
@@ -86,7 +86,7 @@ object AiHandoff {
      * en su configuracion; los de relevo reciben esta mas la peticion, que
      * ya describe el JSON esperado.
      */
-    fun systemInstructionFor(role: Role): String =
-        "Eres el agente ${role.displayName} de TallerUI, un creador de apps Android en el telefono. " +
+    fun systemInstructionFor(role: AgentRole): String =
+        "Eres el agente ${role.title} de TallerUI, un creador de apps Android en el telefono. " +
             "Responde unicamente con el JSON valido que pide la peticion, sin ningun texto fuera del JSON."
 }
