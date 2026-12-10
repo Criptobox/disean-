@@ -1,6 +1,9 @@
 package com.example.ui.screens
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -68,7 +71,11 @@ private enum class ClavesFiltro { TODOS, LISTOS, LOCAL }
  * - "Probar modelos" prueba cada modelo con una peticion minima y deja
  *   en la lista solo los que responden; los que fallan se ocultan y se
  *   muestra cuantos se ocultaron, para que nada desaparezca en silencio.
- * - "Probar" comprueba la conexion del proveedor con su primer modelo.
+ * - "Probar" comprueba la conexion del proveedor con su primer modelo. Sin clave, un proveedor con
+ *   modo anónimo (OpenCode Zen) lo intenta en modo anónimo y carga solo los
+ *   modelos "-free" del catálogo vivo; si exige clave, hay que crearla gratis
+ *   y pegarla. Gemini no usa la API de OpenAI: no muestra estos botones y se
+ *   prueba con la próxima respuesta del taller.
  * - Un proveedor sin clave o con la ultima prueba fallida queda marcado
  *   como no listo. El interruptor lo mete o lo saca de la cadena de
  *   fallback; la cadena en si no cambia: Gemini (Firebase) primero y
@@ -145,12 +152,15 @@ fun RouterSettingsSection() {
 
     fun estaListo(provider: ProviderDefinition): Boolean {
         if (!provider.needsUserKey) return true
+        if (provider.allowsAnonymous && !settings.hasKey(provider.id)) {
+            return testOkByProvider[provider.id] == true
+        }
         return settings.hasKey(provider.id) && (testOkByProvider[provider.id] == true)
     }
 
     fun estadoTexto(provider: ProviderDefinition): String {
         if (!provider.needsUserKey) return "Listo"
-        if (!settings.hasKey(provider.id)) return "Sin clave"
+        if (!settings.hasKey(provider.id)) return if (provider.allowsAnonymous) "Sin probar" else "Sin clave"
         if (!settings.hasProviderTest(provider.id)) return "Sin probar"
         return if (testOkByProvider[provider.id] == true) "Listo" else "Fallo la ultima prueba"
     }
@@ -182,18 +192,27 @@ fun RouterSettingsSection() {
 
     fun cargarModelos(provider: ProviderDefinition) {
         val key = settings.getKey(provider.id).orEmpty()
-        if (!provider.openAiCompatible || key.isBlank()) return
+        if (!provider.openAiCompatible || (key.isBlank() && !provider.allowsAnonymous)) return
         busy = "cargar:${provider.id}"
         scope.launch {
-            val list = client.fetchModels(provider, key, settings.getBaseUrl(provider))
+            val fetched = client.fetchModels(provider, key, settings.getBaseUrl(provider))
+            val list = if (key.isBlank()) fetched.filter { it.endsWith("-free") } else fetched
             if (list.isEmpty()) {
-                statusByProvider[provider.id] = "No se pudieron cargar los modelos. Revisa la clave y la URL de la API."
+                statusByProvider[provider.id] = if (key.isBlank()) {
+                    "El modo anónimo no devolvió modelos \"-free\". Si el proveedor exige clave, créala gratis y pégala aquí."
+                } else {
+                    "No se pudieron cargar los modelos. Revisa la clave y la URL de la API."
+                }
             } else {
                 settings.setFetchedModels(provider.id, list)
                 settings.clearTestedModels(provider.id)
                 modelsByProvider[provider.id] = list
                 hiddenByProvider[provider.id] = 0
-                statusByProvider[provider.id] = "Se cargaron ${list.size} modelos."
+                statusByProvider[provider.id] = if (key.isBlank()) {
+                    "Modo anónimo: ${list.size} modelos gratuitos (-free) del catálogo vivo."
+                } else {
+                    "Se cargaron ${list.size} modelos."
+                }
             }
             busy = ""
         }
@@ -201,10 +220,10 @@ fun RouterSettingsSection() {
 
     fun probarModelos(provider: ProviderDefinition) {
         val key = settings.getKey(provider.id).orEmpty()
-        if (!provider.openAiCompatible || key.isBlank()) return
+        if (!provider.openAiCompatible || (key.isBlank() && !provider.allowsAnonymous)) return
         busy = "probar-modelos:${provider.id}"
         scope.launch {
-            val candidates = modelosVisibles(provider)
+            val candidates = if (key.isBlank()) modelosVisibles(provider).filter { it.endsWith("-free") } else modelosVisibles(provider)
             val working = mutableListOf<String>()
             for (model in candidates) {
                 if (client.testModel(provider, model, key, settings.getBaseUrl(provider))) {
@@ -219,7 +238,11 @@ fun RouterSettingsSection() {
             settings.setProviderTestOk(provider.id, ok)
             testOkByProvider[provider.id] = ok
             statusByProvider[provider.id] = if (working.isEmpty()) {
-                "Ningun modelo respondio. Revisa la clave y la URL de la API."
+                if (key.isBlank()) {
+                    "Ningún modelo \"-free\" pasó la prueba anónima. Si el proveedor exige clave, créala gratis y pégala aquí."
+                } else {
+                    "Ningun modelo respondio. Revisa la clave y la URL de la API."
+                }
             } else {
                 "Solo quedan los modelos que funcionan: ${working.size} de ${candidates.size}. Se ocultaron $hidden que no respondieron."
             }
@@ -229,15 +252,31 @@ fun RouterSettingsSection() {
 
     fun probarProveedor(provider: ProviderDefinition) {
         val key = settings.getKey(provider.id).orEmpty()
-        if (!provider.openAiCompatible || key.isBlank()) return
+        if (!provider.openAiCompatible || (key.isBlank() && !provider.allowsAnonymous)) return
         busy = "probar:${provider.id}"
         scope.launch {
-            val first = modelosVisibles(provider).firstOrNull().orEmpty()
+            val first = if (key.isBlank()) {
+                val fetched = client.fetchModels(provider, key, settings.getBaseUrl(provider))
+                val free = fetched.filter { it.endsWith("-free") }
+                if (free.isNotEmpty()) {
+                    settings.setFetchedModels(provider.id, free)
+                    settings.clearTestedModels(provider.id)
+                    modelsByProvider[provider.id] = free
+                    hiddenByProvider[provider.id] = 0
+                }
+                free.firstOrNull().orEmpty()
+            } else {
+                modelosVisibles(provider).firstOrNull().orEmpty()
+            }
             val ok = first.isNotBlank() && client.testModel(provider, first, key, settings.getBaseUrl(provider))
             settings.setProviderTestOk(provider.id, ok)
             testOkByProvider[provider.id] = ok
             statusByProvider[provider.id] = if (ok) {
-                "Conexion correcta con ${provider.name} ($first)."
+                if (key.isBlank()) "Conexion correcta con ${provider.name} ($first) en modo anónimo." else "Conexion correcta con ${provider.name} ($first)."
+            } else if (key.isBlank() && first.isBlank()) {
+                "El modo anónimo no devolvió modelos \"-free\". Si el proveedor exige clave, créala gratis y pégala aquí."
+            } else if (key.isBlank()) {
+                "La prueba anónima falló. Si el proveedor exige clave para este modelo, créala gratis y pégala aquí."
             } else {
                 "La prueba fallo. Revisa la clave y la URL de la API."
             }
@@ -421,10 +460,10 @@ fun RouterSettingsSection() {
                         }
 
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            TextButton(
+                            if (provider.keyUrl.isNotBlank()) {                TextButton(
                                 onClick = { uriHandler.openUri(provider.keyUrl) },
                                 enabled = provider.keyUrl.isNotBlank(),
-                            ) { Text("Obtener clave") }
+                            ) { Text("Obtener clave") } }
                             TextButton(
                                 onClick = { uriHandler.openUri(provider.catalogUrl) },
                                 enabled = provider.catalogUrl.isNotBlank(),
