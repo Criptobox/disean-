@@ -37,6 +37,9 @@ data class ProviderDefinition(
     val catalogUrl: String = "",
     val keyPrefix: String = "",
     val isLocal: Boolean = false,
+    val allowsAnonymous: Boolean = false,
+    val badge: String = "",
+    val colorHex: Long = 0xFF888888,
 )
 
 /** Un paso de la cadena de fallback: proveedor + modelo concreto. */
@@ -60,12 +63,14 @@ object ProviderRegistry {
         name = "Gemini (Google AI Studio)",
         baseUrl = "https://generativelanguage.googleapis.com/v1beta",
         openAiCompatible = false,
-        freeTierNote = "Proveedor por defecto. Funciona con el Firebase AI ya configurado en la app; no pide clave al usuario.",
+        freeTierNote = "",
         models = listOf("gemini-3.8-flash"),
         needsUserKey = false,
-        description = "Gemini a traves del Firebase AI Logic ya configurado, sin clave propia.",
+        description = "Proveedor por defecto, ya configurado con Firebase AI; no necesita clave propia.",
         docsUrl = "https://ai.google.dev/gemini-api/docs",
         catalogUrl = "https://ai.google.dev/gemini-api/docs/models",
+        badge = "SIN CLAVE",
+        colorHex = 0xFF4285F4,
     )
 
     val GROQ = ProviderDefinition(
@@ -81,6 +86,7 @@ object ProviderRegistry {
         docsUrl = "https://console.groq.com/docs",
         catalogUrl = "https://console.groq.com/docs/models",
         keyPrefix = "gsk_",
+        colorHex = 0xFFF55036,
     )
 
     val CEREBRAS = ProviderDefinition(
@@ -96,6 +102,7 @@ object ProviderRegistry {
         docsUrl = "https://inference-docs.cerebras.ai/",
         catalogUrl = "https://inference-docs.cerebras.ai/models",
         keyPrefix = "csk-",
+        colorHex = 0xFFFFC107,
     )
 
     val MISTRAL = ProviderDefinition(
@@ -110,6 +117,7 @@ object ProviderRegistry {
         keyUrl = "https://console.mistral.ai/api-keys",
         docsUrl = "https://docs.mistral.ai/",
         catalogUrl = "https://docs.mistral.ai/getting-started/models/",
+        colorHex = 0xFFFFD800,
     )
 
     val GLM = ProviderDefinition(
@@ -124,6 +132,7 @@ object ProviderRegistry {
         keyUrl = "https://open.bigmodel.cn/usercenter/apikeys",
         docsUrl = "https://docs.bigmodel.cn/",
         catalogUrl = "https://docs.bigmodel.cn/api-reference/%E6%A8%A1%E5%9E%8B%E5%88%97%E8%A1%A8",
+        colorHex = 0xFF6366F1,
     )
 
     val NVIDIA = ProviderDefinition(
@@ -139,6 +148,7 @@ object ProviderRegistry {
         docsUrl = "https://docs.nvidia.com/nim/",
         catalogUrl = "https://build.nvidia.com/explore/discover",
         keyPrefix = "nvapi-",
+        colorHex = 0xFF76B900,
     )
 
     val KIMI = ProviderDefinition(
@@ -154,9 +164,27 @@ object ProviderRegistry {
         docsUrl = "https://platform.moonshot.ai/docs",
         catalogUrl = "https://platform.moonshot.ai/docs",
         keyPrefix = "sk-",
+        colorHex = 0xFF9CA3AF,
     )
 
-    val PROVIDERS: List<ProviderDefinition> = listOf(GEMINI, GROQ, CEREBRAS, MISTRAL, GLM, NVIDIA, KIMI)
+    val OPENCODE_ZEN = ProviderDefinition(
+        id = "opencode-zen",
+        name = "OpenCode Zen",
+        baseUrl = "https://opencode.ai/zen/v1",
+        openAiCompatible = true,
+        freeTierNote = "Modelos gratuitos «-free» sin clave en modo anónimo; con clave, todo el catálogo.",
+        models = emptyList(),
+        needsUserKey = true,
+        description = "Modelos gratuitos de OpenCode Zen, compatibles con la API de OpenAI.",
+        keyUrl = "https://opencode.ai/auth",
+        docsUrl = "https://opencode.ai/docs/console/models/",
+        catalogUrl = "https://opencode.ai/console/models",
+        allowsAnonymous = true,
+        badge = "1 CLAVE = TODO",
+        colorHex = 0xFF06B6D4,
+    )
+
+    val PROVIDERS: List<ProviderDefinition> = listOf(GEMINI, GROQ, CEREBRAS, MISTRAL, GLM, NVIDIA, KIMI, OPENCODE_ZEN)
 
     /** Lista completa de proveedores, en el orden en que se muestran en Claves. */
     val providers: List<ProviderDefinition> = PROVIDERS

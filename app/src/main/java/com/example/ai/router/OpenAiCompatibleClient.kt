@@ -18,6 +18,7 @@ import java.util.concurrent.TimeUnit
  *
  * La clave del usuario se envia solo como cabecera `Authorization: Bearer`
  * a ese proveedor y nunca se escribe en logs ni en el repositorio.
+ * Si no hay clave (modo anonimo), no se envia la cabecera `Authorization`.
  *
  * La pantalla Claves usa ademas [fetchModels] (`GET {baseUrl}/models`)
  * para cargar el catalogo del proveedor y [testModel] para probar cada
@@ -71,7 +72,7 @@ class OpenAiCompatibleClient(
         try {
             val request = Request.Builder()
                 .url(url)
-                .header("Authorization", "Bearer $apiKey")
+                .apply { if (apiKey.isNotBlank()) header("Authorization", "Bearer $apiKey") }
                 .get()
                 .build()
             httpClient.newCall(request).execute().use { response ->
@@ -143,7 +144,7 @@ class OpenAiCompatibleClient(
         }
         val request = Request.Builder()
             .url("${effectiveBaseUrl(provider, baseUrlOverride)}/chat/completions")
-            .header("Authorization", "Bearer $apiKey")
+            .apply { if (apiKey.isNotBlank()) header("Authorization", "Bearer $apiKey") }
             .header("Accept", "application/json")
             .post(body.toString().toRequestBody("application/json; charset=utf-8".toMediaType()))
             .build()

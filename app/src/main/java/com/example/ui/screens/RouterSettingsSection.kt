@@ -6,12 +6,14 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -346,7 +348,7 @@ fun RouterSettingsSection() {
                     onClick = {
                         chipSeleccionado = if (chipSeleccionado == provider.id) null else provider.id
                     },
-                    label = { Text(provider.name) },
+                    leadingIcon = { Box(modifier = Modifier.size(8.dp).background(Color(provider.colorHex), CircleShape)) }, label = { Text(provider.name) }, border = BorderStroke(if (chipSeleccionado == provider.id) 2.dp else 1.dp, if (chipSeleccionado == provider.id) Color(0xFFFF6B00) else colors.border),
                 )
             }
         }
@@ -376,12 +378,46 @@ fun RouterSettingsSection() {
                 Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(provider.name, color = colors.textPrimary, style = MaterialTheme.typography.titleMedium)
-                            Text(
-                                estadoTexto(provider),
-                                color = if (listo) MaterialTheme.colorScheme.primary else colors.textSecondary,
-                                style = MaterialTheme.typography.bodySmall,
-                            )
+                            Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(10.dp)
+                                .background(Color(provider.colorHex), CircleShape)
+                        )
+                        Text(provider.name, color = colors.textPrimary, style = MaterialTheme.typography.titleMedium)
+                    }
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            ) {
+                                if (provider.badge.isNotBlank()) {
+                                    Surface(
+                                        color = Color(0xFFFF6B00),
+                                        shape = RoundedCornerShape(4.dp),
+                                    ) {
+                                        Text(
+                                            provider.badge,
+                                            color = Color.White,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                        )
+                                    }
+                                }
+                                Surface(
+                                    color = if (listo) Color(0xFF2E7D32) else Color(0xFF616161),
+                                    shape = RoundedCornerShape(4.dp),
+                                ) {
+                                    Text(
+                                        if (listo) "LISTO" else estadoTexto(provider).uppercase(),
+                                        color = Color.White,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                    )
+                                }
+                            }
                         }
                         Text(
                             "Usos: ${usageCounts[provider.id] ?: 0}",
@@ -451,12 +487,7 @@ fun RouterSettingsSection() {
                             if (savedKeys[provider.id] == true) {
                                 Text("Clave guardada", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall)
                             }
-                        } else {
-                            Text(
-                                "No pide clave: usa el Firebase AI ya configurado en la app.",
-                                color = colors.textSecondary,
-                                style = MaterialTheme.typography.bodySmall,
-                            )
+                        // Sin clave: el proveedor ya viene configurado; la descripción de arriba lo dice.
                         }
 
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -474,7 +505,7 @@ fun RouterSettingsSection() {
                             ) { Text("Docs") }
                         }
 
-                        if (provider.openAiCompatible) {
+                        if (provider.openAiCompatible) { if (provider.allowsAnonymous) { Text("Pulsa «Probar» sin clave: lo intenta en modo anónimo y carga solo los «-free» del catálogo vivo; si exige clave, créala gratis y pégala aquí.", color = colors.textSecondary, style = MaterialTheme.typography.bodySmall) }
                             OutlinedTextField(
                                 value = baseUrlInputs[provider.id].orEmpty(),
                                 onValueChange = {
@@ -488,22 +519,22 @@ fun RouterSettingsSection() {
                             )
                         }
 
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (provider.openAiCompatible) { Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             OutlinedButton(
                                 onClick = { cargarModelos(provider) },
-                                enabled = provider.openAiCompatible && hasKey && busy.isEmpty(),
+                                enabled = (hasKey || provider.allowsAnonymous) && busy.isEmpty(),
                             ) {
                                 Text(if (busy == "cargar:${provider.id}") "Cargando..." else "Cargar modelos")
                             }
                             OutlinedButton(
                                 onClick = { probarModelos(provider) },
-                                enabled = provider.openAiCompatible && hasKey && busy.isEmpty(),
+                                enabled = (hasKey || provider.allowsAnonymous) && busy.isEmpty(),
                             ) {
                                 Text(if (busy == "probar-modelos:${provider.id}") "Probando..." else "Probar modelos")
                             }
-                            Button(
+                            } Button(modifier = Modifier.fillMaxWidth(),
                                 onClick = { probarProveedor(provider) },
-                                enabled = provider.openAiCompatible && hasKey && busy.isEmpty(),
+                                enabled = (hasKey || provider.allowsAnonymous) && busy.isEmpty(),
                             ) {
                                 Text(if (busy == "probar:${provider.id}") "Probando..." else "Probar")
                             }
