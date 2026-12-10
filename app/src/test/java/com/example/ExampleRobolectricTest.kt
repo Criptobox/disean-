@@ -76,7 +76,7 @@ class ExampleRobolectricTest {
   fun `read string from context`() {
     val context = ApplicationProvider.getApplicationContext<Context>()
     val appName = context.getString(R.string.app_name)
-    assertEquals("ForgeStudio", appName)
+    assertEquals("TallerUI", appName)
   }
 
   @Test
@@ -802,7 +802,7 @@ class ExampleRobolectricTest {
   @Test
   @Config(qualifiers = "w411dp-h915dp-xxhdpi")
   fun `expanded library catalog has at least 10 designs per category and supports search platform filter and canvas insert`() {
-    val allStarter = StarterLibraryCatalog.starterComponents
+    val allStarter = StarterLibraryCatalog.starterComponentsAll
     assertTrue("Expected at least 120 starter components", allStarter.size >= 120)
     assertEquals(allStarter.size, allStarter.map { it.id }.distinct().size)
 
