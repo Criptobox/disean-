@@ -532,7 +532,8 @@ fun RouterSettingsSection() {
                             ) {
                                 Text(if (busy == "probar-modelos:${provider.id}") "Probando..." else "Probar modelos")
                             }
-                            } Button(modifier = Modifier.fillMaxWidth(),
+                            }
+                            Button(modifier = Modifier.fillMaxWidth(),
                                 onClick = { probarProveedor(provider) },
                                 enabled = (hasKey || provider.allowsAnonymous) && busy.isEmpty(),
                             ) {
