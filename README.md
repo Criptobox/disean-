@@ -1,139 +1,122 @@
-<!-- Generado por actualizar-zip.sh: TallerUI v1.8 (versionCode 9) -->
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
-
 # TallerUI
 
-> **TallerUI** es un estudio móvil multi-agente: describes lo que quieres, seis agentes lo
-> diseñan y lo construyen, y todo sale de una biblioteca de **695 diseños** propios que también
-> puedes explorar a mano. Antes se llamaba ForgeStudio.
+**TallerUI** es un estudio móvil multi-agente: describes lo que quieres, seis agentes
+(Investigador, Arquitecto, Diseñador, Desarrollador, Revisor QA y Crítico) lo diseñan y lo
+construyen, y todo sale de una biblioteca de **695 diseños** propios que también puedes explorar
+a mano. Antes se llamaba ForgeStudio.
 
-## Novedades v1.7 — el equipo investiga y sabe más oficio
+- Versión actual: **1.9.3** (versionCode 14) — los cambios de cada versión viven en
+  [CHANGELOG.md](CHANGELOG.md), que es también de donde salen las notas de la release y el
+  `update.json` que lee la app.
+- El CI ejecuta los tests unitarios, compila el APK release con R8 y lo publica en cada push a
+  `main` firmado con la misma clave estable de siempre.
 
-El equipo ya no trabaja solo con lo que el modelo recuerda: **sale a mirar**.
+## Compilar
 
-- **Investigador** (rol nuevo, primero de la cadena). Antes de planificar, busca en la web
-  cómo es ese producto **hoy**: secciones que espera el usuario, elementos de confianza,
-  referencias reales. Su informe entra en el prompt del Arquitecto, del Diseñador y del
-  Crítico. Funciona con Google Search **del lado del servidor**: la app sigue sin guardar
-  ninguna clave nueva, y si la búsqueda falla o tarda, el proyecto sale igual.
-- **15 skills de diseño** (`DesignSkillsCatalog`) que se activan solas según la categoría y
-  el nivel de detalle: jerarquía tipográfica, contraste AA, móvil primero, estados
-  completos, ritmo de espaciado, microinteracciones, copy real, presupuesto de rendimiento…
-  Al proyecto se le pasan **entre 3 y 6**, no las 15: con pocas y concretas el modelo las
-  cumple; con todas, las ignora. El Crítico las recibe como lista de verificación y penaliza
-  las que se quedaron en el papel. Se ven en **Equipo de Agentes**, con su interruptor.
-- **La biblioteca se usa de verdad**: el Arquitecto recibe un **índice** del catálogo
-  (id, nombre, categoría, etiquetas) en lugar del código de 5 piezas, elige de 3 a 6 ids y el
-  Desarrollador recibe **el código solo de esas**. Más opciones visibles y menos tokens.
-- **El Investigador tiene su propio personaje**: retícula en el visor, lupa en el pecho, azul
-  frío y su tarjeta de radar en el escenario del taller.
+Requisitos: [Android Studio](https://developer.android.com/studio) con JDK 21 (el CI usa
+Temurin 21 y Gradle 9.3.1).
 
-Detalle técnico en `docs/CAMBIOS-APLICADOS.md` (Fase 15).
+```bash
+./gradlew :app:testDebugUnitTest  # tests unitarios
+./gradlew :app:assembleDebug      # APK de desarrollo
+./gradlew :app:assembleRelease    # APK release con R8 (lo que publica el CI)
+```
 
-## Novedades v1.6 — log de ejecuciones (reproducir sin gastar tokens)
-
-Cada vez que el equipo de agentes trabaja, queda grabado **paso a paso** en una pantalla nueva,
-**Ejecuciones** (menú lateral):
-
-- El **prompt exacto** que recibió cada agente y su **respuesta cruda**, antes de validar el JSON.
-- Los **fallos de esquema** con el texto completo que devolvió el modelo: ya no hace falta
-  relanzar una generación para saber qué pasó.
-- **Duración por agente**, estado global, y los diseños que eligió el Bibliotecario.
-- Botón para **copiar la traza entera** como texto plano (para pegar en un issue o comparar).
-- Se guarda en el dispositivo, se puede borrar, y se poda sola a los 30 días.
-
-La idea viene del log append-only de DeepSeek Harness, pero implementada en Kotlin y sin
-infraestructura: nada de servidores ni claves nuevas. Detalle en `docs/CAMBIOS-APLICADOS.md`
-(Fase 14).
+La firma es **una sola clave estable** para debug y release (`forgestudio.keystore`, y si no
+existe, `debug.keystore`): cada APK se instala encima del anterior sin desinstalar y sin perder
+proyectos. No publiques con otro keystore a menos que asumas romper la actualización in-place.
+Si existe el keystore de subida de AI Studio (`my-upload-key.jks` con `STORE_PASSWORD` y
+`KEY_PASSWORD` en el entorno), el tipo release usa ese en su lugar.
 
 ## Credenciales (leer antes de compilar)
 
 Este repo **no versiona `app/google-services.json`**: contiene la API key de Firebase y el
-repositorio es público. Para que los agentes funcionen necesitas tu propia copia:
+repositorio es público.
 
 1. Firebase Console ▸ Configuración del proyecto ▸ tus apps ▸ descarga `google-services.json`.
-2. Colócalo en `app/google-services.json` (git ya lo ignora).
-3. Compila. Si el archivo falta, la app **compila igual** y solo los agentes avisan de que
-   Firebase no está configurado; biblioteca, editor y exportación funcionan sin él.
+2. Colócalo en `app/google-services.json` (git ya lo ignora). La app compila igual sin él; solo
+   los agentes avisan de que Firebase no está configurado. Biblioteca, editor y exportación
+   funcionan sin Firebase.
+3. En GitHub Actions define los secretos:
+   - `GOOGLE_SERVICES_JSON_BASE64`: el archivo en base64.
+   - `DEBUG_KEYSTORE_BASE64`: el keystore estable en base64 (el que firma las versiones
+     instaladas).
 
-En GitHub Actions, define el secreto `GOOGLE_SERVICES_JSON` con el contenido del archivo y
-`RECAPTCHA_SITE_KEY` con la site key de App Check: el workflow los inyecta al compilar.
+### API keys de Firebase en Android
 
-> **Nota de seguridad:** la API key de Firebase de este proyecto estuvo versionada en commits
-> anteriores. Aunque se ha eliminado del árbol, **sigue en el historial de git**: hay que
-> rotarla en Google Cloud Console (APIs y servicios ▸ Credenciales) y restringir la nueva a
-> las apps Android del proyecto. Un `git filter-repo` limpia el historial, pero la rotación
-> es lo que de verdad cierra el agujero.
+Una API key de Firebase dentro de una app Android **no es un secreto clásico**: viaja en el APK
+y no se puede esconder. La protección real son otras dos cosas:
 
-## Novedades v1.4 — el nombre
+- **Restricciones de la clave** en Google Cloud Console (APIs y servicios ▸ Credenciales):
+  limitarla a las APIs del proyecto (Firebase AI Logic / Generative Language) y a las apps
+  Android por huella SHA-256 del keystore de firma.
+- **App Check** con reCAPTCHA Enterprise, con el enforcement activado solo cuando ya verifiques
+  que los agentes funcionan con él puesto.
 
-- **La app se llama TallerUI.** Launcher, ajustes, textos, tema, base de datos, preferencias y
-  URL base del WebView llevan el nombre nuevo; el `applicationId` no cambia, así que se
-  **actualiza encima** sin desinstalar y sin perder proyectos.
-- **Migración automática de datos**: `forgestudio_db` → `tallerui_db` (y `forge_updates` →
-  `tallerui_updates`) al abrir la primera vez. Nada que hacer a mano.
-- **95 piezas nuevas en la biblioteca** (total **695**): 25 de cristal real, 25 de esquinas muy
-  redondeadas, 25 avatares robot animados con personalidad y 20 pantallas completas de app móvil
-  en la nueva categoría «Pantallas de App».
-- Los nombres de la paleta (`ForgeOrange`…) y la firma del APK se quedan como están: son
-  internos y cambiarlos solo añadiría riesgo.
+> Nota histórica: la API key estuvo versionada en commits anteriores y sigue en el historial de
+> git. Rotarla en Google Cloud Console es recomendable, pero la mitigación efectiva es la
+> restricción + App Check de arriba, no la rotación por sí sola.
 
-## Novedades v1.2 — actualizaciones dentro de la app
+### Checklist de App Check (se hace en la consola, no en el código)
 
-- **Aviso de nueva versión al arrancar**: la app lee `update.json`, compara `versionCode` y muestra
-  un diálogo con las novedades.
-- **Descarga e instalación sin salir de la app** (`UpdateChecker` + `DownloadManager` + FileProvider),
-  con barra de progreso, reintento y permiso de "instalar apps desconocidas" gestionado.
-- **Pantalla Ajustes** con "Buscar actualizaciones" manual y la versión instalada.
-- El workflow publica el APK en una **release de GitHub** en cada push a `main`, que es lo que
-  consume `update.json`.
+El código ya tiene las dos ramas listas: builds `debug` usan `DebugAppCheckProviderFactory` (el
+token llega por adb como extra del Intent de arranque) y builds `release` usan
+`RecaptchaAppCheckProviderFactory` con `recaptcha_site_key`, que se inyecta al compilar con
+`RECAPTCHA_SITE_KEY` (variable de entorno o `-PRECAPTCHA_SITE_KEY=...`). El workflow aún no
+define ese secreto: si lo añades a Actions, la release publicada lo lleva.
 
-### Cómo funciona el ciclo de actualización
+1. Mira en Firebase Console si App Check tiene **enforcement** activado.
+2. Si no lo tiene, App Check no protege nada todavía: registra la app, añade la site key y
+   activa el enforcement cuando verifiques que todo sigue funcionando.
+3. Si lo tiene, un APK sin site key o con el provider de debug fallará: compila siempre con
+   `RECAPTCHA_SITE_KEY` definido.
 
-1. Cambias `versionCode`/`versionName` en `app/build.gradle.kts` y subes a `main`.
-2. El workflow compila y publica la release `vX.Y` con el APK dentro.
-3. Editas `update.json` con el nuevo `versionCode` y, si quieres, el changelog.
-4. Las apps instaladas lo detectan al abrir (o al pulsar en Ajustes) y ofrecen descargar.
+## Publicación y actualizaciones
 
-> El APK está firmado con el `debug.keystore`, así que Android solo lo actualiza si la versión
-> instalada se firmó con esa misma clave. Para publicar en Play Store hay que usar un keystore
-> de release y subir el AAB por la consola.
+1. Sube `versionCode`/`versionName` en `app/build.gradle.kts` y añade la sección nueva
+   **al principio** de `CHANGELOG.md` (`## <versión> (versionCode <n>)`) con viñetas `- `.
+2. Push a `main`: el workflow ejecuta los tests, compila `assembleRelease` con R8 y publica la
+   release `vX.Y.Z` con el APK y un `update.json` generado desde `CHANGELOG.md`.
+3. Las apps instaladas detectan la versión nueva al abrir y ofrecen descargarla e instalarla sin
+   salir de la app. La firma no cambia: no hay que desinstalar nada.
 
-## Novedades v1.1 — Biblioteca con miniaturas + agente Bibliotecario
+## Tests
 
-- **695 diseños** en 12 categorías clásicas (50 cada una) más «Pantallas de App» (20), distribuidos en
-  `PremiumDesignCatalog` (120), `DesignStyleCatalog` (60), `ExpandedDesignCatalog` (300),
-  `GlassAndRoundCatalog` (50: cristal real y esquinas muy redondeadas), `MascotAvatarsCatalog`
-  (25 avatares robot animados con personalidad) y `AppScreensCatalog` (20 pantallas completas de app móvil).
-- **Miniaturas vivas** en la biblioteca: cada tarjeta renderiza el HTML/CSS real del componente (`ui/components/LibraryThumbnail.kt`).
-- **Detalle** con código por pestañas, paleta extraída del CSS, nº de líneas y copiado de HTML+CSS+JS.
-- **Borrado seguro**: confirmación + soft delete + *Deshacer* en el snackbar + purga a 30 días.
-- **Agente Bibliotecario** (`ai/LibraryLibrarian.kt`): busca entre los 695 diseños con BM25 local (0 tokens) y los auto-adjunta al pipeline si no adjuntaste nada. Nueva pestaña **Agente IA** en la Biblioteca.
-- **Migración Room 2 → 3** que arregla la pérdida de `targetPlatform` / `variantTag` al guardar.
-- **Pestaña "Agente IA"** en la biblioteca + detalle con paleta, tokens y copiado de código.
-- **Borrado de proyectos con confirmación** (antes era irreversible al primer toque).
+El CI ejecuta `:app:testDebugUnitTest` **antes** de compilar el APK y falla si algún test falla.
+Cubierto hoy:
 
-Documentación de esta versión: [`docs/CAMBIOS-APLICADOS.md`](docs/CAMBIOS-APLICADOS.md) ·
-[`docs/PROPUESTA-MEJORAS.md`](docs/PROPUESTA-MEJORAS.md) ·
-prototipo navegable en [`docs/prototipo/biblioteca-miniaturas.html`](docs/prototipo/biblioteca-miniaturas.html).
+- **Migraciones de Room 1→5**: cada migración se ejecuta sobre el esquema anterior y se
+  comprueban las columnas nuevas (`TallerDatabaseMigrationTest`).
+- **Parseo de la respuesta de los agentes** (`AgentJsonParser`): JSON limpio, con vallas de
+  markdown (` ```json `) y con prosa alrededor.
+- **Parseo de `update.json`** (`UpdateChecker.parse`), con changelog como array y como string.
+- **Router multi-proveedor**: nota de traspaso (`AiHandoff`), parseo de la cadena
+  (`ChainEntry.parse`) y contrato de `RouterKeyStore`.
 
-## Run and deploy your AI Studio app
+Con `exportSchema = true`, el build exporta el esquema de Room a `app/schemas/`: compromete el
+JSON de cada versión nueva y los cambios de esquema se revisarán en el diff del PR. Pendiente:
+un set fijo de prompts con comprobaciones automáticas (QA determinista: contraste WCAG, toques
+de 44 px, overflow) para poder medir si un cambio de prompts mejora o empeora los resultados.
 
-This contains everything you need to run your app locally.
+## Seguridad
 
-View your app in AI Studio: https://ai.studio/apps/d446990d-fb33-4c7f-8690-623939900643
+- Las claves de API de proveedores (Groq, Cerebras, Mistral, GLM, NIM, Kimi) se guardan cifradas
+  con Android Keystore (`RouterKeyStore`). Si el Keystore no está disponible, las claves solo
+  viven en memoria durante la sesión: **nunca** se escriben en texto claro.
+- Las preferencias **no viajan en backups** (`backup_rules.xml` / `data_extraction_rules.xml`):
+  tras restaurar en otro móvil la clave maestra del Keystore no existe, así que guardarlas sería
+  inútil (cifradas) o un agujero (en claro). La base de datos de proyectos sí viaja.
+- El workflow no imprime longitud ni hash de ningún secreto, y los PRs de forks compilan con un
+  keystore efímero en vez de fallar (nada de esos builds se publica).
 
-## Run Locally
+## Hoja de ruta
 
-**Prerequisites:**  [Android Studio](https://developer.android.com/studio)
-
-
-1. Open Android Studio
-2. Select **Open** and choose the directory containing this project
-3. Allow Android Studio to fix any incompatibilities as it imports the project.
-4. Create a file named `.env` in the project directory and set `GEMINI_API_KEY` in that file to your Gemini API key (see `.env.example` for an example)
-5. Remove this line from the app's `build.gradle.kts` file: `signingConfig = signingConfigs.getByName("debugConfig")`
-6. Run the app on an emulator or physical device
-7. If you have already published your app in AI Studio, please [request upload key reset](https://support.google.com/googleplay/android-developer/answer/9842756#zippy=%2Crequest-an-upload-key-reset) in Google Play Console.
+- Medir tamaño del APK y arranque en frío con R8 activado, y verificar la release en un móvil
+  real antes de confiar en ella.
+- Mover los catálogos de diseños (695 piezas en Kotlin) a assets o seed de Room y eliminar el
+  duplicado `api/v1/designs.json` (1,1 MB que la app no lee): dos copias de lo mismo derivan.
+- Partir `StudioScreen` (3.392 líneas), `StudioViewModel` (1.176) y `MultiAgentOrchestrator`
+  (1.091) en piezas menores.
+- Historial de versiones dentro de la app (idea 2.1).
+- Actualizar dependencias viejas (Compose BOM 2024.09, okhttp 4.10) en una pasada separada,
+  validada por el CI.

@@ -582,7 +582,8 @@ class MultiAgentOrchestrator(
         if (devJsonText.isBlank()) {
             throw IllegalStateException("El Agente Desarrollador devolvió una respuesta vacía.")
         }
-        val devJson = JSONObject(devJsonText)
+        val devJson = AgentJsonParser.extract(devJsonText)
+            ?: throw IllegalStateException("El Agente Desarrollador no devolvió un JSON válido.")
         var htmlCode = devJson.optString("htmlCode", "")
         var cssCode = devJson.optString("cssCode", "")
         var jsCode = devJson.optString("jsCode", "")
@@ -871,7 +872,8 @@ class MultiAgentOrchestrator(
         }
         }
 
-        val devJson = JSONObject(accumulated.toString())
+        val devJson = AgentJsonParser.extract(accumulated.toString())
+            ?: throw IllegalStateException("El Agente Desarrollador no devolvió un JSON válido.")
         var htmlCode = devJson.optString("htmlCode", current.htmlCode).ifBlank { current.htmlCode }
         var cssCode = devJson.optString("cssCode", current.cssCode).ifBlank { current.cssCode }
         var jsCode = devJson.optString("jsCode", current.jsCode)
@@ -1016,13 +1018,13 @@ class MultiAgentOrchestrator(
             }
             // Se intenta parsear ANTES de anotar la respuesta: si falla, se registra
             // como fallo de esquema con el texto crudo, que es lo que hace útil el log.
-            val parsed = try {
-                JSONObject(rawText)
-            } catch (parseError: Exception) {
+            // El parser admite vallas de markdown y prosa alrededor del JSON.
+            val parsed = AgentJsonParser.extract(rawText)
+            if (parsed == null) {
                 runId?.let {
                     runRecorder?.event(
                         runId = it, kind = RunEventKind.SCHEMA_FAILED, role = role,
-                        payload = "JSON inválido de $agentLabel: ${parseError.message}\n\n$rawText",
+                        payload = "JSON inválido de $agentLabel:\n\n$rawText",
                         durationMillis = elapsed
                     )
                 }

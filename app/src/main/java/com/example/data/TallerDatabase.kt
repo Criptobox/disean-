@@ -247,7 +247,10 @@ interface StudioDao {
         AgentRunEventEntity::class
     ],
     version = 5,
-    exportSchema = false
+    // El build exporta el esquema a app/schemas/ (ksp room.schemaLocation):
+    // con los JSON en el repo se ven los cambios de esquema en cada PR y se
+    // pueden escribir tests de migración con MigrationTestHelper.
+    exportSchema = true
 )
 abstract class TallerDatabase : RoomDatabase() {
     abstract fun studioDao(): StudioDao
@@ -256,7 +259,9 @@ abstract class TallerDatabase : RoomDatabase() {
         @Volatile
         private var INSTANCE: TallerDatabase? = null
 
-        private val MIGRATION_1_2 = object : Migration(1, 2) {
+        // internal para que los tests de migración puedan ejecutarlos
+        // (TallerDatabaseMigrationTest) contra el esquema anterior de cada versión.
+        internal val MIGRATION_1_2 = object : Migration(1, 2) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("ALTER TABLE projects ADD COLUMN criticVerdict TEXT NOT NULL DEFAULT ''")
                 db.execSQL("ALTER TABLE projects ADD COLUMN criticScore INTEGER NOT NULL DEFAULT 0")
@@ -270,7 +275,7 @@ abstract class TallerDatabase : RoomDatabase() {
          * contador de uso y borrado recuperable. Antes esa metadata se perdía al guardar
          * un componente del catálogo (StudioRepository la forzaba a valores por defecto).
          */
-        private val MIGRATION_2_3 = object : Migration(2, 3) {
+        internal val MIGRATION_2_3 = object : Migration(2, 3) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("ALTER TABLE library_items ADD COLUMN targetPlatform TEXT NOT NULL DEFAULT 'WEB_AND_APK'")
                 db.execSQL("ALTER TABLE library_items ADD COLUMN variantTag TEXT NOT NULL DEFAULT ''")
@@ -286,7 +291,7 @@ abstract class TallerDatabase : RoomDatabase() {
          * Solo añade tablas; no toca nada de lo que ya existía, así que una
          * actualización no puede perder proyectos ni biblioteca.
          */
-        private val MIGRATION_3_4 = object : Migration(3, 4) {
+        internal val MIGRATION_3_4 = object : Migration(3, 4) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL(
                     """
@@ -334,7 +339,7 @@ abstract class TallerDatabase : RoomDatabase() {
          * (investigar sí, estilo automático), así que una actualización no cambia el
          * comportamiento de nadie hasta que la persona lo toque.
          */
-        private val MIGRATION_4_5 = object : Migration(4, 5) {
+        internal val MIGRATION_4_5 = object : Migration(4, 5) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL(
                     "ALTER TABLE agent_settings ADD COLUMN webResearchEnabled INTEGER NOT NULL DEFAULT 1"

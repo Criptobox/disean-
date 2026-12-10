@@ -1,21 +1,21 @@
-# Add project specific ProGuard rules here.
-# You can control the set of applied configuration files using the
-# proguardFiles setting in build.gradle.
+# Reglas de R8/ProGuard de TallerUI (release con isMinifyEnabled = true).
 #
-# For more details, see
-#   http://developer.android.com/guide/developing/tools/proguard.html
+# Las librerías principales (Firebase, Room, Compose, Tink/security-crypto)
+# traen sus reglas consumer dentro de sus AAR. Aquí solo va lo específico del
+# proyecto.
 
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
+# Trazas legibles si algo revienta en un móvil real: línea de código y archivo.
+-keepattributes SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile
 
-# Uncomment this to preserve the line number information for
-# debugging stack traces.
-#-keepattributes SourceFile,LineNumberTable
+# OkHttp puede usar Conscrypt/OpenJSSE/BouncyCastle si están en el classpath:
+# en Android no lo están y R8 avisaría; se silencia la advertencia.
+-dontwarn org.conscrypt.**
+-dontwarn org.openjsse.**
+-dontwarn org.bouncycastle.**
+-dontwarn org.slf4j.**
 
-# If you keep the line number information, uncomment this to
-# hide the original source file name.
-#-renamesourcefileattribute SourceFile
+# El recurso @string/recaptcha_site_key se busca por nombre en tiempo de
+# ejecución (AppCheckHelper usa resources.getIdentifier), así que el reductor
+# de recursos lo eliminaría si nadie lo referencia de forma estática.
+# Complemento de res/raw/keep.xml.

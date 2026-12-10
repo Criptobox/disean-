@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   build-apk:
-    name: Generar APK (Debug)
+    name: Tests + APK release (misma firma)
     runs-on: ubuntu-latest
 
     steps:
@@ -54,23 +54,35 @@ jobs:
             echo "Sin secreto de google-services.json; la compilación continúa sin Firebase"
           fi
 
-      - name: Restaurar debug.keystore para firmar el APK
+      # Firma: la MISMA clave estable con la que se publican las versiones
+      # instaladas, para que el APK release se instale encima del anterior sin
+      # desinstalar. En PRs de forks los secretos no están disponibles: se genera
+      # un keystore efímero solo para compilar y pasar los tests (nada de esos
+      # builds se publica). El secreto nunca se imprime ni se le calcula hash.
+      - name: Restaurar keystore de firma
         env:
           DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
+          EVENT_NAME: ${{ github.event_name }}
         run: |
           set -e
-          if [ -z $DEBUG_KEYSTORE_BASE64 ]; then
-            echo "::error::Falta el secreto de Actions DEBUG_KEYSTORE_BASE64. La compilacion no genera un keystore nuevo."
+          if [ -n "$DEBUG_KEYSTORE_BASE64" ]; then
+            printf '%s' "$DEBUG_KEYSTORE_BASE64" | base64 -d > debug.keystore
+            echo "Keystore estable restaurado desde el secreto."
+          elif [ "$EVENT_NAME" = "pull_request" ]; then
+            keytool -genkeypair -v \
+              -keystore debug.keystore -storepass android -alias androiddebugkey \
+              -keypass android -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=TallerUI CI efimero, O=CI, C=ES" >/dev/null 2>&1
+            echo "PR de fork sin acceso a secretos: keystore efímero generado (no se publica nada)."
+          else
+            echo "::error::Falta el secreto DEBUG_KEYSTORE_BASE64 (el keystore con el que firmas las versiones instaladas, en base64)."
             exit 1
           fi
-          echo "Longitud del secreto: ${#DEBUG_KEYSTORE_BASE64}"
-          echo -n $DEBUG_KEYSTORE_BASE64 | sha256sum
-          echo $DEBUG_KEYSTORE_BASE64 | base64 -d > debug.keystore
-          keytool -list -keystore debug.keystore -storepass android -alias androiddebugkey
+          keytool -list -keystore debug.keystore -storepass android -alias androiddebugkey >/dev/null
           cp debug.keystore app/debug.keystore
-          mkdir -p $HOME/.android
-          cp debug.keystore $HOME/.android/debug.keystore
-          ls -l debug.keystore app/debug.keystore
+          mkdir -p "$HOME/.android"
+          cp debug.keystore "$HOME/.android/debug.keystore"
+
       - name: Leer versión desde build.gradle.kts
         id: version
         run: |
@@ -80,32 +92,48 @@ jobs:
           echo "name=$NAME" >> "$GITHUB_OUTPUT"
           echo "Versión: $NAME (code $CODE)"
 
-      - name: Compilar APK instalable (assembleDebug)
+      - name: Ejecutar tests unitarios
         run: |
           set -o pipefail
-          gradle :app:assembleDebug --no-daemon --stacktrace 2>&1 | tee build.log
+          gradle :app:testDebugUnitTest --no-daemon --stacktrace 2>&1 | tee test.log
 
-      - name: Mostrar error real si falla la compilación
+      - name: Compilar APK release con R8 (misma firma estable)
+        run: |
+          set -o pipefail
+          gradle :app:assembleRelease --no-daemon --stacktrace 2>&1 | tee build.log
+
+      - name: Mostrar error real si fallan los tests o la compilación
         if: failure()
         run: |
-          echo "=== ERROR DE COMPILACIÓN (extraído de build.log) ==="
-          grep -iE 'error|failed|exception|What went wrong|Could not|Unresolved reference' build.log | head -n 100 || true
+          echo "=== ERRORES (test.log / build.log) ==="
+          grep -iE 'error|failed|exception|What went wrong|Could not|Unresolved reference|FAILED' test.log build.log 2>/dev/null | head -n 100 || true
           echo "=== FIN DEL ERROR ==="
 
+      # Notas de la release: la primera sección ## de CHANGELOG.md. Su primera
+      # viñeta alimenta el changelog del update.json que consume la app. El JSON
+      # se genera con jq para que sea siempre válido.
       - name: Preparar APK y update.json
+        env:
+          APK_VERSION_CODE: ${{ steps.version.outputs.code }}
+          APK_VERSION_NAME: ${{ steps.version.outputs.name }}
+          APK_URL: https://github.com/${{ github.repository }}/releases/latest/download/TallerUI-v${{ steps.version.outputs.name }}.apk
         run: |
           mkdir -p dist-apk
-          APK_NAME="TallerUI-v${{ steps.version.outputs.name }}.apk"
-          cp app/build/outputs/apk/debug/app-debug.apk "dist-apk/$APK_NAME"
-          cat > dist-apk/update.json <<EOF
+          APK_NAME="TallerUI-v$APK_VERSION_NAME.apk"
+          cp app/build/outputs/apk/release/app-release.apk "dist-apk/$APK_NAME"
           {
-            "versionCode": ${{ steps.version.outputs.code }},
-            "versionName": "${{ steps.version.outputs.name }}",
-            "apkUrl": "https://github.com/${{ github.repository }}/releases/latest/download/$APK_NAME",
-            "changelog": "TallerUI v${{ steps.version.outputs.name }}: corrección de la compilación y publicación de la versión 1.8.",
-            "mandatory": false
-          }
-          EOF
+            echo "## TallerUI v$APK_VERSION_NAME (versionCode $APK_VERSION_CODE)"
+            awk '/^## /{if (visto) exit; visto=1; next} visto' CHANGELOG.md
+          } > dist-apk/release-notes.md
+          CHANGELOG_LINE=$(grep -m1 '^- ' dist-apk/release-notes.md | sed 's/^- //')
+          if [ -z "$CHANGELOG_LINE" ]; then CHANGELOG_LINE="Correcciones de calidad y seguridad."; fi
+          jq -n \
+            --argjson code "$APK_VERSION_CODE" \
+            --arg name "$APK_VERSION_NAME" \
+            --arg url "$APK_URL" \
+            --arg changelog "$CHANGELOG_LINE" \
+            '{versionCode: $code, versionName: $name, apkUrl: $url, changelog: $changelog, mandatory: false}' \
+            > dist-apk/update.json
           echo "APK: $APK_NAME"
           cat dist-apk/update.json
 
@@ -116,6 +144,7 @@ jobs:
           path: |
             dist-apk/*.apk
             dist-apk/update.json
+            dist-apk/release-notes.md
           retention-days: 30
 
       - name: Publicar release
@@ -124,12 +153,7 @@ jobs:
         with:
           tag_name: v${{ steps.version.outputs.name }}
           name: TallerUI v${{ steps.version.outputs.name }}
-          body: |
-            ## TallerUI v${{ steps.version.outputs.name }}
-            APK de depuración firmado con el debug.keystore del repo.
-            - versionCode: ${{ steps.version.outputs.code }}
-            - versionName: ${{ steps.version.outputs.name }}
-            - update.json incluido para el comprobador de actualizaciones de la app.
+          body_path: dist-apk/release-notes.md
           files: |
             dist-apk/*.apk
             dist-apk/update.json

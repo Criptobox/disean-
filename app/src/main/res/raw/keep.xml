@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Recursos referenciados solo por nombre en tiempo de ejecución
+  (resources.getIdentifier), que el reductor de recursos (isShrinkResources)
+  no ve como usados y borraría.
+-->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@string/recaptcha_site_key" />

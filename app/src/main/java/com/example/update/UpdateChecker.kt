@@ -145,9 +145,12 @@ object UpdateChecker {
         val code = json.optInt("versionCode", 0)
         val apk = json.optString("apkUrl", "")
         if (code <= 0 || apk.isBlank()) return null
-        val changelog = json.optJSONArray("changelog")?.let { arr ->
+        // El changelog llega como array, pero el workflow también lo escribe como
+        // string: se aceptan los dos formatos para que el diálogo no salga vacío.
+        val changelog: List<String> = json.optJSONArray("changelog")?.let { arr ->
             (0 until arr.length()).mapNotNull { arr.optString(it, "").takeIf(String::isNotBlank) }
-        } ?: emptyList()
+        } ?: json.optString("changelog", "").takeIf(String::isNotBlank)?.let { listOf(it) }
+            ?: emptyList()
         AppUpdateInfo(
             versionCode = code,
             versionName = json.optString("versionName", code.toString()),

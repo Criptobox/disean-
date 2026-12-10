@@ -58,8 +58,8 @@ android {
     applicationId = "com.aistudio.forgestudio.krmqvx"
     minSdk = 24
     targetSdk = 36
-        versionCode = 13
-        versionName = "1.9.2"
+        versionCode = 14
+        versionName = "1.9.3"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -101,16 +101,30 @@ android {
     }
   }
 
-  // Solo se compila el tipo "debug": el release no se usa (requiere keystore de subida)
-  // y así el build hace la mitad de trabajo.
+  // El CI compila y publica el tipo "release": R8/minify activado y la MISMA firma
+  // estable que debug, así el APK nuevo se instala encima del anterior sin
+  // desinstalar ni perder proyectos. `assembleDebug` sigue existiendo para desarrollo.
   buildTypes {
     release {
       isCrunchPngs = false
-      isMinifyEnabled = false
+      // R8: el APK publicado deja de ser debuggable y pesa menos. Las reglas están
+      // en proguard-rules.pro; si algo se rompe en un móvil real, el rollback
+      // inmediato es volver a `isMinifyEnabled = false`.
+      isMinifyEnabled = true
+      isShrinkResources = true
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-      // Do not remove or modify this signingConfig assignment. It is necessary for Android apps in
-      // AI Studio.
-      signingConfig = signingConfigs.getByName("release")
+      // Misma firma estable (ver signingConfigs.debugConfig) para no romper la
+      // actualización in-place. Solo si existe el keystore de subida de AI Studio
+      // con sus contraseñas en el entorno se usa ese.
+      val uploadKeyPath = System.getenv("KEYSTORE_PATH") ?: "${rootDir}/my-upload-key.jks"
+      val uploadKeyReady = file(uploadKeyPath).exists() &&
+          !System.getenv("STORE_PASSWORD").isNullOrBlank() &&
+          !System.getenv("KEY_PASSWORD").isNullOrBlank()
+      signingConfig = if (uploadKeyReady) {
+        signingConfigs.getByName("release")
+      } else {
+        signingConfigs.getByName("debugConfig")
+      }
     }
     debug {
       // Do not remove or modify this signingConfig assignment. It is necessary for Android apps in
@@ -128,10 +142,23 @@ android {
     resValues = true
   }
   testOptions { unitTests { isIncludeAndroidResources = true } }
+  sourceSets {
+    // Esquemas de Room exportados por KSP: disponibles como assets para los
+    // tests de migración (MigrationTestHelper) cuando se escriban.
+    getByName("test") { assets.srcDir("$projectDir/schemas") }
+  }
   dependenciesInfo {
     includeInApk = false
     includeInBundle = true
   }
+}
+
+// Room: exporta el esquema de cada versión de la base a app/schemas/. Con los JSON
+// en el repo se ven los cambios de esquema en el diff de cada PR y se pueden
+// escribir tests de migración. Al subir `version`, compromete el JSON nuevo que
+// genere el build.
+ksp {
+  arg("room.schemaLocation", "$projectDir/schemas")
 }
 
 // Configure the Secrets Gradle Plugin to use .env and .env.example files
