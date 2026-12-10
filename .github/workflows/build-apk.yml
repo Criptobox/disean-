@@ -55,21 +55,22 @@ jobs:
           fi
 
       - name: Restaurar debug.keystore para firmar el APK
+        env:
+          DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
         run: |
-          if [ ! -f debug.keystore ] && [ -f debug.keystore.base64 ]; then
-            base64 -d debug.keystore.base64 > debug.keystore
-          elif [ ! -f debug.keystore ]; then
-            keytool -genkey -v \
-              -keystore debug.keystore \
-              -storepass android \
-              -alias androiddebugkey \
-              -keypass android \
-              -keyalg RSA \
-              -keysize 2048 \
-              -validity 10000 \
-              -dname "CN=Android Debug,O=Android,C=US"
+          set -e
+          if [ -z $DEBUG_KEYSTORE_BASE64 ]; then
+            echo "::error::Falta el secreto de Actions DEBUG_KEYSTORE_BASE64. La compilacion no genera un keystore nuevo."
+            exit 1
           fi
-
+          echo "Longitud del secreto: ${#DEBUG_KEYSTORE_BASE64}"
+          echo -n $DEBUG_KEYSTORE_BASE64 | sha256sum
+          echo $DEBUG_KEYSTORE_BASE64 | base64 -d > debug.keystore
+          keytool -list -keystore debug.keystore -storepass android -alias androiddebugkey
+          cp debug.keystore app/debug.keystore
+          mkdir -p $HOME/.android
+          cp debug.keystore $HOME/.android/debug.keystore
+          ls -l debug.keystore app/debug.keystore
       - name: Leer versión desde build.gradle.kts
         id: version
         run: |
