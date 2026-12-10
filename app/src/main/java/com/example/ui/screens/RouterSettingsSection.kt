@@ -1,14 +1,19 @@
 package com.example.ui.screens
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -68,7 +73,11 @@ private enum class ClavesFiltro { TODOS, LISTOS, LOCAL }
  * - "Probar modelos" prueba cada modelo con una peticion minima y deja
  *   en la lista solo los que responden; los que fallan se ocultan y se
  *   muestra cuantos se ocultaron, para que nada desaparezca en silencio.
- * - "Probar" comprueba la conexion del proveedor con su primer modelo.
+ * - "Probar" comprueba la conexion del proveedor con su primer modelo. Sin clave, un proveedor con
+ *   modo anónimo (OpenCode Zen) lo intenta en modo anónimo y carga solo los
+ *   modelos "-free" del catálogo vivo; si exige clave, hay que crearla gratis
+ *   y pegarla. Gemini no usa la API de OpenAI: no muestra estos botones y se
+ *   prueba con la próxima respuesta del taller.
  * - Un proveedor sin clave o con la ultima prueba fallida queda marcado
  *   como no listo. El interruptor lo mete o lo saca de la cadena de
  *   fallback; la cadena en si no cambia: Gemini (Firebase) primero y
@@ -145,12 +154,15 @@ fun RouterSettingsSection() {
 
     fun estaListo(provider: ProviderDefinition): Boolean {
         if (!provider.needsUserKey) return true
+        if (provider.allowsAnonymous && !settings.hasKey(provider.id)) {
+            return testOkByProvider[provider.id] == true
+        }
         return settings.hasKey(provider.id) && (testOkByProvider[provider.id] == true)
     }
 
     fun estadoTexto(provider: ProviderDefinition): String {
         if (!provider.needsUserKey) return "Listo"
-        if (!settings.hasKey(provider.id)) return "Sin clave"
+        if (!settings.hasKey(provider.id)) return if (provider.allowsAnonymous) "Sin probar" else "Sin clave"
         if (!settings.hasProviderTest(provider.id)) return "Sin probar"
         return if (testOkByProvider[provider.id] == true) "Listo" else "Fallo la ultima prueba"
     }
@@ -182,18 +194,27 @@ fun RouterSettingsSection() {
 
     fun cargarModelos(provider: ProviderDefinition) {
         val key = settings.getKey(provider.id).orEmpty()
-        if (!provider.openAiCompatible || key.isBlank()) return
+        if (!provider.openAiCompatible || (key.isBlank() && !provider.allowsAnonymous)) return
         busy = "cargar:${provider.id}"
         scope.launch {
-            val list = client.fetchModels(provider, key, settings.getBaseUrl(provider))
+            val fetched = client.fetchModels(provider, key, settings.getBaseUrl(provider))
+            val list = if (key.isBlank()) fetched.filter { it.endsWith("-free") } else fetched
             if (list.isEmpty()) {
-                statusByProvider[provider.id] = "No se pudieron cargar los modelos. Revisa la clave y la URL de la API."
+                statusByProvider[provider.id] = if (key.isBlank()) {
+                    "El modo anónimo no devolvió modelos \"-free\". Si el proveedor exige clave, créala gratis y pégala aquí."
+                } else {
+                    "No se pudieron cargar los modelos. Revisa la clave y la URL de la API."
+                }
             } else {
                 settings.setFetchedModels(provider.id, list)
                 settings.clearTestedModels(provider.id)
                 modelsByProvider[provider.id] = list
                 hiddenByProvider[provider.id] = 0
-                statusByProvider[provider.id] = "Se cargaron ${list.size} modelos."
+                statusByProvider[provider.id] = if (key.isBlank()) {
+                    "Modo anónimo: ${list.size} modelos gratuitos (-free) del catálogo vivo."
+                } else {
+                    "Se cargaron ${list.size} modelos."
+                }
             }
             busy = ""
         }
@@ -201,10 +222,10 @@ fun RouterSettingsSection() {
 
     fun probarModelos(provider: ProviderDefinition) {
         val key = settings.getKey(provider.id).orEmpty()
-        if (!provider.openAiCompatible || key.isBlank()) return
+        if (!provider.openAiCompatible || (key.isBlank() && !provider.allowsAnonymous)) return
         busy = "probar-modelos:${provider.id}"
         scope.launch {
-            val candidates = modelosVisibles(provider)
+            val candidates = if (key.isBlank()) modelosVisibles(provider).filter { it.endsWith("-free") } else modelosVisibles(provider)
             val working = mutableListOf<String>()
             for (model in candidates) {
                 if (client.testModel(provider, model, key, settings.getBaseUrl(provider))) {
@@ -219,7 +240,11 @@ fun RouterSettingsSection() {
             settings.setProviderTestOk(provider.id, ok)
             testOkByProvider[provider.id] = ok
             statusByProvider[provider.id] = if (working.isEmpty()) {
-                "Ningun modelo respondio. Revisa la clave y la URL de la API."
+                if (key.isBlank()) {
+                    "Ningún modelo \"-free\" pasó la prueba anónima. Si el proveedor exige clave, créala gratis y pégala aquí."
+                } else {
+                    "Ningun modelo respondio. Revisa la clave y la URL de la API."
+                }
             } else {
                 "Solo quedan los modelos que funcionan: ${working.size} de ${candidates.size}. Se ocultaron $hidden que no respondieron."
             }
@@ -229,15 +254,31 @@ fun RouterSettingsSection() {
 
     fun probarProveedor(provider: ProviderDefinition) {
         val key = settings.getKey(provider.id).orEmpty()
-        if (!provider.openAiCompatible || key.isBlank()) return
+        if (!provider.openAiCompatible || (key.isBlank() && !provider.allowsAnonymous)) return
         busy = "probar:${provider.id}"
         scope.launch {
-            val first = modelosVisibles(provider).firstOrNull().orEmpty()
+            val first = if (key.isBlank()) {
+                val fetched = client.fetchModels(provider, key, settings.getBaseUrl(provider))
+                val free = fetched.filter { it.endsWith("-free") }
+                if (free.isNotEmpty()) {
+                    settings.setFetchedModels(provider.id, free)
+                    settings.clearTestedModels(provider.id)
+                    modelsByProvider[provider.id] = free
+                    hiddenByProvider[provider.id] = 0
+                }
+                free.firstOrNull().orEmpty()
+            } else {
+                modelosVisibles(provider).firstOrNull().orEmpty()
+            }
             val ok = first.isNotBlank() && client.testModel(provider, first, key, settings.getBaseUrl(provider))
             settings.setProviderTestOk(provider.id, ok)
             testOkByProvider[provider.id] = ok
             statusByProvider[provider.id] = if (ok) {
-                "Conexion correcta con ${provider.name} ($first)."
+                if (key.isBlank()) "Conexion correcta con ${provider.name} ($first) en modo anónimo." else "Conexion correcta con ${provider.name} ($first)."
+            } else if (key.isBlank() && first.isBlank()) {
+                "El modo anónimo no devolvió modelos \"-free\". Si el proveedor exige clave, créala gratis y pégala aquí."
+            } else if (key.isBlank()) {
+                "La prueba anónima falló. Si el proveedor exige clave para este modelo, créala gratis y pégala aquí."
             } else {
                 "La prueba fallo. Revisa la clave y la URL de la API."
             }
@@ -307,7 +348,7 @@ fun RouterSettingsSection() {
                     onClick = {
                         chipSeleccionado = if (chipSeleccionado == provider.id) null else provider.id
                     },
-                    label = { Text(provider.name) },
+                    leadingIcon = { Box(modifier = Modifier.size(8.dp).background(Color(provider.colorHex), CircleShape)) }, label = { Text(provider.name) }, border = BorderStroke(if (chipSeleccionado == provider.id) 2.dp else 1.dp, if (chipSeleccionado == provider.id) Color(0xFFFF6B00) else colors.border),
                 )
             }
         }
@@ -337,12 +378,46 @@ fun RouterSettingsSection() {
                 Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(provider.name, color = colors.textPrimary, style = MaterialTheme.typography.titleMedium)
-                            Text(
-                                estadoTexto(provider),
-                                color = if (listo) MaterialTheme.colorScheme.primary else colors.textSecondary,
-                                style = MaterialTheme.typography.bodySmall,
-                            )
+                            Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(10.dp)
+                                .background(Color(provider.colorHex), CircleShape)
+                        )
+                        Text(provider.name, color = colors.textPrimary, style = MaterialTheme.typography.titleMedium)
+                    }
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            ) {
+                                if (provider.badge.isNotBlank()) {
+                                    Surface(
+                                        color = Color(0xFFFF6B00),
+                                        shape = RoundedCornerShape(4.dp),
+                                    ) {
+                                        Text(
+                                            provider.badge,
+                                            color = Color.White,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                        )
+                                    }
+                                }
+                                Surface(
+                                    color = if (listo) Color(0xFF2E7D32) else Color(0xFF616161),
+                                    shape = RoundedCornerShape(4.dp),
+                                ) {
+                                    Text(
+                                        if (listo) "LISTO" else estadoTexto(provider).uppercase(),
+                                        color = Color.White,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                    )
+                                }
+                            }
                         }
                         Text(
                             "Usos: ${usageCounts[provider.id] ?: 0}",
@@ -412,19 +487,14 @@ fun RouterSettingsSection() {
                             if (savedKeys[provider.id] == true) {
                                 Text("Clave guardada", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall)
                             }
-                        } else {
-                            Text(
-                                "No pide clave: usa el Firebase AI ya configurado en la app.",
-                                color = colors.textSecondary,
-                                style = MaterialTheme.typography.bodySmall,
-                            )
+                        // Sin clave: el proveedor ya viene configurado; la descripción de arriba lo dice.
                         }
 
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            TextButton(
+                            if (provider.keyUrl.isNotBlank()) {                TextButton(
                                 onClick = { uriHandler.openUri(provider.keyUrl) },
                                 enabled = provider.keyUrl.isNotBlank(),
-                            ) { Text("Obtener clave") }
+                            ) { Text("Obtener clave") } }
                             TextButton(
                                 onClick = { uriHandler.openUri(provider.catalogUrl) },
                                 enabled = provider.catalogUrl.isNotBlank(),
@@ -435,7 +505,7 @@ fun RouterSettingsSection() {
                             ) { Text("Docs") }
                         }
 
-                        if (provider.openAiCompatible) {
+                        if (provider.openAiCompatible) { if (provider.allowsAnonymous) { Text("Pulsa «Probar» sin clave: lo intenta en modo anónimo y carga solo los «-free» del catálogo vivo; si exige clave, créala gratis y pégala aquí.", color = colors.textSecondary, style = MaterialTheme.typography.bodySmall) }
                             OutlinedTextField(
                                 value = baseUrlInputs[provider.id].orEmpty(),
                                 onValueChange = {
@@ -449,22 +519,23 @@ fun RouterSettingsSection() {
                             )
                         }
 
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (provider.openAiCompatible) { Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             OutlinedButton(
                                 onClick = { cargarModelos(provider) },
-                                enabled = provider.openAiCompatible && hasKey && busy.isEmpty(),
+                                enabled = (hasKey || provider.allowsAnonymous) && busy.isEmpty(),
                             ) {
                                 Text(if (busy == "cargar:${provider.id}") "Cargando..." else "Cargar modelos")
                             }
                             OutlinedButton(
                                 onClick = { probarModelos(provider) },
-                                enabled = provider.openAiCompatible && hasKey && busy.isEmpty(),
+                                enabled = (hasKey || provider.allowsAnonymous) && busy.isEmpty(),
                             ) {
                                 Text(if (busy == "probar-modelos:${provider.id}") "Probando..." else "Probar modelos")
                             }
-                            Button(
+                            }
+                            Button(modifier = Modifier.fillMaxWidth(),
                                 onClick = { probarProveedor(provider) },
-                                enabled = provider.openAiCompatible && hasKey && busy.isEmpty(),
+                                enabled = (hasKey || provider.allowsAnonymous) && busy.isEmpty(),
                             ) {
                                 Text(if (busy == "probar:${provider.id}") "Probando..." else "Probar")
                             }
