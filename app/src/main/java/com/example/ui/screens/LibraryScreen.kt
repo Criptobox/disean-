@@ -123,7 +123,7 @@ fun LibraryScreen(
     onInsertTemplate: (PageTemplate) -> Unit = {},
     onInsertToCanvas: (LibraryComponent) -> Unit = {},
     onOpenDrawer: (() -> Unit)? = null,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
     onUseBlocksInStudio: (List<LibraryComponent>) -> Unit = { blocks -> blocks.forEach(onUseInStudio) },
     onOpenIdea: () -> Unit = {},
     onOpenProjects: () -> Unit = {},
@@ -192,7 +192,7 @@ fun LegacyLibraryScreen(
     onInsertTemplate: (PageTemplate) -> Unit = {},
     onInsertToCanvas: (LibraryComponent) -> Unit = {},
     onOpenDrawer: (() -> Unit)? = null,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
     initialTab: Int = 0,
 ) {
     val colors = StudioTheme.colors

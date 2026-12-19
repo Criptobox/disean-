@@ -3,6 +3,7 @@ package com.example.ui.screens
 import android.content.Context
 import com.example.model.LibraryCategory
 import com.example.model.LibraryComponent
+import com.example.model.LibrarySource
 import java.text.Normalizer
 import org.json.JSONArray
 import org.json.JSONObject
@@ -165,7 +166,7 @@ object CreamLibraryLogic {
                 jsSnippet = item.optString("js", base?.jsSnippet ?: ""),
                 targetPlatform = item.optString("targetPlatform", base?.targetPlatform ?: "web"),
                 variantTag = item.optString("variantTag", base?.variantTag ?: ""),
-                source = base?.source ?: "starter",
+                source = base?.source ?: LibrarySource.CATALOG,
                 isFavorite = base?.isFavorite ?: false,
                 usageCount = base?.usageCount ?: 0,
             )

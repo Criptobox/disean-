@@ -478,7 +478,7 @@ private fun DesignDetailSheet(
                 LibraryThumbnail(
                     component = design.component,
                     modifier = Modifier.fillMaxSize(),
-                    interactive = true,
+                    
                     backgroundHex = CreamLibraryLogic.PREVIEW_BG_HEX,
                     extraCss = CreamLibraryLogic.blockCss(design.component, tone, selection.style),
                 )
