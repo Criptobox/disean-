@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import android.content.Context
+import com.example.model.ComponentTargetPlatform
 import com.example.model.LibraryCategory
 import com.example.model.LibraryComponent
 import com.example.model.LibrarySource
@@ -164,7 +165,7 @@ object CreamLibraryLogic {
                 htmlSnippet = item.optString("html", base?.htmlSnippet ?: ""),
                 cssSnippet = item.optString("css", base?.cssSnippet ?: ""),
                 jsSnippet = item.optString("js", base?.jsSnippet ?: ""),
-                targetPlatform = item.optString("targetPlatform", base?.targetPlatform ?: "web"),
+                targetPlatform = runCatching { ComponentTargetPlatform.valueOf(item.optString("targetPlatform")) }.getOrNull() ?: base?.targetPlatform ?: ComponentTargetPlatform.WEB_AND_APK,
                 variantTag = item.optString("variantTag", base?.variantTag ?: ""),
                 source = base?.source ?: LibrarySource.CATALOG,
                 isFavorite = base?.isFavorite ?: false,

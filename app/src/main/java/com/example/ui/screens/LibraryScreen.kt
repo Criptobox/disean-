@@ -132,7 +132,7 @@ fun LibraryScreen(
     val tab = legacyTab
     if (tab == null) {
         CreamLibraryScreen(
-            fallbackComponents = StarterLibraryCatalog.components,
+            fallbackComponents = StarterLibraryCatalog.starterComponentsAll,
             onOpenDrawer = { onOpenDrawer?.invoke() },
             onOpenLegacy = { legacyTab = it },
             onUseBlocks = onUseBlocksInStudio,
