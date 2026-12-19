@@ -4,6 +4,13 @@ Las notas de cada release salen de aquí: el workflow toma la primera sección `
 la release, y su primera viñeta `-` alimenta el changelog del `update.json` que lee la app. Al
 publicar una versión nueva, añade la sección al principio.
 
+## 1.9.4 (versionCode 15) — 2026-12-19
+
+- Nueva biblioteca TallerUI en crema: 695 diseños y 13 categorías del catálogo enriquecido empaquetado en el APK (api/v1 como assets, sin depender de GitHub en tiempo de ejecución), con búsqueda por nombre y etiquetas, pestaña de favoritos persistentes y conteos reales por categoría.
+- Color por bloque: tonos sólidos (Crema, Coral, Salvia, Cielo, Rosa, Lavanda, Grafito) y degradados (Atardecer, Océano, Bosque, Uva, Oro, Medianoche) que pintan el bloque y su código, nunca el fondo crema de la vista previa; estilos Pastilla, Isla y Recta.
+- Detalle de cada diseño con vista previa en vivo, etiquetas, código CSS con el tono y radio elegidos, copiar código y usar el bloque en el chat del taller; sección Tu combinación y barra inferior flotante.
+- Plantillas, Mis piezas y el bibliotecario BM25 siguen disponibles desde el botón de filtros de la biblioteca.
+
 ## 1.9.3 (versionCode 14) — 2026-12-10
 
 - El CI compila y publica `assembleRelease` con R8/minify firmado con el mismo keystore estable: el APK deja de ser debuggable y se instala encima del anterior sin desinstalar.

@@ -52,21 +52,21 @@ fun LibraryThumbnail(
     modifier: Modifier = Modifier,
     cornerRadius: Dp = 12.dp,
     renderWidthDp: Float = 390f
-) {
+, backgroundHex: String = "#0C0D11", extraCss: String = "") {
     val context = LocalContext.current
     // Las pantallas completas de app miden 560 px de alto: se recortan desde arriba
     // (como una miniatura de Figma) en vez de centrarse, para que se vea la cabecera.
     val isAppScreen = remember(component.id) {
         runCatching { component.parsedCategory() == LibraryCategory.APP_SCREENS }.getOrDefault(false)
     }
-    val htmlDocument = remember(component.id, component.htmlSnippet, component.cssSnippet, isAppScreen) {
-        thumbnailDocument(component, isAppScreen)
+    val htmlDocument = remember(component.id, component.htmlSnippet, component.cssSnippet, isAppScreen, backgroundHex, extraCss) {
+        thumbnailDocument(component, isAppScreen, backgroundHex, extraCss)
     }
 
     BoxWithConstraints(
         modifier = modifier
             .clip(RoundedCornerShape(cornerRadius))
-            .background(Color(0xFF0C0D11)),
+            .background(Color(AndroidColor.parseColor(backgroundHex))),
         contentAlignment = Alignment.Center
     ) {
         val cardWidthDp = if (maxWidth.value.isFinite() && maxWidth.value > 0f) maxWidth.value else renderWidthDp
@@ -85,7 +85,7 @@ fun LibraryThumbnail(
                 .testTag("library_thumb_${component.id}"),
             factory = { ctx ->
                 WebView(ctx).apply {
-                    setBackgroundColor(AndroidColor.parseColor("#0C0D11"))
+                    setBackgroundColor(AndroidColor.parseColor(backgroundHex))
                     settings.javaScriptEnabled = false
                     settings.blockNetworkLoads = true
                     settings.allowFileAccess = false
@@ -102,6 +102,7 @@ fun LibraryThumbnail(
                             request: android.webkit.WebResourceRequest?
                         ): Boolean = true
                     }
+                    tag = htmlDocument
                     loadDataWithBaseURL(
                         "https://tallerui.local/",
                         htmlDocument,
@@ -111,7 +112,13 @@ fun LibraryThumbnail(
                     )
                 }
             },
-            onRelease = { webView ->
+            update = { webView ->
+            if (webView.tag != htmlDocument) {
+                webView.tag = htmlDocument
+                webView.loadDataWithBaseURL("https://tallerui.local/", htmlDocument, "text/html", "UTF-8", null)
+            }
+        },
+        onRelease = { webView ->
                 runCatching {
                     webView.stopLoading()
                     webView.loadUrl("about:blank")
@@ -126,11 +133,11 @@ fun LibraryThumbnail(
  * Documento mínimo para la miniatura: fondo del estudio, contenido centrado y el CSS
  * del propio componente. El JS se omite a propósito.
  */
-private fun thumbnailDocument(component: LibraryComponent, appScreen: Boolean = false): String {
+private fun thumbnailDocument(component: LibraryComponent, appScreen: Boolean = false, backgroundHex: String = "#0C0D11", extraCss: String = ""): String {
     val frameCss = if (appScreen) {
         """
             html, body {
-              background: #0C0D11 !important;
+              background: $backgroundHex !important;
               color: #F4F5F8;
               padding: 6px 0 0 0 !important;
               min-height: 100vh;
@@ -142,7 +149,7 @@ private fun thumbnailDocument(component: LibraryComponent, appScreen: Boolean = 
     } else {
         """
             html, body {
-              background: #0C0D11 !important;
+              background: $backgroundHex !important;
               color: #F4F5F8;
               padding: 10px 8px !important;
               min-height: 100vh;
@@ -159,6 +166,7 @@ private fun thumbnailDocument(component: LibraryComponent, appScreen: Boolean = 
             ${frameCss.trimIndent()}
             img, svg { max-width: 100%; }
             ${component.cssSnippet}
+$extraCss
         """.trimIndent(),
         jsCode = "",
         viewportWidthPx = 390

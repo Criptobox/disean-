@@ -492,7 +492,13 @@ fun MainStudioScaffold(viewModel: StudioViewModel) {
                                 viewModel.insertPageTemplate(template)
                                 currentRoute = StudioDestination.VisualEditor.route
                             },
-                            onOpenDrawer = openDrawerAction
+                            onOpenDrawer = openDrawerAction,
+                        onUseBlocksInStudio = { blocks ->
+                            blocks.forEach { viewModel.attachComponent(it) }
+                            currentRoute = StudioDestination.VisualEditor.route
+                        },
+                        onOpenIdea = { currentRoute = StudioDestination.VisualEditor.route },
+                        onOpenProjects = { currentRoute = StudioDestination.Projects.route }
                         )
 
                         StudioDestination.Projects -> ProjectsScreen(
