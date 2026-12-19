@@ -173,6 +173,7 @@ fun CreamLibraryScreen(
                                 }
                             }
                             DropdownMenu(expanded = filtersOpen, onDismissRequest = { filtersOpen = false }) {
+                                DropdownMenuItem(text = { Text("Catálogo clásico") }, onClick = { filtersOpen = false; onOpenLegacy(0) })
                                 DropdownMenuItem(text = { Text("Bibliotecario") }, onClick = { filtersOpen = false; onOpenLegacy(3) })
                                 DropdownMenuItem(text = { Text("Plantillas") }, onClick = { filtersOpen = false; onOpenLegacy(1) })
                                 DropdownMenuItem(text = { Text("Mis piezas") }, onClick = { filtersOpen = false; onOpenLegacy(2) })

@@ -101,7 +101,7 @@ object CreamLibraryLogic {
 
     /** Selector CSS de la raíz del bloque, a partir de su primera clase. */
     fun rootSelector(htmlSnippet: String): String {
-        val match = Regex("""class\\s*=\\s*["']([^"']+)["']""").find(htmlSnippet)
+        val match = Regex("""class\s*=\s*["']([^"']+)["']""").find(htmlSnippet)
         val firstClass = match?.groupValues?.getOrNull(1)?.trim()?.split(Regex("\\s+"))?.firstOrNull()
         return if (firstClass.isNullOrBlank()) "body > *:first-child" else ".$firstClass"
     }
