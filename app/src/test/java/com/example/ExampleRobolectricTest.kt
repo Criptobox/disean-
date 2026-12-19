@@ -20,6 +20,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -399,6 +400,10 @@ class ExampleRobolectricTest {
       }
     }
 
+    composeTestRule.waitForIdle()
+    composeTestRule.onNodeWithContentDescription("Filtros y secciones").performClick()
+    composeTestRule.waitForIdle()
+    composeTestRule.onNodeWithText("Plantillas").performClick()
     composeTestRule.waitForIdle()
     composeTestRule.onNodeWithTag("library_tab_templates").performClick()
     composeTestRule.waitForIdle()
@@ -837,6 +842,10 @@ class ExampleRobolectricTest {
       }
     }
 
+    composeTestRule.waitForIdle()
+    composeTestRule.onNodeWithContentDescription("Filtros y secciones").performClick()
+    composeTestRule.waitForIdle()
+    composeTestRule.onNodeWithText("Catálogo clásico").performClick()
     composeTestRule.waitForIdle()
     composeTestRule.onNodeWithTag("library_search_input").assertIsDisplayed()
     composeTestRule.onNodeWithTag("library_platform_apk").performScrollTo().performClick()

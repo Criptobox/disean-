@@ -5,7 +5,7 @@
 construyen, y todo sale de una biblioteca de **695 diseños** propios que también puedes explorar
 a mano. Antes se llamaba ForgeStudio.
 
-- Versión actual: **1.9.3** (versionCode 14) — los cambios de cada versión viven en
+- Versión actual: **1.9.4** (versionCode 15) — los cambios de cada versión viven en
   [CHANGELOG.md](CHANGELOG.md), que es también de donde salen las notas de la release y el
   `update.json` que lee la app.
 - El CI ejecuta los tests unitarios, compila el APK release con R8 y lo publica en cada push a

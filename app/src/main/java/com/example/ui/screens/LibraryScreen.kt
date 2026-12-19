@@ -98,6 +98,7 @@ import com.example.ui.theme.JetBrainsMonoFontFamily
 import com.example.ui.theme.QaEmerald
 import com.example.ui.theme.StudioTheme
 
+/** Biblioteca TallerUI crema; secciones anteriores tras filtros. */
 @Composable
 fun LibraryScreen(
     libraryState: StudioUiState<List<LibraryComponent>>,
@@ -122,10 +123,80 @@ fun LibraryScreen(
     onInsertTemplate: (PageTemplate) -> Unit = {},
     onInsertToCanvas: (LibraryComponent) -> Unit = {},
     onOpenDrawer: (() -> Unit)? = null,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onUseBlocksInStudio: (List<LibraryComponent>) -> Unit = { blocks -> blocks.forEach(onUseInStudio) },
+    onOpenIdea: () -> Unit = {},
+    onOpenProjects: () -> Unit = {},
+) {
+    var legacyTab by remember { mutableStateOf<Int?>(null) }
+    val tab = legacyTab
+    if (tab == null) {
+        CreamLibraryScreen(
+            fallbackComponents = StarterLibraryCatalog.starterComponentsAll,
+            onOpenDrawer = { onOpenDrawer?.invoke() },
+            onOpenLegacy = { legacyTab = it },
+            onUseBlocks = onUseBlocksInStudio,
+            onOpenIdea = onOpenIdea,
+            onOpenProjects = onOpenProjects,
+        )
+    } else {
+        Column(Modifier.fillMaxSize().background(Color(0xFFF1EBDF))) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                TextButton(onClick = { legacyTab = null }) { Text("← Biblioteca", color = Color(0xFF211D17), fontWeight = FontWeight.Bold) }
+                Text("Plantillas · Mis piezas · Bibliotecario", color = Color(0xFF9E937A), fontSize = 12.sp)
+            }
+            Box(Modifier.weight(1f)) {
+                LegacyLibraryScreen(
+                    libraryState = libraryState,
+                    onUseInStudio = onUseInStudio,
+                    onSaveComponent = onSaveComponent,
+                    onDeleteComponent = onDeleteComponent,
+                    onToggleFavorite = onToggleFavorite,
+                    onSearchLibrarian = onSearchLibrarian,
+                    onAttachLibrarianPicks = onAttachLibrarianPicks,
+                    librarianMatches = librarianMatches,
+                    librarianLoading = librarianLoading,
+                    librarianQuery = librarianQuery,
+                    onInsertTemplate = onInsertTemplate,
+                    onInsertToCanvas = onInsertToCanvas,
+                    onOpenDrawer = onOpenDrawer,
+                    modifier = modifier,
+                    initialTab = tab,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun LegacyLibraryScreen(
+    libraryState: StudioUiState<List<LibraryComponent>>,
+    onUseInStudio: (LibraryComponent) -> Unit,
+    onSaveComponent: (
+        name: String,
+        category: LibraryCategory,
+        description: String,
+        html: String,
+        css: String,
+        js: String
+    ) -> Unit,
+    onDeleteComponent: (String) -> Unit,
+    onToggleFavorite: (LibraryComponent) -> Unit = {},
+    /** Brief que el usuario escribe para el agente Bibliotecario. */
+    onSearchLibrarian: (String) -> Unit = {},
+    /** Adjunta los N mejores aciertos al estudio. */
+    onAttachLibrarianPicks: (Int) -> Unit = {},
+    librarianMatches: List<LibraryMatch> = emptyList(),
+    librarianLoading: Boolean = false,
+    librarianQuery: String = "",
+    onInsertTemplate: (PageTemplate) -> Unit = {},
+    onInsertToCanvas: (LibraryComponent) -> Unit = {},
+    onOpenDrawer: (() -> Unit)? = null,
+    modifier: Modifier = Modifier,
+    initialTab: Int = 0,
 ) {
     val colors = StudioTheme.colors
-    var selectedTab by remember { mutableIntStateOf(0) } // 0 = Starter, 1 = Templates, 2 = Personal
+    var selectedTab by remember { mutableIntStateOf(initialTab) } // 0 = Starter, 1 = Templates, 2 = Personal
     var selectedCategory by remember { mutableStateOf<LibraryCategory?>(null) }
     var selectedPlatform by remember { mutableStateOf<ComponentTargetPlatform?>(null) }
     var searchQuery by remember { mutableStateOf("") }
