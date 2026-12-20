@@ -4,6 +4,10 @@ Las notas de cada release salen de aquí: el workflow toma la primera sección `
 la release, y su primera viñeta `-` alimenta el changelog del `update.json` que lee la app. Al
 publicar una versión nueva, añade la sección al principio.
 
+## 1.9.9 (versionCode 20) — 2026-12-20
+
+- En Plantillas completas, al reemplazar la tarjeta, la fila o la barra inferior, cada alternativa se muestra como una tarjeta con miniatura viva de su diseño real (la misma vista previa ajustada de la biblioteca, sobre crema), en cuadrícula de dos columnas, con la categoría en español y la pieza que ya está en tu proyecto marcada. Ya no hay que adivinar por el nombre con un ícono genérico.
+
 ## 1.9.8 (versionCode 19) — 2026-12-20
 
 - Plantillas completas con diseño propio por tipo de proyecto: Banco abre con saldo, acciones rápidas, movimientos y gráfico de gasto; Tienda con banner de oferta, categorías y rejilla de productos con precios y valoraciones; Salud con próxima cita, tira de calendario, acciones, constantes y médicos; Música con reproductor, lista, álbumes y minirreproductor; Comida con restaurante, categorías del menú, platos con botón de añadir y barra de pedido. Explorar, Detalle, Perfil, Ajustes y Login también cambian según la plantilla, y cada una arranca con su paleta (Banco salvia, Tienda coral, Salud cielo, Música uva, Comida rosa).
