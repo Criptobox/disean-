@@ -18,20 +18,20 @@ object WebBundleHelper {
         htmlBody: String,
         cssCode: String,
         jsCode: String,
-        viewportWidthPx: Int? = null
+        viewportWidthPx: Int? = null, viewportInitialScale: Float? = null, previewHeightCssPx: Float? = null, previewBackgroundHex: String? = null
     ): String {
         val safeTitle = title.ifBlank { "TallerUI Preview" }
             .replace("<", "&lt;")
             .replace(">", "&gt;")
 
         val viewportContent = if (viewportWidthPx != null) {
-            "width=$viewportWidthPx, initial-scale=1.0"
+            "width=$viewportWidthPx, initial-scale=${viewportInitialScale ?: 1.0f}, user-scalable=no"
         } else {
             "width=device-width, initial-scale=1.0"
         }
 
         val cleanBody = extractBodyIfFullDoc(htmlBody)
-        val extraHeadLinks = extractHeadLinks(htmlBody)
+        val extraHeadLinks = extractHeadLinks(htmlBody); val previewCss = if (previewHeightCssPx != null) "html,body{width:${viewportWidthPx ?: 360}px!important;height:${previewHeightCssPx}px!important;max-width:none!important;margin:0!important;padding:0!important;overflow:hidden!important;background:${previewBackgroundHex ?: \"#EFE6D2\"}!important}body{position:relative;display:flex!important;flex-direction:column;align-items:center;justify-content:center}body>*{flex:0 0 auto}" else ""
 
         return """
             <!DOCTYPE html>
@@ -44,7 +44,7 @@ object WebBundleHelper {
               <style>
                 *, *::before, *::after { box-sizing: border-box; }
                 html, body { margin: 0; padding: 0; max-width: 100%; overflow-x: hidden; font-family: system-ui, -apple-system, sans-serif; }
-                $cssCode
+                $cssCode $previewCss
               </style>
             </head>
             <body>
