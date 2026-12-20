@@ -10,7 +10,7 @@ import androidx.compose.foundation.border
 
 import androidx.compose.foundation.clickable
 
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.horizontalScroll; import androidx.compose.foundation.verticalScroll
 
 import androidx.compose.foundation.layout.*
 
@@ -52,7 +52,7 @@ import androidx.compose.ui.unit.dp
 
 import androidx.compose.ui.unit.sp
 
-import com.example.model.LibraryComponent
+import com.example.model.LibraryComponent; import com.example.ui.components.LibraryThumbnail
 
 
 
@@ -335,17 +335,11 @@ private fun fontFor(t: ProjectTypography): FontFamily = when (t) { ProjectTypogr
 
    Text("Reemplazar: ${slot.label}", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Color(0xFF2B2118))
 
-   Text("Piezas reales de tu biblioteca, con el estilo y la paleta actuales.", fontSize = 13.sp, color = Color(0xFF7A6A58))
+   Text("Cada miniatura muestra el diseño real de la pieza. Toca una para ponerla en tu proyecto.", fontSize = 13.sp, color = Color(0xFF7A6A58))
 
    Spacer(Modifier.height(10.dp))
 
-   alternativesFor(slot, components).forEach { comp ->
-
-    Row(Modifier.fillMaxWidth().background(Color.White, RoundedCornerShape(16.dp)).border(1.dp, Color(0xFFF0DFC8), RoundedCornerShape(16.dp)).clickable { state = state.withPart(PartChoice(slot, comp.id, comp.name)); message = "${slot.label} reemplazada por ${comp.name}."; selectedSlot = null }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) { Box(Modifier.size(42.dp).background(Brush.linearGradient(listOf(hex(tokens.accent), hex(tokens.accent2))), RoundedCornerShape(tokens.radiusDp.dp)), contentAlignment = Alignment.Center) { Text("✦", color = Color.White, fontSize = 18.sp) }; Spacer(Modifier.width(12.dp)); Column(Modifier.weight(1f)) { Text(comp.name, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Color(0xFF2B2118)); Text(comp.category, fontSize = 12.sp, color = Color(0xFF7A6A58)) }; Text("Usar", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = hex(tokens.accent)) }
-
-    Spacer(Modifier.height(8.dp))
-
-   }
+   Column(Modifier.heightIn(max = 560.dp).verticalScroll(rememberScrollState())) { pickerGridRows(alternativesFor(slot, components)).forEach { row -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) { row.forEach { comp -> val isCurrent = pickerIsCurrentPart(state, slot, comp.id); Column(Modifier.weight(1f).background(Color.White, RoundedCornerShape(18.dp)).border(if (isCurrent) 2.dp else 1.dp, if (isCurrent) Color(0xFF6C4DF6) else Color(0xFFE7DCC8), RoundedCornerShape(18.dp)).clickable { state = state.withPart(PartChoice(slot, comp.id, comp.name)); message = "${slot.label} reemplazada por ${comp.name}."; selectedSlot = null }.padding(8.dp)) { LibraryThumbnail(component = comp, modifier = Modifier.fillMaxWidth().height(108.dp), cornerRadius = 12.dp, backgroundHex = CreamLibraryLogic.PREVIEW_BG_HEX, extraCss = ":root{--accent:${state.palette.accent};--accent2:${state.palette.accent2};}"); Spacer(Modifier.height(8.dp)); Text(comp.name, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color(0xFF2B2118), maxLines = 2); Text(pickerCategoryLabelEs(comp.category), fontSize = 11.sp, color = Color(0xFF8A7A63)); Text(if (isCurrent) "✓ En tu proyecto" else "Usar", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color(0xFF6C4DF6)) } }; if (row.size == 1) { Spacer(Modifier.weight(1f)) } }; Spacer(Modifier.height(10.dp)) } }
 
    TextButton(onClick = { selectedSlot = null }) { Text("Cancelar") }
 
