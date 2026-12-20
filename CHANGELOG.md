@@ -4,6 +4,11 @@ Las notas de cada release salen de aquí: el workflow toma la primera sección `
 la release, y su primera viñeta `-` alimenta el changelog del `update.json` que lee la app. Al
 publicar una versión nueva, añade la sección al principio.
 
+## 1.9.6 (versionCode 17) — 2026-12-20
+
+- Biblioteca crema: las vistas previas se ajustan de forma determinista. Cada diseño se maqueta en una página de 360 px CSS y se escala dentro del propio WebView para ocupar exactamente el ancho de su área (tarjeta, detalle y «Tu combinación»), centrado en horizontal y en vertical sobre el fondo crema, sin verse enorme y recortado ni diminuto en una esquina.
+- Puntos degradados en dos tonos diagonales y colores atenuados hacia la familia cálida de la app (Atardecer, Océano, Bosque, Uva, Oro y Medianoche); el tono sigue pintando el bloque, nunca el fondo de la vista previa.
+
 ## 1.9.5 (versionCode 16) — 2026-12-19
 
 - Biblioteca crema: las vistas previas de cada diseño ahora llenan el ancho de la tarjeta y quedan centradas en vertical (también en el detalle y en «Tu combinación»), en vez de verse diminutas en una esquina.
