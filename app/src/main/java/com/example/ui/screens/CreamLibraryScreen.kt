@@ -10,6 +10,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -257,22 +258,51 @@ fun CreamLibraryScreen(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                TextButton(onClick = onOpenIdea) { Text("Tu idea", color = Ink, fontWeight = FontWeight.SemiBold) }
-                if (chosenDesigns.isEmpty()) {
-                    Text("Elige bloques", color = Muted, fontSize = 13.sp)
-                } else {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        TextButton(onClick = { selections = selections.mapValues { it.value.copy(chosen = false) } }) {
-                            Text("Cancelar", color = Muted)
-                        }
-                        Button(
-                            onClick = ::useChosen, shape = RoundedCornerShape(999.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = Coral, contentColor = Color.White),
-                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
-                        ) { Text("Usar en mi chat (${chosenDesigns.size})", fontSize = 13.sp) }
+                TextButton(onClick = onOpenIdea, contentPadding = PaddingValues(horizontal = 6.dp, vertical = 6.dp)) { // izquierda { { Text("Tu idea", color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, maxLines = 1) }
+                Text("Tu idea", color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, maxLines = 1) }
+            // Píldora oscura central de la maqueta: siempre presente, también sin elegidos.
+            Surface(shape = RoundedCornerShape(999.dp), color = Ink) {
+                Row(
+                    Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    TextButton(
+                        onClick = { selections = selections.mapValues { it.value.copy(chosen = false) } },
+                        enabled = chosenDesigns.isNotEmpty(),
+                        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp),
+                    ) {
+                        Text(
+                            "Cancelar",
+                            color = if (chosenDesigns.isEmpty()) Muted else CardBg,
+                            fontSize = 12.sp,
+                            maxLines = 1,
+                        )
+                    }
+                    Button(
+                        onClick = ::useChosen,
+                        enabled = chosenDesigns.isNotEmpty(),
+                        shape = RoundedCornerShape(999.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Coral,
+                            contentColor = Color.White,
+                            disabledContainerColor = Color(0xFF4A4438),
+                            disabledContentColor = Color(0xFFCFC4AC),
+                        ),
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 7.dp),
+                    ) {
+                        Text(
+                            "Usar en mi chat (" + chosenDesigns.size + ")",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                        )
                     }
                 }
-                TextButton(onClick = onOpenProjects) { Text("Proyectos", color = Ink, fontWeight = FontWeight.SemiBold) }
+            }
+            TextButton(
+                onClick = onOpenProjects,
+                contentPadding = PaddingValues(horizontal = 6.dp, vertical = 6.dp),
+            ) { Text("Proyectos", color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, maxLines = 1) }
             }
         }
     }
@@ -321,25 +351,32 @@ private fun CategoryChip(label: String, count: Int, selected: Boolean, onClick: 
 
 @Composable
 private fun ToneDots(selectedToneId: String, dotSize: Int, onTone: (BlockTone) -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(7.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        CreamLibraryLogic.tones.forEach { tone ->
+    // Dos filas (7 + 6) con el diámetro ajustado al ancho: ningún punto se sale de la tarjeta.
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val fittedDotSize = CreamLibraryLogic.toneDotSizeDp(maxWidth.value, dotSize.toFloat())
+        Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+            CreamLibraryLogic.tones.chunked(CreamLibraryLogic.TONE_DOTS_PER_ROW).forEach { rowTones ->
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(7.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    rowTones.forEach { tone ->
             val selected = tone.id == selectedToneId
             Box(
-                Modifier.size(dotSize.dp).clip(CircleShape)
+                Modifier.size(fittedDotSize.dp).clip(CircleShape)
                     .background(Brush.linearGradient(listOf(hexColor(tone.swatchStartHex), hexColor(tone.swatchEndHex))))
                     .border(if (selected) 2.dp else 1.dp, if (selected) Ink else Line, CircleShape)
                     .clickable { onTone(tone) },
                 contentAlignment = Alignment.Center,
             ) {
-                if (selected) Text("✓", color = hexColor(tone.foregroundHex), fontSize = (dotSize / 2).sp, fontWeight = FontWeight.Bold)
+                if (selected) Text("✓", color = hexColor(tone.foregroundHex), fontSize = (fittedDotSize / 2).sp, fontWeight = FontWeight.Bold)
             }
         }
     }
 }
+            }
+        }
+    }
 
 @Composable
 private fun DesignCard(
@@ -365,6 +402,7 @@ private fun DesignCard(
                     modifier = Modifier.fillMaxSize(),
                     backgroundHex = CreamLibraryLogic.PREVIEW_BG_HEX,
                     extraCss = CreamLibraryLogic.blockCss(design.component, tone, selection.style),
+                    renderWidthDp = 320f,
                 )
                 Surface(
                     shape = CircleShape, color = CardBg, shadowElevation = 3.dp,
@@ -436,7 +474,15 @@ private fun CombinationCard(
                                 .padding(horizontal = 16.dp, vertical = 13.dp),
                         ) {
                             Column {
-                                Text(design.component.name, color = hexColor(tone.foregroundHex), fontWeight = FontWeight.SemiBold, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                LibraryThumbnail(
+                                component = design.component,
+                                modifier = Modifier.fillMaxWidth().height(76.dp).clip(RoundedCornerShape(radius)).background(PreviewBg),
+                                backgroundHex = CreamLibraryLogic.PREVIEW_BG_HEX,
+                                extraCss = CreamLibraryLogic.blockCss(design.component, tone, selection.style),
+                                renderWidthDp = 320f,
+                            )
+                            Spacer(Modifier.height(8.dp))
+                            Text(design.component.name, color = hexColor(tone.foregroundHex), fontWeight = FontWeight.SemiBold, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 Text("${design.category.label} · ${tone.label} · ${selection.style.label}", color = hexColor(tone.foregroundHex), fontSize = 11.sp)
                             }
                         }
@@ -482,6 +528,7 @@ private fun DesignDetailSheet(
                     
                     backgroundHex = CreamLibraryLogic.PREVIEW_BG_HEX,
                     extraCss = CreamLibraryLogic.blockCss(design.component, tone, selection.style),
+                    renderWidthDp = 320f,
                 )
                 Surface(
                     shape = CircleShape, color = CardBg, shadowElevation = 3.dp,

@@ -89,4 +89,29 @@ class CreamLibraryLogicTest {
         assertEquals("nav-1-tallerui-uva-isla", styled.id)
         assertTrue(styled.cssSnippet.contains("linear-gradient"))
     }
+
+    @Test
+    fun `la paleta usa los tonos cálidos de la maqueta aprobada`() {
+        val solids = CreamLibraryLogic.tones.filter { !it.cssBackground.startsWith("linear-gradient") }
+        assertEquals(
+            listOf("#F3EAD6", "#F4632F", "#7D9B63", "#5B8DB8", "#D97B68", "#8F76BD", "#3A362E"),
+            solids.map { it.cssBackground },
+        )
+        assertEquals(
+            listOf("Atardecer", "Océano", "Bosque", "Uva", "Oro", "Medianoche"),
+            CreamLibraryLogic.tones.filter { it.cssBackground.startsWith("linear-gradient") }.map { it.label },
+        )
+    }
+
+    @Test
+    fun `los puntos de tono caben en dos filas dentro de la tarjeta`() {
+        // Tarjeta de la cuadrícula en un teléfono angosto: unos 152dp útiles.
+        val dot = CreamLibraryLogic.toneDotSizeDp(availableWidthDp = 152f, maxDotDp = 22f)
+        val rowWidth = dot * CreamLibraryLogic.TONE_DOTS_PER_ROW + 7f * (CreamLibraryLogic.TONE_DOTS_PER_ROW - 1)
+        assertTrue(rowWidth <= 152f)
+        assertEquals(13, CreamLibraryLogic.tones.size)
+        assertEquals(2, CreamLibraryLogic.tones.chunked(CreamLibraryLogic.TONE_DOTS_PER_ROW).size)
+        // En la hoja de detalle sobra ancho: se respeta el tamaño pedido.
+        assertEquals(38f, CreamLibraryLogic.toneDotSizeDp(availableWidthDp = 350f, maxDotDp = 38f), 0.01f)
+    }
 }

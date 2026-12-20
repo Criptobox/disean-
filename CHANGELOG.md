@@ -4,6 +4,12 @@ Las notas de cada release salen de aquí: el workflow toma la primera sección `
 la release, y su primera viñeta `-` alimenta el changelog del `update.json` que lee la app. Al
 publicar una versión nueva, añade la sección al principio.
 
+## 1.9.5 (versionCode 16) — 2026-12-19
+
+- Biblioteca crema: las vistas previas de cada diseño ahora llenan el ancho de la tarjeta y quedan centradas en vertical (también en el detalle y en «Tu combinación»), en vez de verse diminutas en una esquina.
+- Tonos de bloque de la maqueta aprobada, cálidos y profundos (Crema, Coral, Salvia, Cielo, Rosa, Lavanda y Grafito, más los degradados), con los puntos en dos filas dentro de la tarjeta.
+- Barra inferior con la píldora oscura central de la maqueta: Cancelar y «Usar en mi chat» con el conteo de elegidos.
+
 ## 1.9.4 (versionCode 15) — 2026-12-19
 
 - Nueva biblioteca TallerUI en crema: 695 diseños y 13 categorías del catálogo enriquecido empaquetado en el APK (api/v1 como assets, sin depender de GitHub en tiempo de ejecución), con búsqueda por nombre y etiquetas, pestaña de favoritos persistentes y conteos reales por categoría.

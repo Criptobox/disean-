@@ -53,13 +53,13 @@ object CreamLibraryLogic {
     const val CORAL_HEX = "#F4632F"
 
     val tones: List<BlockTone> = listOf(
-        BlockTone("crema", "Crema", "#FAF5EA", "#211D17", "#FAF5EA"),
+        BlockTone("crema", "Crema", "#F3EAD6", "#211D17", "#F3EAD6"),
         BlockTone("coral", "Coral", "#F4632F", "#FFF7EE", "#F4632F"),
-        BlockTone("salvia", "Salvia", "#9DB08C", "#1E2A1A", "#9DB08C"),
-        BlockTone("cielo", "Cielo", "#A8C8E8", "#16324F", "#A8C8E8"),
-        BlockTone("rosa", "Rosa", "#F2C4CE", "#5A2333", "#F2C4CE"),
-        BlockTone("lavanda", "Lavanda", "#C9BEE8", "#352A5E", "#C9BEE8"),
-        BlockTone("grafito", "Grafito", "#2B2620", "#FAF5EA", "#2B2620"),
+        BlockTone("salvia", "Salvia", "#7D9B63", "#1E2A1A", "#7D9B63"),
+        BlockTone("cielo", "Cielo", "#5B8DB8", "#FFF7EE", "#5B8DB8"),
+        BlockTone("rosa", "Rosa", "#D97B68", "#FFF7EE", "#D97B68"),
+        BlockTone("lavanda", "Lavanda", "#8F76BD", "#FFF7EE", "#8F76BD"),
+        BlockTone("grafito", "Grafito", "#3A362E", "#FAF5EA", "#3A362E"),
         BlockTone("atardecer", "Atardecer", "linear-gradient(135deg,#F4632F,#F5A623)", "#FFF7EE", "#F4632F", "#F5A623", true),
         BlockTone("oceano", "Océano", "linear-gradient(135deg,#2563EB,#14B8A6)", "#EFFAFF", "#2563EB", "#14B8A6", true),
         BlockTone("bosque", "Bosque", "linear-gradient(135deg,#2F7D4F,#A3C614)", "#F4FBEA", "#2F7D4F", "#A3C614", true),
@@ -69,6 +69,15 @@ object CreamLibraryLogic {
     )
 
     fun toneById(id: String?): BlockTone = tones.firstOrNull { it.id == id } ?: tones.first()
+
+    /** Puntos por fila: 13 tonos en dos filas (7 + 6), siempre dentro de la tarjeta. */
+    const val TONE_DOTS_PER_ROW = 7
+
+    /** Diámetro del punto para que una fila completa quepa en el ancho dado. */
+    fun toneDotSizeDp(availableWidthDp: Float, maxDotDp: Float, spacingDp: Float = 7f): Float {
+        val fitted = (availableWidthDp - spacingDp * (TONE_DOTS_PER_ROW - 1)) / TONE_DOTS_PER_ROW
+        return fitted.coerceIn(12f, maxDotDp)
+    }
 
     fun normalize(value: String): String =
         Normalizer.normalize(value.lowercase(), Normalizer.Form.NFD)
