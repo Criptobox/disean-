@@ -47,15 +47,15 @@ fun LibraryThumbnail(
     component: LibraryComponent,
     modifier: Modifier = Modifier,
     cornerRadius: Dp = 12.dp,
-    backgroundColor: Color = Color(0xFF0C0D11),
+    backgroundColor: Color? = null,
     backgroundHex: String = "#0C0D11",
     extraCss: String? = null
 ) {
-    val context = LocalContext.current
+    val context = LocalContext.current; val effectiveBackgroundColor = backgroundColor ?: runCatching { Color(AndroidColor.parseColor(backgroundHex)) }.getOrDefault(Color(0xFF0C0D11))
     BoxWithConstraints(
         modifier = modifier
             .clip(RoundedCornerShape(cornerRadius))
-            .background(backgroundColor)
+            .background(effectiveBackgroundColor)
     ) {
         val previewWidthDp = if (maxWidth.value.isFinite() && maxWidth.value > 0f) maxWidth.value else 360f
         val previewHeightDp = if (maxHeight.value.isFinite() && maxHeight.value > 0f) maxHeight.value else 180f
@@ -71,11 +71,11 @@ fun LibraryThumbnail(
         ) {
             thumbnailDocument(component, backgroundHex, extraCss, fit)
         }
-        Box(modifier = Modifier.fillMaxSize().background(backgroundColor)) {
+        Box(modifier = Modifier.fillMaxSize().background(effectiveBackgroundColor)) {
             AndroidView(
                 factory = {
                     WebView(context).apply {
-                        webViewClient = WebViewClient()
+                        webViewClient = object : WebViewClient() { override fun shouldOverrideUrlLoading(view: WebView?, request: android.webkit.WebResourceRequest?): Boolean = true }
                         settings.javaScriptEnabled = false
                         settings.domStorageEnabled = false
                         settings.allowFileAccess = false
@@ -91,21 +91,21 @@ fun LibraryThumbnail(
                         settings.textZoom = 100
                         isHorizontalScrollBarEnabled = false
                         isVerticalScrollBarEnabled = false
-                        overScrollMode = WebView.OVER_SCROLL_NEVER
-                        setBackgroundColor(AndroidColor.TRANSPARENT)
+                        overScrollMode = WebView.OVER_SCROLL_NEVER; isFocusable = false; isClickable = false
+                        setBackgroundColor(runCatching { AndroidColor.parseColor(backgroundHex) }.getOrDefault(AndroidColor.TRANSPARENT))
                         tag = htmlDocument
-                        loadDataWithBaseURL(null, htmlDocument, "text/html", "UTF-8", null)
+                        loadDataWithBaseURL("https://tallerui.local/", htmlDocument, "text/html", "UTF-8", null)
                     }
                 },
                 update = { webView ->
                     if (webView.tag != htmlDocument) {
                         webView.tag = htmlDocument
-                        webView.loadDataWithBaseURL(null, htmlDocument, "text/html", "UTF-8", null)
+                        webView.loadDataWithBaseURL("https://tallerui.local/", htmlDocument, "text/html", "UTF-8", null)
                     }
                 },
-                modifier = Modifier
+                onRelease = { webView -> runCatching { webView.stopLoading(); webView.loadUrl("about:blank"); webView.destroy() } }, modifier = Modifier
                     .fillMaxSize()
-                    .testTag("library_thumbnail_${component.id}")
+                    .testTag("library_thumb_${component.id}")
             )
         }
     }
