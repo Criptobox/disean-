@@ -54,18 +54,18 @@ object CreamLibraryLogic {
 
     val tones: List<BlockTone> = listOf(
         BlockTone("crema", "Crema", "#F3EAD6", "#211D17", "#F3EAD6"),
-        BlockTone("coral", "Coral", "#F4632F", "#FFF7EE", "#F4632F"),
+        BlockTone("coral", "Coral", "#F4632F", "#FFF7EE", "#D96C4A"),
         BlockTone("salvia", "Salvia", "#7D9B63", "#1E2A1A", "#7D9B63"),
         BlockTone("cielo", "Cielo", "#5B8DB8", "#FFF7EE", "#5B8DB8"),
         BlockTone("rosa", "Rosa", "#D97B68", "#FFF7EE", "#D97B68"),
         BlockTone("lavanda", "Lavanda", "#8F76BD", "#FFF7EE", "#8F76BD"),
         BlockTone("grafito", "Grafito", "#3A362E", "#FAF5EA", "#3A362E"),
-        BlockTone("atardecer", "Atardecer", "linear-gradient(135deg,#F4632F,#F5A623)", "#FFF7EE", "#F4632F", "#F5A623", true),
-        BlockTone("oceano", "Océano", "linear-gradient(135deg,#2563EB,#14B8A6)", "#EFFAFF", "#2563EB", "#14B8A6", true),
-        BlockTone("bosque", "Bosque", "linear-gradient(135deg,#2F7D4F,#A3C614)", "#F4FBEA", "#2F7D4F", "#A3C614", true),
-        BlockTone("uva", "Uva", "linear-gradient(135deg,#7C3AED,#EC4899)", "#FDF2F8", "#7C3AED", "#EC4899", true),
-        BlockTone("oro", "Oro", "linear-gradient(135deg,#D97706,#FACC15)", "#3A2603", "#D97706", "#FACC15", true),
-        BlockTone("medianoche", "Medianoche", "linear-gradient(135deg,#312E81,#0B0B12)", "#EDEBFF", "#312E81", "#0B0B12", true),
+        BlockTone("atardecer", "Atardecer", "linear-gradient(135deg,#D96C4A,#E0A458)", "#FFF7EE", "#D96C4A", "#E0A458", true),
+        BlockTone("oceano", "Océano", "linear-gradient(135deg,#2E5E7E,#5FA8A0)", "#EFFAFF", "#2E5E7E", "#5FA8A0", true),
+        BlockTone("bosque", "Bosque", "linear-gradient(135deg,#4A7A52,#A8B86B)", "#F4FBEA", "#4A7A52", "#A8B86B", true),
+        BlockTone("uva", "Uva", "linear-gradient(135deg,#7A5C8F,#C47A8A)", "#FDF2F8", "#7A5C8F", "#C47A8A", true),
+        BlockTone("oro", "Oro", "linear-gradient(135deg,#C08A3E,#E3C878)", "#3A2603", "#C08A3E", "#E3C878", true),
+        BlockTone("medianoche", "Medianoche", "linear-gradient(135deg,#3D4468,#4A463F)", "#EDEBFF", "#3D4468", "#4A463F", true),
     )
 
     fun toneById(id: String?): BlockTone = tones.firstOrNull { it.id == id } ?: tones.first()
