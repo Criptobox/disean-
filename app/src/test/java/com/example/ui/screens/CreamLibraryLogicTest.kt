@@ -92,14 +92,14 @@ class CreamLibraryLogicTest {
 
     @Test
     fun `la paleta usa los tonos cálidos de la maqueta aprobada`() {
-        val solids = CreamLibraryLogic.tones.filter { !it.isGradient }
+        val solids = CreamLibraryLogic.tones.filter { !it.cssBackground.startsWith("linear-gradient") }
         assertEquals(
             listOf("#F3EAD6", "#F4632F", "#7D9B63", "#5B8DB8", "#D97B68", "#8F76BD", "#3A362E"),
-            solids.map { it.solidHex },
+            solids.map { it.cssBackground },
         )
         assertEquals(
             listOf("Atardecer", "Océano", "Bosque", "Uva", "Oro", "Medianoche"),
-            CreamLibraryLogic.tones.filter { it.isGradient }.map { it.name },
+            CreamLibraryLogic.tones.filter { it.cssBackground.startsWith("linear-gradient") }.map { it.label },
         )
     }
 
