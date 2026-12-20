@@ -72,7 +72,7 @@ data class ProjectState(
 
  val style: ProjectStyle = ProjectStyle.CREMA,
 
- val palette: ProjectPalette = ProjectPalette.CORAL,
+ val palette: ProjectPalette = ProjectPalette.SALVIA,
 
  val typography: ProjectTypography = ProjectTypography.REDONDA,
 
@@ -305,4 +305,77 @@ fun projectReferenceComponent(state: ProjectState, components: List<LibraryCompo
  return LibraryComponent(id = "plantilla-completa-${state.template.name.lowercase()}-${state.style.name.lowercase()}", name = "Proyecto ${state.template.short} · ${state.style.label}", category = "PLANTILLAS_COMPLETAS", description = desc, htmlSnippet = html, cssSnippet = css, jsSnippet = "")
 
 }
+// Cada plantilla tiene composicion propia: estos bloques describen que
+// contiene cada pagina segun el tipo de proyecto, no solo sus textos.
+enum class TemplateBlockKind {
+ BALANCE_HERO, QUICK_ACTIONS, MOVEMENT_ROWS, SPENDING_CHART, ACCOUNT_NOTICE,
+ BANK_PRODUCTS, MOVEMENT_DETAIL, ACCOUNT_HOLDER, BANK_LOGIN, BANK_SETTINGS,
+ OFFER_BANNER, CATEGORY_CHIPS, PRODUCT_GRID, CATALOG_SEARCH, PRODUCT_DETAIL,
+ ORDERS_FAVORITES, SHOP_LOGIN, SHOP_SETTINGS,
+ APPOINTMENT_HERO, HEALTH_ACTIONS, DOCTOR_LIST, VITALS_CARDS, CALENDAR_STRIP,
+ SPECIALTIES, DOCTOR_DETAIL, HEALTH_PROFILE, HEALTH_LOGIN, HEALTH_SETTINGS,
+ NOW_PLAYING, PLAYLIST_ROWS, ALBUM_GRID, MINI_PLAYER, GENRE_GRID, ALBUM_DETAIL,
+ MUSIC_PROFILE, MUSIC_LOGIN, MUSIC_SETTINGS,
+ RESTAURANT_HERO, MENU_CHIPS, DISH_CARDS, POPULAR_DISHES, ORDER_BAR,
+ RESTAURANT_LIST, DISH_DETAIL, FOOD_PROFILE, FOOD_LOGIN, FOOD_SETTINGS
+}
+
+fun templateDefaultPalette(template: ProjectTemplate): ProjectPalette = when (template) {
+ ProjectTemplate.BANCO -> ProjectPalette.SALVIA
+ ProjectTemplate.TIENDA -> ProjectPalette.CORAL
+ ProjectTemplate.SALUD -> ProjectPalette.CIELO
+ ProjectTemplate.MUSICA -> ProjectPalette.UVA
+ ProjectTemplate.COMIDA -> ProjectPalette.ROSA
+}
+
+// Al elegir una plantilla el proyecto arranca con su paleta propia; despues
+// el usuario puede cambiar paleta, estilo, tipografia y esquinas.
+fun applyTemplate(state: ProjectState, template: ProjectTemplate): ProjectState =
+ state.copy(template = template, palette = templateDefaultPalette(template), currentPage = ProjectPage.INICIO)
+
+fun templatePageBlocks(template: ProjectTemplate, page: ProjectPage): List<TemplateBlockKind> = when (template) {
+ ProjectTemplate.BANCO -> when (page) {
+  ProjectPage.INICIO -> listOf(TemplateBlockKind.BALANCE_HERO, TemplateBlockKind.QUICK_ACTIONS, TemplateBlockKind.MOVEMENT_ROWS, TemplateBlockKind.SPENDING_CHART, TemplateBlockKind.ACCOUNT_NOTICE)
+  ProjectPage.EXPLORAR -> listOf(TemplateBlockKind.BANK_PRODUCTS)
+  ProjectPage.DETALLE -> listOf(TemplateBlockKind.MOVEMENT_DETAIL)
+  ProjectPage.PERFIL -> listOf(TemplateBlockKind.ACCOUNT_HOLDER)
+  ProjectPage.AJUSTES -> listOf(TemplateBlockKind.BANK_SETTINGS)
+  ProjectPage.LOGIN -> listOf(TemplateBlockKind.BANK_LOGIN)
+ }
+ ProjectTemplate.TIENDA -> when (page) {
+  ProjectPage.INICIO -> listOf(TemplateBlockKind.OFFER_BANNER, TemplateBlockKind.CATEGORY_CHIPS, TemplateBlockKind.PRODUCT_GRID)
+  ProjectPage.EXPLORAR -> listOf(TemplateBlockKind.CATALOG_SEARCH, TemplateBlockKind.CATEGORY_CHIPS, TemplateBlockKind.PRODUCT_GRID)
+  ProjectPage.DETALLE -> listOf(TemplateBlockKind.PRODUCT_DETAIL)
+  ProjectPage.PERFIL -> listOf(TemplateBlockKind.ORDERS_FAVORITES)
+  ProjectPage.AJUSTES -> listOf(TemplateBlockKind.SHOP_SETTINGS)
+  ProjectPage.LOGIN -> listOf(TemplateBlockKind.SHOP_LOGIN)
+ }
+ ProjectTemplate.SALUD -> when (page) {
+  ProjectPage.INICIO -> listOf(TemplateBlockKind.APPOINTMENT_HERO, TemplateBlockKind.CALENDAR_STRIP, TemplateBlockKind.HEALTH_ACTIONS, TemplateBlockKind.VITALS_CARDS, TemplateBlockKind.DOCTOR_LIST)
+  ProjectPage.EXPLORAR -> listOf(TemplateBlockKind.SPECIALTIES, TemplateBlockKind.DOCTOR_LIST)
+  ProjectPage.DETALLE -> listOf(TemplateBlockKind.DOCTOR_DETAIL)
+  ProjectPage.PERFIL -> listOf(TemplateBlockKind.HEALTH_PROFILE)
+  ProjectPage.AJUSTES -> listOf(TemplateBlockKind.HEALTH_SETTINGS)
+  ProjectPage.LOGIN -> listOf(TemplateBlockKind.HEALTH_LOGIN)
+ }
+ ProjectTemplate.MUSICA -> when (page) {
+  ProjectPage.INICIO -> listOf(TemplateBlockKind.NOW_PLAYING, TemplateBlockKind.PLAYLIST_ROWS, TemplateBlockKind.ALBUM_GRID, TemplateBlockKind.MINI_PLAYER)
+  ProjectPage.EXPLORAR -> listOf(TemplateBlockKind.GENRE_GRID, TemplateBlockKind.ALBUM_GRID)
+  ProjectPage.DETALLE -> listOf(TemplateBlockKind.ALBUM_DETAIL, TemplateBlockKind.MINI_PLAYER)
+  ProjectPage.PERFIL -> listOf(TemplateBlockKind.MUSIC_PROFILE)
+  ProjectPage.AJUSTES -> listOf(TemplateBlockKind.MUSIC_SETTINGS)
+  ProjectPage.LOGIN -> listOf(TemplateBlockKind.MUSIC_LOGIN)
+ }
+ ProjectTemplate.COMIDA -> when (page) {
+  ProjectPage.INICIO -> listOf(TemplateBlockKind.RESTAURANT_HERO, TemplateBlockKind.MENU_CHIPS, TemplateBlockKind.DISH_CARDS, TemplateBlockKind.POPULAR_DISHES, TemplateBlockKind.ORDER_BAR)
+  ProjectPage.EXPLORAR -> listOf(TemplateBlockKind.RESTAURANT_LIST)
+  ProjectPage.DETALLE -> listOf(TemplateBlockKind.DISH_DETAIL, TemplateBlockKind.ORDER_BAR)
+  ProjectPage.PERFIL -> listOf(TemplateBlockKind.FOOD_PROFILE)
+  ProjectPage.AJUSTES -> listOf(TemplateBlockKind.FOOD_SETTINGS)
+  ProjectPage.LOGIN -> listOf(TemplateBlockKind.FOOD_LOGIN)
+ }
+}
+
+fun templateInicioBlocks(template: ProjectTemplate): List<TemplateBlockKind> =
+ templatePageBlocks(template, ProjectPage.INICIO)
 

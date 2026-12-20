@@ -4,6 +4,10 @@ Las notas de cada release salen de aquí: el workflow toma la primera sección `
 la release, y su primera viñeta `-` alimenta el changelog del `update.json` que lee la app. Al
 publicar una versión nueva, añade la sección al principio.
 
+## 1.9.8 (versionCode 19) — 2026-12-20
+
+- Plantillas completas con diseño propio por tipo de proyecto: Banco abre con saldo, acciones rápidas, movimientos y gráfico de gasto; Tienda con banner de oferta, categorías y rejilla de productos con precios y valoraciones; Salud con próxima cita, tira de calendario, acciones, constantes y médicos; Música con reproductor, lista, álbumes y minirreproductor; Comida con restaurante, categorías del menú, platos con botón de añadir y barra de pedido. Explorar, Detalle, Perfil, Ajustes y Login también cambian según la plantilla, y cada una arranca con su paleta (Banco salvia, Tienda coral, Salud cielo, Música uva, Comida rosa).
+
 ## 1.9.7 (versionCode 18) — 2026-12-20
 
 - Plantillas completas: proyectos enteros (Banco, Tienda, Salud, Música y Comida) con 6 páginas, estilo completo, paleta, tipografía y esquinas aplicables a todo el proyecto, reemplazo de piezas desde la biblioteca, guardado local de proyectos y envío al chat como referencia.

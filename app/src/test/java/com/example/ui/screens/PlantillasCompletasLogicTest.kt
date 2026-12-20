@@ -136,5 +136,41 @@ class PlantillasCompletasLogicTest {
 
  }
 
-}
 
+    @Test fun inicioBlocksAreDistinctPerTemplate() {
+        val inicios = ProjectTemplate.entries.map { templateInicioBlocks(it).toSet() }
+        assertEquals(ProjectTemplate.entries.size, inicios.toSet().size)
+        assertTrue(templateInicioBlocks(ProjectTemplate.BANCO).contains(TemplateBlockKind.BALANCE_HERO))
+        assertTrue(templateInicioBlocks(ProjectTemplate.BANCO).contains(TemplateBlockKind.MOVEMENT_ROWS))
+        assertTrue(!templateInicioBlocks(ProjectTemplate.TIENDA).contains(TemplateBlockKind.BALANCE_HERO))
+        assertTrue(!templateInicioBlocks(ProjectTemplate.TIENDA).contains(TemplateBlockKind.MOVEMENT_ROWS))
+        assertTrue(templateInicioBlocks(ProjectTemplate.TIENDA).contains(TemplateBlockKind.PRODUCT_GRID))
+        assertTrue(templateInicioBlocks(ProjectTemplate.SALUD).contains(TemplateBlockKind.APPOINTMENT_HERO))
+        assertTrue(templateInicioBlocks(ProjectTemplate.SALUD).contains(TemplateBlockKind.VITALS_CARDS))
+        assertTrue(templateInicioBlocks(ProjectTemplate.MUSICA).contains(TemplateBlockKind.NOW_PLAYING))
+        assertTrue(templateInicioBlocks(ProjectTemplate.MUSICA).contains(TemplateBlockKind.MINI_PLAYER))
+        assertTrue(templateInicioBlocks(ProjectTemplate.COMIDA).contains(TemplateBlockKind.DISH_CARDS))
+        assertTrue(templateInicioBlocks(ProjectTemplate.COMIDA).contains(TemplateBlockKind.ORDER_BAR))
+    }
+
+    @Test fun everyPageStructureDiffersPerTemplate() {
+        for (page in ProjectPage.entries) {
+            val structures = ProjectTemplate.entries.map { templatePageBlocks(it, page) }
+            assertEquals(page.name, ProjectTemplate.entries.size, structures.toSet().size)
+        }
+    }
+
+    @Test fun eachTemplateStartsWithItsOwnPalette() {
+        assertEquals(ProjectPalette.SALVIA, templateDefaultPalette(ProjectTemplate.BANCO))
+        assertEquals(ProjectPalette.CORAL, templateDefaultPalette(ProjectTemplate.TIENDA))
+        assertEquals(ProjectPalette.CIELO, templateDefaultPalette(ProjectTemplate.SALUD))
+        assertEquals(ProjectPalette.UVA, templateDefaultPalette(ProjectTemplate.MUSICA))
+        assertEquals(ProjectPalette.ROSA, templateDefaultPalette(ProjectTemplate.COMIDA))
+        assertEquals(ProjectPalette.SALVIA, ProjectState().palette)
+        val salud = applyTemplate(ProjectState(palette = ProjectPalette.CORAL, currentPage = ProjectPage.DETALLE), ProjectTemplate.SALUD)
+        assertEquals(ProjectTemplate.SALUD, salud.template)
+        assertEquals(ProjectPalette.CIELO, salud.palette)
+        assertEquals(ProjectPage.INICIO, salud.currentPage)
+        assertEquals(ProjectPalette.GRAFITO, salud.copy(palette = ProjectPalette.GRAFITO).palette)
+    }
+}
