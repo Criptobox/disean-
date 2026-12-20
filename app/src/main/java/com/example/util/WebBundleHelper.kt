@@ -31,7 +31,7 @@ object WebBundleHelper {
         }
 
         val cleanBody = extractBodyIfFullDoc(htmlBody)
-        val extraHeadLinks = extractHeadLinks(htmlBody); val previewCss = if (previewHeightCssPx != null) "html,body{width:${viewportWidthPx ?: 360}px!important;height:${previewHeightCssPx}px!important;max-width:none!important;margin:0!important;padding:0!important;overflow:hidden!important;background:${previewBackgroundHex ?: \"#EFE6D2\"}!important}body{position:relative;display:flex!important;flex-direction:column;align-items:center;justify-content:center}body>*{flex:0 0 auto}" else ""
+        val extraHeadLinks = extractHeadLinks(htmlBody); val previewCss = if (previewHeightCssPx != null) "html,body{width:${viewportWidthPx ?: 360}px!important;height:${previewHeightCssPx}px!important;max-width:none!important;margin:0!important;padding:0!important;overflow:hidden!important;background:${previewBackgroundHex ?: "#EFE6D2"}!important}body{position:relative;display:flex!important;flex-direction:column;align-items:center;justify-content:center}body>*{flex:0 0 auto}" else ""
 
         return """
             <!DOCTYPE html>
