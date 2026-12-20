@@ -71,7 +71,7 @@ class CreamLibraryLogicTest {
         val component = designs.first().component
         val css = CreamLibraryLogic.blockCss(component, CreamLibraryLogic.toneById("oceano"), BlockStyle.PASTILLA)
         assertTrue(css.contains(".barra-nav-1"))
-        assertTrue(css.contains("linear-gradient(135deg,#2563EB,#14B8A6)"))
+        assertTrue(css.contains("linear-gradient(135deg,#2E5E7E,#5FA8A0)"))
         assertTrue(css.contains("border-radius: 999px"))
         assertFalse(css.contains(CreamLibraryLogic.PREVIEW_BG_HEX))
         val straight = CreamLibraryLogic.blockCss(component, CreamLibraryLogic.toneById("grafito"), BlockStyle.RECTA)
