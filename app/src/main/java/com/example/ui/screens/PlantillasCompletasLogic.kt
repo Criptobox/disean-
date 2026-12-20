@@ -16,20 +16,15 @@ import com.example.model.LibraryComponent
 
 enum class ProjectTemplate(val label: String, val short: String, val keywords: List<String>, val greeting: String, val heroTitle: String, val heroValue: String, val heroSub: String, val actions: List<String>, val products: List<String>, val prices: List<String>, val categories: List<String>) {
 
- BANCO("Banco / Finanzas", "Banco", listOf("banco", "finanza", "saldo", "tarjeta", "pago"), "Hola, Valen", "Saldo disponible", "$ 248.500", "Cuenta corriente 
-�
-�
-�
-�4821", listOf("Transferir", "Pagar", "Recargar", "Más"), listOf("Tarjeta de crédito", "Préstamo personal", "Caja de ahorro", "Seguro de hogar"), listOf("Sin costo", "Desde 12,9%", "0,4% mensual", "$ 3.990/mes"), listOf("Cuentas", "Tarjetas", "Créditos", "Seguros")),
+ BANCO("Banco / Finanzas", "Banco", listOf("banco", "finanza", "saldo", "tarjeta", "pago"), "Hola, Valen", "Saldo disponible", "\$ 248.500", "Cuenta corriente ····4821", listOf("Transferir", "Pagar", "Recargar", "Más"), listOf("Tarjeta de crédito", "Préstamo personal", "Caja de ahorro", "Seguro de hogar"), listOf("Sin costo", "Desde 12,9%", "0,4% mensual", "\$ 3.990/mes"), listOf("Cuentas", "Tarjetas", "Créditos", "Seguros")),
 
- TIENDA("Tienda", "Tienda", listOf("tienda", "producto", "oferta", "compra", "carrito"), "Hola, Valen", "Oferta de la semana", "Hasta 40% off", "Envío gratis desde $ 20.000", listOf("Ofertas", "Pedidos", "Cupones", "Más"), listOf("Zapatillas urbanas", "Mochila de cuero", "Reloj clásico", "Audífonos pro"), listOf("$ 59.990", "$ 42.990", "$ 89.990", "$ 34.990"), listOf("Nuevo", "Ropa", "Calzado", "Accesorios")),
+ TIENDA("Tienda", "Tienda", listOf("tienda", "producto", "oferta", "compra", "carrito"), "Hola, Valen", "Oferta de la semana", "Hasta 40% off", "Envío gratis desde \$ 20.000", listOf("Ofertas", "Pedidos", "Cupones", "Más"), listOf("Zapatillas urbanas", "Mochila de cuero", "Reloj clásico", "Audífonos pro"), listOf("\$ 59.990", "\$ 42.990", "\$ 89.990", "\$ 34.990"), listOf("Nuevo", "Ropa", "Calzado", "Accesorios")),
 
- SALUD("Salud", "Salud", listOf("salud", "cita", "medico", "clinica", "bienestar"), "Hola, Valen", "Próxima cita", "Dra. Rojas 
-� 10:30", "Control general, mañana", listOf("Reservar", "Recetas", "Exámenes", "Más"), listOf("Control general", "Dental", "Kinesiología", "Nutrición"), listOf("$ 15.000", "$ 25.000", "$ 20.000", "$ 18.000"), listOf("Citas", "Especialistas", "Farmacia", "Planes")),
+ SALUD("Salud", "Salud", listOf("salud", "cita", "medico", "clinica", "bienestar"), "Hola, Valen", "Próxima cita", "Dra. Rojas · 10:30", "Control general, mañana", listOf("Reservar", "Recetas", "Exámenes", "Más"), listOf("Control general", "Dental", "Kinesiología", "Nutrición"), listOf("\$ 15.000", "\$ 25.000", "\$ 20.000", "\$ 18.000"), listOf("Citas", "Especialistas", "Farmacia", "Planes")),
 
  MUSICA("Música", "Música", listOf("musica", "playlist", "album", "reproductor"), "Hola, Valen", "Tu mezcla diaria", "42 canciones", "Hecha para ti, hoy", listOf("Playlists", "Radio", "Descargas", "Más"), listOf("Lo-fi para estudiar", "Rock clásico", "Jazz de noche", "Pop latino"), listOf("32 temas", "48 temas", "26 temas", "40 temas"), listOf("Para ti", "Géneros", "Artistas", "Álbumes")),
 
- COMIDA("Comida", "Comida", listOf("comida", "restaurante", "delivery", "menu", "pedido"), "Hola, Valen", "Envío gratis hoy", "En tu zona", "Pide en menos de 30 min", listOf("Pedir", "Cupones", "Favoritos", "Más"), listOf("Burger clásica", "Sushi 24 piezas", "Pizza familiar", "Ensalada fresca"), listOf("$ 8.990", "$ 14.990", "$ 12.990", "$ 7.490"), listOf("Todo", "Burgers", "Sushi", "Pizza"))
+ COMIDA("Comida", "Comida", listOf("comida", "restaurante", "delivery", "menu", "pedido"), "Hola, Valen", "Envío gratis hoy", "En tu zona", "Pide en menos de 30 min", listOf("Pedir", "Cupones", "Favoritos", "Más"), listOf("Burger clásica", "Sushi 24 piezas", "Pizza familiar", "Ensalada fresca"), listOf("\$ 8.990", "\$ 14.990", "\$ 12.990", "\$ 7.490"), listOf("Todo", "Burgers", "Sushi", "Pizza"))
 
 }
 
@@ -39,8 +34,7 @@ enum class ProjectPage(val label: String) { INICIO("Inicio"), EXPLORAR("Explorar
 
 
 
-enum class ProjectStyle(val label: String) { CREMA("Crema"), CRISTAL("Cristal 
-� Glass"), SUAVE3D("3D suave"), NEON("Neón oscuro"), EDITORIAL("Editorial"), BRUTALISTA("Brutalista") }
+enum class ProjectStyle(val label: String) { CREMA("Crema"), CRISTAL("Cristal · Glass"), SUAVE3D("3D suave"), NEON("Neón oscuro"), EDITORIAL("Editorial"), BRUTALISTA("Brutalista") }
 
 
 
@@ -96,8 +90,7 @@ data class ProjectState(
 
  fun isComplete(): Boolean = missingPages().isEmpty()
 
- fun progressLabel(): String = if (isComplete()) "App completa" else "${pages.size} de ${ProjectPage.entries.size} 
-� falta: ${missingPages().joinToString(", ") { it.label }}"
+ fun progressLabel(): String = if (isComplete()) "App completa" else "${pages.size} de ${ProjectPage.entries.size} · falta: ${missingPages().joinToString(", ") { it.label }}"
 
  fun withPage(page: ProjectPage): ProjectState = copy(pages = pages + page, currentPage = page)
 
@@ -151,8 +144,7 @@ data class SavedProject(val name: String, val state: ProjectState)
 
 fun autoProjectName(state: ProjectState, existing: List<SavedProject>): String {
 
- val base = "${state.template.short} ${state.style.label.substringBefore(" 
-�")}"
+ val base = "${state.template.short} ${state.style.label.substringBefore(" ·")}"
 
  var n = 1
 
@@ -310,8 +302,7 @@ fun projectReferenceComponent(state: ProjectState, components: List<LibraryCompo
 
  val html = "<section class=proyecto data-plantilla=\"${state.template.label}\" data-estilo=\"${state.style.label}\" data-paleta=\"${state.palette.label}\">" + state.pages.sortedBy { it.ordinal }.joinToString("") { "<article data-pagina=\"${it.label}\"><h2>${it.label}</h2></article>" } + "</section>"
 
- return LibraryComponent(id = "plantilla-completa-${state.template.name.lowercase()}-${state.style.name.lowercase()}", name = "Proyecto ${state.template.short} 
-� ${state.style.label}", category = "PLANTILLAS_COMPLETAS", description = desc, htmlSnippet = html, cssSnippet = css, jsSnippet = "")
+ return LibraryComponent(id = "plantilla-completa-${state.template.name.lowercase()}-${state.style.name.lowercase()}", name = "Proyecto ${state.template.short} · ${state.style.label}", category = "PLANTILLAS_COMPLETAS", description = desc, htmlSnippet = html, cssSnippet = css, jsSnippet = "")
 
 }
 

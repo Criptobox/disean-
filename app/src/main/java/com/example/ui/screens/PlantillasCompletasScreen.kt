@@ -132,8 +132,7 @@ private fun fontFor(t: ProjectTypography): FontFamily = when (t) { ProjectTypogr
 
  val t = state.template
 
- Row(verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f)) { PText(t.greeting, state, hex(tokens.ink), 22, true); PText("
-�Qué hacemos hoy?", state, hex(tokens.muted), 13) }; Box(Modifier.size(42.dp).background(hex(tokens.accent), CircleShape), contentAlignment = Alignment.Center) { PText("V", state, Color.White, 18, true) } }
+ Row(verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f)) { PText(t.greeting, state, hex(tokens.ink), 22, true); PText("¿Qué hacemos hoy?", state, hex(tokens.muted), 13) }; Box(Modifier.size(42.dp).background(hex(tokens.accent), CircleShape), contentAlignment = Alignment.Center) { PText("V", state, Color.White, 18, true) } }
 
  Spacer(Modifier.height(14.dp))
 
@@ -149,9 +148,7 @@ private fun fontFor(t: ProjectTypography): FontFamily = when (t) { ProjectTypogr
 
  Spacer(Modifier.height(14.dp))
 
- Selectable(PartSlot.FILA, selected, onSelect) { InfoRow(state, tokens, "↗", state.partTitle(PartSlot.FILA) ?: if (t == ProjectTemplate.BANCO) "Pago recibido" else "Compra reciente", if (t == ProjectTemplate.BANCO) "Transferencia de Ana 
-� hoy" else "Pedido entregado 
-� hoy", if (t == ProjectTemplate.BANCO) "+ $ 25.000" else "Ver") { onSelect(PartSlot.FILA) } }
+ Selectable(PartSlot.FILA, selected, onSelect) { InfoRow(state, tokens, "↗", state.partTitle(PartSlot.FILA) ?: if (t == ProjectTemplate.BANCO) "Pago recibido" else "Compra reciente", if (t == ProjectTemplate.BANCO) "Transferencia de Ana · hoy" else "Pedido entregado · hoy", if (t == ProjectTemplate.BANCO) "+ \$ 25.000" else "Ver") { onSelect(PartSlot.FILA) } }
 
  Spacer(Modifier.height(10.dp))
 
@@ -237,8 +234,7 @@ private fun fontFor(t: ProjectTypography): FontFamily = when (t) { ProjectTypogr
 
  Button(onClick = {}, modifier = Modifier.fillMaxWidth().height(54.dp), shape = RoundedCornerShape(tokens.radiusDp.dp), colors = ButtonDefaults.buttonColors(containerColor = hex(tokens.accent))) { PText("Entrar", state, Color.White, 16, true) }
 
- Spacer(Modifier.height(16.dp)); PText("
-�No tienes cuenta? Regístrate", state, hex(tokens.accent), 14, true, Modifier.fillMaxWidth())
+ Spacer(Modifier.height(16.dp)); PText("¿No tienes cuenta? Regístrate", state, hex(tokens.accent), 14, true, Modifier.fillMaxWidth())
 
 }
 
