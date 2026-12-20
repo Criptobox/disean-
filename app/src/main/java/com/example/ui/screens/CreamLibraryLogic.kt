@@ -54,7 +54,7 @@ object CreamLibraryLogic {
 
     val tones: List<BlockTone> = listOf(
         BlockTone("crema", "Crema", "#F3EAD6", "#211D17", "#F3EAD6"),
-        BlockTone("coral", "Coral", "#F4632F", "#FFF7EE", "#D96C4A"),
+        BlockTone("coral", "Coral", "#F4632F", "#FFF7EE", "#F4632F"),
         BlockTone("salvia", "Salvia", "#7D9B63", "#1E2A1A", "#7D9B63"),
         BlockTone("cielo", "Cielo", "#5B8DB8", "#FFF7EE", "#5B8DB8"),
         BlockTone("rosa", "Rosa", "#D97B68", "#FFF7EE", "#D97B68"),
