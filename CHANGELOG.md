@@ -4,6 +4,11 @@ Las notas de cada release salen de aquí: el workflow toma la primera sección `
 la release, y su primera viñeta `-` alimenta el changelog del `update.json` que lee la app. Al
 publicar una versión nueva, añade la sección al principio.
 
+## 1.9.7 (versionCode 18) — 2026-12-20
+
+- Plantillas completas: proyectos enteros (Banco, Tienda, Salud, Música y Comida) con 6 páginas, estilo completo, paleta, tipografía y esquinas aplicables a todo el proyecto, reemplazo de piezas desde la biblioteca, guardado local de proyectos y envío al chat como referencia.
+- La biblioteca suma la pestaña Plantillas completas entre Bloques y Favoritos, sin cambiar bloques, favoritos ni búsqueda.
+
 ## 1.9.6 (versionCode 17) — 2026-12-20
 
 - Biblioteca crema: las vistas previas se ajustan de forma determinista. Cada diseño se maqueta en una página de 360 px CSS y se escala dentro del propio WebView para ocupar exactamente el ancho de su área (tarjeta, detalle y «Tu combinación»), centrado en horizontal y en vertical sobre el fondo crema, sin verse enorme y recortado ni diminuto en una esquina.

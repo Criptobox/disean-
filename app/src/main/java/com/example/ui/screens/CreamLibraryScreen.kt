@@ -119,6 +119,7 @@ fun CreamLibraryScreen(
     var query by remember { mutableStateOf("") }
     var category by remember { mutableStateOf<LibraryCategory?>(null) }
     var favoritesOnly by remember { mutableStateOf(false) }
+    var libraryTab by remember { mutableStateOf(0) }
     var detailId by remember { mutableStateOf<String?>(null) }
     var filtersOpen by remember { mutableStateOf(false) }
 
@@ -186,9 +187,11 @@ fun CreamLibraryScreen(
                     Row(
                         Modifier.fillMaxWidth().clip(RoundedCornerShape(999.dp)).background(Color(0xFFE7DCC4)).padding(4.dp),
                     ) {
-                        CreamTab("Todo", !favoritesOnly, Modifier.weight(1f)) { favoritesOnly = false }
-                        CreamTab("★ Favoritos (${favoriteIds.count { id -> designs.any { it.id == id } }})", favoritesOnly, Modifier.weight(1f)) { favoritesOnly = true }
+                        CreamTab("Bloques", libraryTab == 0, Modifier.weight(1f)) { libraryTab = 0; favoritesOnly = false }
+                        CreamTab("Plantillas completas", libraryTab == 1, Modifier.weight(1.6f)) { libraryTab = 1 }
+                        CreamTab("★ Favoritos", libraryTab == 2, Modifier.weight(1f)) { libraryTab = 2; favoritesOnly = true }
                     }
+                        if (libraryTab != 1) {
                     Spacer(Modifier.height(12.dp))
                     Row(
                         Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
@@ -214,9 +217,11 @@ fun CreamLibraryScreen(
                             focusedTextColor = Ink, unfocusedTextColor = Ink,
                         ),
                     )
+                        }
                 }
             }
-            if (chosenDesigns.isNotEmpty()) {
+            if (libraryTab == 1) { item(span = { GridItemSpan(2) }) { PlantillasCompletasSection(designs.map { it.component }, onUseBlocks) } }
+            if (libraryTab != 1 && chosenDesigns.isNotEmpty()) {
                 item(span = { GridItemSpan(2) }) {
                     CombinationCard(
                         designs = chosenDesigns,
@@ -225,7 +230,7 @@ fun CreamLibraryScreen(
                     )
                 }
             }
-            if (visible.isEmpty()) {
+            if (libraryTab != 1 && visible.isEmpty()) {
                 item(span = { GridItemSpan(2) }) {
                     Text(
                         if (favoritesOnly) "Todavía no tienes favoritos aquí. Toca la estrella de un diseño."
@@ -234,7 +239,7 @@ fun CreamLibraryScreen(
                     )
                 }
             }
-            items(visible, key = { it.id }) { design ->
+            items(if (libraryTab == 1) emptyList() else visible, key = { it.id }) { design ->
                 val selection = selectionFor(design.id)
                 DesignCard(
                     design = design,
@@ -333,7 +338,7 @@ private fun CreamTab(label: String, selected: Boolean, modifier: Modifier, onCli
             .clickable { onClick() }.padding(vertical = 9.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(label, color = if (selected) CardBg else Muted, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+        Text(label, color = if (selected) CardBg else Muted, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, maxLines = 1)
     }
 }
 
