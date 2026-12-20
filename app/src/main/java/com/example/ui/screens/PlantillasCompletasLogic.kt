@@ -397,7 +397,7 @@ fun pickerCategoryLabelEs(category: String): String = when (category.trim().uppe
     "DASHBOARD" -> "Paneles"
     "AUTH" -> "Acceso"
     "ECOMMERCE" -> "Comercio"
-    "SETTINGS" -> "Ajustes"
+    "SETTINGS" -> "Ajustes"; "HERO" -> "Destacadas"; "STATS" -> "Estadísticas"; "PRODUCT_CARDS" -> "Productos"
     else -> category.trim().lowercase().replace('_', ' ').replaceFirstChar { it.uppercase() }
 }
 
