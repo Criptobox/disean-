@@ -364,7 +364,7 @@ private fun ToneDots(selectedToneId: String, dotSize: Int, onTone: (BlockTone) -
             val selected = tone.id == selectedToneId
             Box(
                 Modifier.size(fittedDotSize.dp).clip(CircleShape)
-                    .background(Brush.linearGradient(listOf(hexColor(tone.swatchStartHex), hexColor(tone.swatchEndHex))))
+                    .background(Brush.linearGradient(0f to hexColor(tone.swatchStartHex), 0.49f to hexColor(tone.swatchStartHex), 0.51f to hexColor(tone.swatchEndHex), 1f to hexColor(tone.swatchEndHex)))
                     .border(if (selected) 2.dp else 1.dp, if (selected) Ink else Line, CircleShape)
                     .clickable { onTone(tone) },
                 contentAlignment = Alignment.Center,
@@ -402,7 +402,7 @@ private fun DesignCard(
                     modifier = Modifier.fillMaxSize(),
                     backgroundHex = CreamLibraryLogic.PREVIEW_BG_HEX,
                     extraCss = CreamLibraryLogic.blockCss(design.component, tone, selection.style),
-                    renderWidthDp = 320f,
+                    
                 )
                 Surface(
                     shape = CircleShape, color = CardBg, shadowElevation = 3.dp,
@@ -470,7 +470,7 @@ private fun CombinationCard(
                         }
                         Box(
                             Modifier.fillMaxWidth().clip(RoundedCornerShape(radius))
-                                .background(Brush.linearGradient(listOf(hexColor(tone.swatchStartHex), hexColor(tone.swatchEndHex))))
+                                .background(Brush.linearGradient(0f to hexColor(tone.swatchStartHex), 0.49f to hexColor(tone.swatchStartHex), 0.51f to hexColor(tone.swatchEndHex), 1f to hexColor(tone.swatchEndHex)))
                                 .padding(horizontal = 16.dp, vertical = 13.dp),
                         ) {
                             Column {
@@ -479,7 +479,7 @@ private fun CombinationCard(
                                 modifier = Modifier.fillMaxWidth().height(76.dp).clip(RoundedCornerShape(radius)).background(PreviewBg),
                                 backgroundHex = CreamLibraryLogic.PREVIEW_BG_HEX,
                                 extraCss = CreamLibraryLogic.blockCss(design.component, tone, selection.style),
-                                renderWidthDp = 320f,
+                                
                             )
                             Spacer(Modifier.height(8.dp))
                             Text(design.component.name, color = hexColor(tone.foregroundHex), fontWeight = FontWeight.SemiBold, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -528,7 +528,7 @@ private fun DesignDetailSheet(
                     
                     backgroundHex = CreamLibraryLogic.PREVIEW_BG_HEX,
                     extraCss = CreamLibraryLogic.blockCss(design.component, tone, selection.style),
-                    renderWidthDp = 320f,
+                    
                 )
                 Surface(
                     shape = CircleShape, color = CardBg, shadowElevation = 3.dp,
