@@ -40,7 +40,7 @@ enum class ProjectStyle(val label: String) { CREMA("Crema"), CRISTAL("Cristal ·
 
 enum class ProjectPalette(val label: String, val accent: String, val accent2: String) {
 
- CORAL("Coral cálido", "#FF6B4A", "#FFB347"), SALVIA("Salvia", "#7FA98C", "#C4D8B8"), OCEANO("Océano", "#1F7FB8", "#39C2D7"), UVA("Uva", "#7B4FA6", "#C86DD7"), ORO("Oro", "#C99700", "#E8C547"), GRAFITO("Grafito", "#3A3A3C", "#8E8E93")
+ CORAL("Coral cálido", "#FF6B4A", "#FFB347"), SALVIA("Salvia", "#7FA98C", "#C4D8B8"), OCEANO("Océano", "#1F7FB8", "#39C2D7"), UVA("Uva", "#7B4FA6", "#C86DD7"), CIELO("Cielo", "#2E9CCA", "#7ED3E8"), ROSA("Rosa", "#E85D8A", "#F6A8BE"), ORO("Oro", "#C99700", "#E8C547"), GRAFITO("Grafito", "#3A3A3C", "#8E8E93")
 
 }
 
