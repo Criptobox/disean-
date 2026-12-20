@@ -379,3 +379,32 @@ fun templatePageBlocks(template: ProjectTemplate, page: ProjectPage): List<Templ
 fun templateInicioBlocks(template: ProjectTemplate): List<TemplateBlockKind> =
  templatePageBlocks(template, ProjectPage.INICIO)
 
+
+/** Etiqueta amigable en español para la categoría cruda de una pieza (p. ej. BOTTOM_BARS). */
+fun pickerCategoryLabelEs(category: String): String = when (category.trim().uppercase()) {
+    "NAVIGATION" -> "Navegación"
+    "BOTTOM_BARS" -> "Barras inferiores"
+    "CARDS" -> "Tarjetas"
+    "BUTTONS" -> "Botones"
+    "LISTS" -> "Listas"
+    "FORMS" -> "Formularios"
+    "HEADERS" -> "Encabezados"
+    "CHARTS" -> "Gráficos"
+    "PROFILES" -> "Perfiles"
+    "SEARCH" -> "Búsqueda"
+    "MEDIA" -> "Multimedia"
+    "PRICING" -> "Precios"
+    "DASHBOARD" -> "Paneles"
+    "AUTH" -> "Acceso"
+    "ECOMMERCE" -> "Comercio"
+    "SETTINGS" -> "Ajustes"; "HERO" -> "Destacadas"; "STATS" -> "Estadísticas"; "PRODUCT_CARDS" -> "Productos"
+    else -> category.trim().lowercase().replace('_', ' ').replaceFirstChar { it.uppercase() }
+}
+
+/** True si [designId] es la pieza que el proyecto ya tiene puesta en [slot]. */
+fun pickerIsCurrentPart(state: ProjectState, slot: PartSlot, designId: String): Boolean =
+    state.parts[slot]?.designId == designId
+
+/** Filas de la cuadrícula de dos columnas del selector de reemplazo. */
+fun <T> pickerGridRows(items: List<T>, columns: Int = 2): List<List<T>> =
+    items.chunked(columns.coerceAtLeast(1))
