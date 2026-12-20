@@ -258,7 +258,7 @@ fun CreamLibraryScreen(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                TextButton(onClick = onOpenIdea, contentPadding = PaddingValues(horizontal = 6.dp, vertical = 6.dp)) { Text("Tu idea", color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, maxLines = 1) }
+                TextButton(onClick = onOpenIdea, contentPadding = PaddingValues(horizontal = 6.dp, vertical = 6.dp)) { { Text("Tu idea", color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, maxLines = 1) }
                 Text("Tu idea", color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, maxLines = 1) }
             // Píldora oscura central de la maqueta: siempre presente, también sin elegidos.
             Surface(shape = RoundedCornerShape(999.dp), color = Ink) {
