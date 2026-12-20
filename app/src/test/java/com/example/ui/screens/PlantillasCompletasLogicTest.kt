@@ -174,3 +174,24 @@ class PlantillasCompletasLogicTest {
         assertEquals(ProjectPalette.GRAFITO, salud.copy(palette = ProjectPalette.GRAFITO).palette)
     }
 }
+
+class PlantillasPickerPreviewTest {
+    @Test fun pickerCategoryLabelsAreFriendlySpanish() {
+        assertEquals("Barras inferiores", pickerCategoryLabelEs("BOTTOM_BARS"))
+        assertEquals("Navegación", pickerCategoryLabelEs("NAVIGATION"))
+        assertEquals("Tarjetas", pickerCategoryLabelEs("CARDS"))
+        assertEquals("Productos", pickerCategoryLabelEs("PRODUCT_CARDS"))
+        assertEquals("Algo nuevo", pickerCategoryLabelEs("ALGO_NUEVO"))
+    }
+    @Test fun pickerMarksOnlyTheCurrentPart() {
+        val state = ProjectState(parts = mapOf(PartSlot.BARRA to PartChoice(PartSlot.BARRA, "dock", "Dock")))
+        assertTrue(pickerIsCurrentPart(state, PartSlot.BARRA, "dock"))
+        assertFalse(pickerIsCurrentPart(state, PartSlot.BARRA, "pill"))
+        assertFalse(pickerIsCurrentPart(state, PartSlot.TARJETA, "dock"))
+        assertFalse(pickerIsCurrentPart(ProjectState(), PartSlot.BARRA, "dock"))
+    }
+    @Test fun pickerGridHasTwoColumns() {
+        assertEquals(listOf(listOf(1, 2), listOf(3, 4), listOf(5)), pickerGridRows(listOf(1, 2, 3, 4, 5)))
+        assertEquals(emptyList<List<Int>>(), pickerGridRows(emptyList<Int>()))
+    }
+}
